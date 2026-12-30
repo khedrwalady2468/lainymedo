@@ -80,7 +80,7 @@ lain-sddm-install --uninstall
 
 Installs a self-contained theme into `/usr/share/sddm/themes/lainymedo/`
 (`Main.qml`, `background.png`, bundled fonts, `metadata.desktop`,
-`theme.conf`) and writes `/etc/sddm.conf.d/10-lainymedo.conf` with
+`theme.conf`) and writes `/etc/sddm.conf.d/zz-lainymedo.conf` with
 `[Theme] Current=lainymedo`. It never touches another SDDM theme such as
 `ii-pixel`. Existing lainymedo theme/config are backed up under
 `~/.local/state/lainymedo/sddm-backups/`. Layer switches update the staged

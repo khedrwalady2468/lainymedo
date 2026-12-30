@@ -18,7 +18,8 @@ STATE_DIR="$HOME/.local/state/lainymedo"
 BACKUP_ROOT="$STATE_DIR/sddm-backups"
 TARGET="${LAIN_SDDM_THEME_DIR:-/usr/share/sddm/themes/lainymedo}"
 CONF_DIR="${LAIN_SDDM_CONF_DIR:-/etc/sddm.conf.d}"
-CONF_FILE="$CONF_DIR/10-lainymedo.conf"
+CONF_FILE="$CONF_DIR/zz-lainymedo.conf"
+LEGACY_CONF="$CONF_DIR/10-lainymedo.conf"
 
 DRY=0
 UNINSTALL=0
@@ -41,7 +42,7 @@ Options:
       --layer NN|layer-NN  Layer whose palette/QML/background to install
                            (default: the active layer, or layer-12)
       --no-activate        Install theme files only; do not write
-                           /etc/sddm.conf.d/10-lainymedo.conf
+                           /etc/sddm.conf.d/zz-lainymedo.conf
       --uninstall          Remove the lainymedo theme (restore previous backup
                            if one exists) and remove its sddm.conf.d drop-in
   -n, --dry-run            Print what would happen; write nothing
@@ -144,13 +145,17 @@ if [ "$UNINSTALL" = 1 ]; then
     say "Nothing to remove: $TARGET not present"
   fi
   if [ -f "$CONF_FILE" ]; then
-    if [ -n "$latest" ] && [ -f "$latest/10-lainymedo.conf" ]; then
+    if [ -n "$latest" ] && [ -f "$latest/zz-lainymedo.conf" ]; then
       say "Restoring previous $CONF_FILE"
-      run_priv "$CONF_FILE" cp -a "$latest/10-lainymedo.conf" "$CONF_FILE"
+      run_priv "$CONF_FILE" cp -a "$latest/zz-lainymedo.conf" "$CONF_FILE"
     else
       say "Removing $CONF_FILE"
       run_priv "$CONF_FILE" rm -f "$CONF_FILE"
     fi
+  fi
+  if [ -f "$LEGACY_CONF" ]; then
+    say "Removing stale $LEGACY_CONF"
+    run_priv "$LEGACY_CONF" rm -f "$LEGACY_CONF"
   fi
   say "lainymedo SDDM theme uninstalled. (Other themes, including ii-pixel, were never touched.)"
   exit 0
@@ -251,7 +256,7 @@ if [ -e "$TARGET" ]; then
 fi
 if [ -e "$CONF_FILE" ] && [ "$ACTIVATE" = 1 ]; then
   mkdir -p "$BACKUP_DIR"
-  cp -a "$CONF_FILE" "$BACKUP_DIR/10-lainymedo.conf"
+  cp -a "$CONF_FILE" "$BACKUP_DIR/zz-lainymedo.conf"
 fi
 
 run_priv "$TARGET" rm -rf "$TARGET"
@@ -263,7 +268,7 @@ run_priv "$TARGET" chmod -R a+rX "$TARGET"
 
 if [ "$ACTIVATE" = 1 ]; then
   run_priv "$CONF_FILE" mkdir -p "$CONF_DIR"
-  tmp_conf="$STAGE/10-lainymedo.conf"
+  tmp_conf="$STAGE/zz-lainymedo.conf"
   cat > "$tmp_conf" <<'EOF'
 [Theme]
 Current=lainymedo

@@ -116,21 +116,19 @@ regen_grub() {
       say "[dry-run] grub-mkconfig -o $GRUB_CFG"
       return 0
     fi
-    local tmp
-    tmp="$(mktemp "${TMPDIR:-/tmp}/lain-grub.cfg.XXXXXX")"
-    if grub-mkconfig -o "$tmp" >/dev/null 2>&1 && [ -s "$tmp" ]; then
-      # Atomic-ish replace so a failed/broken generation never leaves a
-      # half-written grub.cfg behind.
-      if [ "$(id -u)" -eq 0 ] || ! need_root "$GRUB_CFG"; then
-        cp "$tmp" "$GRUB_CFG"
-      else
-        sudo cp "$tmp" "$GRUB_CFG"
-      fi
+    local tmpdir tmp
+    # Generate inside a private temp dir: root creating a fresh file there
+    # works even with fs.protected_regular on /tmp, and we only replace
+    # grub.cfg after generation succeeded.
+    tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/lain-grub.cfg.XXXXXX")"
+    tmp="$tmpdir/grub.cfg"
+    if run_priv "$GRUB_CFG" grub-mkconfig -o "$tmp" >/dev/null 2>&1 && [ -s "$tmp" ]; then
+      run_priv "$GRUB_CFG" cp "$tmp" "$GRUB_CFG"
     else
-      rm -f "$tmp"
+      rm -rf "$tmpdir"
       die "grub-mkconfig failed — $GRUB_CFG was left unchanged"
     fi
-    rm -f "$tmp"
+    rm -rf "$tmpdir"
     return 0
   fi
   if [ "$DRY" = 1 ]; then
@@ -158,7 +156,8 @@ if [ "$UNINSTALL" = 1 ]; then
   fi
   if [ -d "$DST" ]; then
     say "Removing $DST"
-    run_priv "$DST" rm -rf "$DST"
+    # Probe the parent: deleting the directory entry needs write access there.
+    run_priv "$(dirname "$DST")" rm -rf "$DST"
   else
     say "Theme directory not present: $DST"
   fi
