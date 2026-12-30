@@ -6,13 +6,13 @@
 طبقة تخصيص (overlay) بطابع **Serial Experiments Lain** فوق واجهة **Niri 26.04** وشِل **Serpantinum (Quickshell)**: **13 Layer** (لِير لكل حلقة) كل واحد فيهم بـ palette وخطوط وخلفيات وثيم SDDM وquote للقفل وموسيقى وSFX وثيمات تطبيقات مستقلة، مع طبقة CRT، أصوات NAVI، شاشة بداية (Splash)، منتقي Layers، وتخصيص كامل للتطبيقات والطرفيات. الريبو بيحتوي نسخة معدّلة من شِل Serpantinum مع الـ assets المطلوبة (تحت AGPL-3.0).
 
 <p align="center">
-  <img src="screenshots/desktop.png" alt="lainymedo desktop — Layer:12 LANDSCAPE" width="900">
+  <img src="screenshots/desktop.webp" alt="lainymedo desktop — Layer:12 LANDSCAPE" width="900">
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/lain-guide.png" alt="LAIN OS settings tab"></td>
-    <td width="50%"><img src="screenshots/layer-picker.png" alt="13 Layer picker"></td>
+    <td width="50%"><img src="screenshots/lain-guide.webp" alt="تبويب LAIN OS في Settings"></td>
+    <td width="50%"><img src="screenshots/layer-picker.webp" alt="منتقي الـ 13 Layer"></td>
   </tr>
   <tr>
     <td align="center"><sub>تبويب LAIN OS في Settings</sub></td>
@@ -21,9 +21,63 @@
 </table>
 
 <p align="center">
-  <img src="screenshots/splash.png" alt="Present Day splash" width="700">
+  <img src="screenshots/splash.webp" alt="Present Day splash" width="700">
   <br><sub>شاشة البداية مع صوت <code>present day, present time</code> ثم صوت الـ Layer</sub>
 </p>
+
+## لقطات من الشاشة
+
+كل اللقطات دي من الشاشات الفعلية (1920×1080 و1600×900) بعد التثبيت؛ بيانات الشبكة في لقطة Network معمولها تمويه، ولقطة Clipboard مش منشورة لاحتوائها محتوى شخصي.
+
+### الـ Shell والـ Panels
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/launcher.webp" alt="Launcher"></td>
+    <td width="50%"><img src="screenshots/panels/wallpaper.webp" alt="Wallpaper picker"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/calendar.webp" alt="Calendar &amp; weather"></td>
+    <td width="50%"><img src="screenshots/panels/music.webp" alt="Music player panel"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/system.webp" alt="System panel"></td>
+    <td width="50%"><img src="screenshots/panels/network.webp" alt="Network panel"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/volume.webp" alt="Volume panel"></td>
+    <td width="50%"><img src="screenshots/panels/notifications.webp" alt="Notification center"></td>
+  </tr>
+</table>
+
+### الـ 13 Layer
+
+<p align="center">
+  <img src="screenshots/layers/overview.webp" alt="نظرة عامة على الـ 13 Layer" width="900">
+</p>
+
+<details>
+<summary>لقطات الـ 13 Layer كاملة (1920×1080)</summary>
+<table>
+  <tr><td><img src="screenshots/layers/layer-01.webp" alt="Layer 01 WEIRD"></td><td><img src="screenshots/layers/layer-02.webp" alt="Layer 02 GIRLS"></td><td><img src="screenshots/layers/layer-03.webp" alt="Layer 03 PSYCHE"></td><td><img src="screenshots/layers/layer-04.webp" alt="Layer 04 RELIGION"></td></tr>
+  <tr><td><img src="screenshots/layers/layer-05.webp" alt="Layer 05 DISTORTION"></td><td><img src="screenshots/layers/layer-06.webp" alt="Layer 06 KIDS"></td><td><img src="screenshots/layers/layer-07.webp" alt="Layer 07 SOCIETY"></td><td><img src="screenshots/layers/layer-08.webp" alt="Layer 08 RUMORS"></td></tr>
+  <tr><td><img src="screenshots/layers/layer-09.webp" alt="Layer 09 PROTOCOL"></td><td><img src="screenshots/layers/layer-10.webp" alt="Layer 10 LOVE"></td><td><img src="screenshots/layers/layer-11.webp" alt="Layer 11 INFORNOGRAPHY"></td><td><img src="screenshots/layers/layer-12.webp" alt="Layer 12 LANDSCAPE"></td></tr>
+  <tr><td><img src="screenshots/layers/layer-13.webp" alt="Layer 13 EGO"></td></tr>
+</table>
+</details>
+
+### تطبيقات وشاشات تانية
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/terminal.webp" alt="Kitty terminal themed"></td>
+    <td width="50%"><img src="screenshots/files.webp" alt="Nautilus themed"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/sddm.webp" alt="SDDM login theme"></td>
+    <td width="50%"><img src="screenshots/dual-screen-right.webp" alt="الشاشة التانية DP-3"></td>
+  </tr>
+</table>
 
 ---
 

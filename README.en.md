@@ -6,13 +6,13 @@
 A Lain-themed customization **overlay** for **Niri 26.04** and the **Serpantinum (Quickshell)** shell: 13 episode **LAYER** theme suites — each with its own palette, fonts, wallpapers, SDDM template, lock quote, music, SFX and per-app themes — plus a CRT overlay, NAVI voice cues, a Present Day splash, a stacked Layer picker, and theming for terminals, GTK/Qt, editors and chat apps. The repo includes a modified copy of the Serpantinum shell with the base assets it needs (AGPL-3.0-or-later).
 
 <p align="center">
-  <img src="screenshots/desktop.png" alt="lainymedo desktop — Layer:12 LANDSCAPE" width="900">
+  <img src="screenshots/desktop.webp" alt="lainymedo desktop — Layer:12 LANDSCAPE" width="900">
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/lain-guide.png" alt="LAIN OS settings tab"></td>
-    <td width="50%"><img src="screenshots/layer-picker.png" alt="13 Layer picker"></td>
+    <td width="50%"><img src="screenshots/lain-guide.webp" alt="LAIN OS settings tab"></td>
+    <td width="50%"><img src="screenshots/layer-picker.webp" alt="13 Layer picker"></td>
   </tr>
   <tr>
     <td align="center"><sub>LAIN OS tab inside Settings</sub></td>
@@ -21,9 +21,63 @@ A Lain-themed customization **overlay** for **Niri 26.04** and the **Serpantinum
 </table>
 
 <p align="center">
-  <img src="screenshots/splash.png" alt="Present Day splash" width="700">
+  <img src="screenshots/splash.webp" alt="Present Day splash" width="700">
   <br><sub>Startup splash: <code>present day, present time</code> voice cue, then the active layer cue</sub>
 </p>
+
+## Screenshots
+
+All screenshots are from the live desktop (1920×1080 and 1600×900) after installation. Network identifiers are blurred in the Network shot, and the Clipboard shot is intentionally omitted because it contains personal clipboard history.
+
+### Shell & panels
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/launcher.webp" alt="Launcher"></td>
+    <td width="50%"><img src="screenshots/panels/wallpaper.webp" alt="Wallpaper picker"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/calendar.webp" alt="Calendar &amp; weather"></td>
+    <td width="50%"><img src="screenshots/panels/music.webp" alt="Music player panel"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/system.webp" alt="System panel"></td>
+    <td width="50%"><img src="screenshots/panels/network.webp" alt="Network panel"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/volume.webp" alt="Volume panel"></td>
+    <td width="50%"><img src="screenshots/panels/notifications.webp" alt="Notification center"></td>
+  </tr>
+</table>
+
+### The 13 layers
+
+<p align="center">
+  <img src="screenshots/layers/overview.webp" alt="Overview of all 13 layers" width="900">
+</p>
+
+<details>
+<summary>All 13 layer screenshots at full 1920×1080</summary>
+<table>
+  <tr><td><img src="screenshots/layers/layer-01.webp" alt="Layer 01 WEIRD"></td><td><img src="screenshots/layers/layer-02.webp" alt="Layer 02 GIRLS"></td><td><img src="screenshots/layers/layer-03.webp" alt="Layer 03 PSYCHE"></td><td><img src="screenshots/layers/layer-04.webp" alt="Layer 04 RELIGION"></td></tr>
+  <tr><td><img src="screenshots/layers/layer-05.webp" alt="Layer 05 DISTORTION"></td><td><img src="screenshots/layers/layer-06.webp" alt="Layer 06 KIDS"></td><td><img src="screenshots/layers/layer-07.webp" alt="Layer 07 SOCIETY"></td><td><img src="screenshots/layers/layer-08.webp" alt="Layer 08 RUMORS"></td></tr>
+  <tr><td><img src="screenshots/layers/layer-09.webp" alt="Layer 09 PROTOCOL"></td><td><img src="screenshots/layers/layer-10.webp" alt="Layer 10 LOVE"></td><td><img src="screenshots/layers/layer-11.webp" alt="Layer 11 INFORNOGRAPHY"></td><td><img src="screenshots/layers/layer-12.webp" alt="Layer 12 LANDSCAPE"></td></tr>
+  <tr><td><img src="screenshots/layers/layer-13.webp" alt="Layer 13 EGO"></td></tr>
+</table>
+</details>
+
+### Apps & other screens
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/terminal.webp" alt="Kitty terminal themed"></td>
+    <td width="50%"><img src="screenshots/files.webp" alt="Nautilus themed"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/sddm.webp" alt="SDDM login theme"></td>
+    <td width="50%"><img src="screenshots/dual-screen-right.webp" alt="Second output DP-3"></td>
+  </tr>
+</table>
 
 ---
 
