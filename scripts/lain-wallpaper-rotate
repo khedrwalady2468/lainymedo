@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Rotate the active Lain LAYER wallpapers on every Niri output at once.
+set -euo pipefail
+
+HOME_DIR="$HOME"
+STATE_DIR="$HOME_DIR/.local/state/serpantinum"
+CURRENT="$STATE_DIR/lain-layer"
+QML="$HOME_DIR/.local/share/serpantinum/src/quickshell/Shell.qml"
+CACHE="$HOME_DIR/.cache/serpantinum/wallpaper"
+mkdir -p "$STATE_DIR" "$CACHE"
+
+layer="$(cat "$CURRENT" 2>/dev/null || echo layer-07)"
+PACK="$HOME_DIR/.local/share/lain-themes/$layer/wallpapers"
+HQ="$HOME_DIR/.local/share/lain-themes/hq"
+STATE="$STATE_DIR/lain-wallpaper-index.txt"
+
+# Layer wallpapers first, then the shared curated HQ pack (LainOS / Fauux / OmniDisplay).
+mapfile -t FILES < <({ find "$PACK" -maxdepth 1 -name "${layer}-*-1920x1080.png" | sort; [ -d "$HQ" ] && find "$HQ" -maxdepth 1 -name 'hq-*-1920x1080.png' | sort; })
+COUNT=${#FILES[@]}
+if [ "$COUNT" -eq 0 ]; then
+    echo "No wallpapers in $PACK" >&2
+    exit 1
+fi
+
+idx=$(cat "$STATE" 2>/dev/null || echo 0)
+[[ "$idx" =~ ^[0-9]+$ ]] || idx=0
+
+case "${1:-next}" in
+    next)  idx=$(( (idx + 1) % COUNT )) ;;
+    prev)  idx=$(( (idx - 1 + COUNT) % COUNT )) ;;
+    list)
+        for i in "${!FILES[@]}"; do
+            printf '%2d %s\n' "$((i + 1))" "$(basename "${FILES[$i]}" .png)"
+        done
+        exit 0
+        ;;
+    set)
+        n=${2:-1}
+        [[ "$n" =~ ^[0-9]+$ ]] && (( n >= 1 && n <= COUNT )) || { echo "usage: lain-wallpaper-rotate set 1..$COUNT" >&2; exit 1; }
+        idx=$((n - 1))
+        ;;
+    *) echo "usage: lain-wallpaper-rotate [next|prev|set N|list]" >&2; exit 1 ;;
+esac
+
+echo "$idx" > "$STATE"
+base="$(basename "${FILES[$idx]}" -1920x1080.png)"
+if [[ "$base" == hq-* ]]; then IMG_DIR="$HQ"; else IMG_DIR="$PACK"; fi
+
+while read -r out w h; do
+    [ -n "$out" ] || continue
+    img="$IMG_DIR/${base}-${w}x${h}.png"
+    [ -f "$img" ] || img="$IMG_DIR/${base}-1920x1080.png"
+    quickshell -p "$QML" ipc call wallpaper setWallpaper "$out" "$img" fade >/dev/null 2>&1 || true
+    cp -f "$img" "$CACHE/current_wallpaper_${out}.png" 2>/dev/null || true
+done < <(niri msg -j outputs | jq -r 'to_entries[] | "\(.key) \(.value.logical.width) \(.value.logical.height)"')
+
+cp -f "$IMG_DIR/${base}-1920x1080.png" "$CACHE/current_wallpaper.png" 2>/dev/null || true
+echo "$layer wallpaper [$base] $((idx + 1))/$COUNT"

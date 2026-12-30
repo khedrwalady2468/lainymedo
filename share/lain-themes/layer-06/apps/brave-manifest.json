@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:06 KIDS",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        9,
+        10,
+        8
+      ],
+      "frame_inactive": [
+        20,
+        21,
+        18
+      ],
+      "toolbar": [
+        15,
+        16,
+        13
+      ],
+      "tab_text": [
+        238,
+        239,
+        228
+      ],
+      "tab_background_text": [
+        196,
+        200,
+        180
+      ],
+      "bookmark_text": [
+        238,
+        239,
+        228
+      ],
+      "ntp_background": [
+        20,
+        21,
+        18
+      ],
+      "ntp_text": [
+        154,
+        190,
+        208
+      ],
+      "ntp_link": [
+        200,
+        164,
+        160
+      ],
+      "button_background": [
+        51,
+        54,
+        44
+      ]
+    }
+  }
+}

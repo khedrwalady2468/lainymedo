@@ -1,0 +1,28 @@
+{
+  "name": "Lain L12 LANDSCAPE",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#060909",
+    "base": "#0e1414",
+    "mantle": "#0a1010",
+    "surface0": "#182424",
+    "surface1": "#243434",
+    "surface2": "#324646",
+    "overlay0": "#5e7e7e",
+    "overlay1": "#86a8a8",
+    "overlay2": "#b4d0ce",
+    "text": "#e4f0f0",
+    "subtext0": "#acc8c6",
+    "subtext1": "#c8dedd",
+    "blue": "#8bc8d6",
+    "sapphire": "#9abed0",
+    "green": "#98bea0",
+    "peach": "#c9b48a",
+    "yellow": "#d4caa0",
+    "red": "#b07870",
+    "mauve": "#a4bebe",
+    "pink": "#c8a2a4",
+    "maroon": "#745454",
+    "teal": "#6eaebf"
+  }
+}

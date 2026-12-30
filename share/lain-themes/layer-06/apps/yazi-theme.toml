@@ -1,0 +1,21 @@
+[mgr]
+cwd = { fg = "#9abed0" }
+hovered = { fg = "#090a08", bg = "#9abed0" }
+preview_hovered = { underline = true }
+find_keyword = { fg = "#d8cc9a", bold = true }
+find_position = { fg = "#c8a4a0" }
+marker_selected = { fg = "#9ebe9a", bg = "#9ebe9a" }
+marker_copied = { fg = "#d8cc9a", bg = "#d8cc9a" }
+marker_cut = { fg = "#b07868", bg = "#b07868" }
+tab_active = { fg = "#090a08", bg = "#9abed0" }
+tab_inactive = { fg = "#eeefe4", bg = "#23251e" }
+border_style = { fg = "#9abed0" }
+[status]
+separator_open = ""
+separator_close = ""
+mode_normal = { fg = "#090a08", bg = "#9abed0", bold = true }
+mode_select = { fg = "#090a08", bg = "#9ebe9a", bold = true }
+mode_unset = { fg = "#090a08", bg = "#c8a4a0", bold = true }
+[input]
+border = { fg = "#9abed0" }
+value = { fg = "#eeefe4" }

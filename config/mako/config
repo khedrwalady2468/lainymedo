@@ -1,0 +1,12 @@
+background-color=#182424
+text-color=#e4f0f0
+border-color=#8bc8d6
+progress-color=over #8bc8d6
+font=Departure Mono 12
+border-size=2
+border-radius=2
+default-timeout=5000
+width=380
+height=110
+padding=12
+margin=10

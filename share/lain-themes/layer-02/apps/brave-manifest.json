@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:02 GIRLS",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        10,
+        7,
+        10
+      ],
+      "frame_inactive": [
+        21,
+        16,
+        21
+      ],
+      "toolbar": [
+        16,
+        11,
+        16
+      ],
+      "tab_text": [
+        239,
+        230,
+        238
+      ],
+      "tab_background_text": [
+        201,
+        184,
+        200
+      ],
+      "bookmark_text": [
+        239,
+        230,
+        238
+      ],
+      "ntp_background": [
+        21,
+        16,
+        21
+      ],
+      "ntp_text": [
+        154,
+        190,
+        208
+      ],
+      "ntp_link": [
+        200,
+        138,
+        150
+      ],
+      "button_background": [
+        53,
+        40,
+        52
+      ]
+    }
+  }
+}

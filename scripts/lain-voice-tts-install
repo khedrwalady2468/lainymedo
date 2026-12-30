@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Install piper TTS runtime + amy voice model for `lain-voice say`.
+# Everything goes into ~/.local/share/lain-voice (override with LAIN_VOICE_HOME).
+set -euo pipefail
+
+DEST="${LAIN_VOICE_HOME:-$HOME/.local/share/lain-voice}"
+RUNTIME="$DEST/piper-runtime"
+BASE_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium"
+
+command -v python3 >/dev/null 2>&1 || { echo "error: python3 not found" >&2; exit 1; }
+command -v curl >/dev/null 2>&1 || { echo "error: curl not found" >&2; exit 1; }
+
+mkdir -p "$DEST"
+
+if [ -d "$RUNTIME/piper" ]; then
+  echo "[lain-voice] piper runtime already present: $RUNTIME"
+else
+  echo "[lain-voice] installing piper-tts into $RUNTIME ..."
+  python3 -m pip install --upgrade --target "$RUNTIME" piper-tts
+fi
+
+if [ -f "$DEST/amy.onnx" ] && [ -f "$DEST/amy.onnx.json" ]; then
+  echo "[lain-voice] voice model already present: $DEST/amy.onnx"
+else
+  echo "[lain-voice] downloading en_US-amy-medium voice model ..."
+  curl -fL --retry 3 --retry-delay 2 -o "$DEST/amy.onnx" "$BASE_URL/en_US-amy-medium.onnx"
+  curl -fL --retry 3 --retry-delay 2 -o "$DEST/amy.onnx.json" "$BASE_URL/en_US-amy-medium.onnx.json"
+fi
+
+if [ "${LAIN_VOICE_TEST:-1}" = "1" ]; then
+  echo "[lain-voice] testing TTS ..."
+  out="$(mktemp /tmp/lain-voice-test-XXXXXX.wav)"
+  if PYTHONPATH="$RUNTIME${PYTHONPATH:+:$PYTHONPATH}" python3 -m piper \
+      -m "$DEST/amy.onnx" -f "$out" --length-scale 1.08 <<< "Navi is online." >/dev/null 2>&1 \
+      && [ -s "$out" ]; then
+    echo "[lain-voice] TTS ready ($(stat -c%s "$out" 2>/dev/null || echo 0) bytes sample)"
+  else
+    rm -f "$out"
+    echo "[lain-voice] TTS test failed" >&2
+    exit 1
+  fi
+  rm -f "$out"
+fi
+
+echo "[lain-voice] done -> $DEST"

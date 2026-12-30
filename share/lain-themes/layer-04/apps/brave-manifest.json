@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:04 RELIGION",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        10,
+        8,
+        7
+      ],
+      "frame_inactive": [
+        21,
+        17,
+        15
+      ],
+      "toolbar": [
+        16,
+        12,
+        10
+      ],
+      "tab_text": [
+        240,
+        232,
+        220
+      ],
+      "tab_background_text": [
+        207,
+        192,
+        170
+      ],
+      "bookmark_text": [
+        240,
+        232,
+        220
+      ],
+      "ntp_background": [
+        21,
+        17,
+        15
+      ],
+      "ntp_text": [
+        139,
+        200,
+        214
+      ],
+      "ntp_link": [
+        200,
+        138,
+        150
+      ],
+      "button_background": [
+        54,
+        43,
+        37
+      ]
+    }
+  }
+}

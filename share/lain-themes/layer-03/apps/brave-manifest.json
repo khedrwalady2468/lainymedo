@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:03 PSYCHE",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        7,
+        8,
+        12
+      ],
+      "frame_inactive": [
+        16,
+        19,
+        26
+      ],
+      "toolbar": [
+        11,
+        14,
+        20
+      ],
+      "tab_text": [
+        230,
+        236,
+        242
+      ],
+      "tab_background_text": [
+        184,
+        198,
+        214
+      ],
+      "bookmark_text": [
+        230,
+        236,
+        242
+      ],
+      "ntp_background": [
+        16,
+        19,
+        26
+      ],
+      "ntp_text": [
+        154,
+        190,
+        208
+      ],
+      "ntp_link": [
+        200,
+        154,
+        170
+      ],
+      "button_background": [
+        39,
+        48,
+        68
+      ]
+    }
+  }
+}

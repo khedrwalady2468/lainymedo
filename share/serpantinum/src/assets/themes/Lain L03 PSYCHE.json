@@ -1,0 +1,28 @@
+{
+  "name": "Lain L03 PSYCHE",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#07080c",
+    "base": "#10131a",
+    "mantle": "#0b0e14",
+    "surface0": "#1b2130",
+    "surface1": "#273044",
+    "surface2": "#35415a",
+    "overlay0": "#62728f",
+    "overlay1": "#8a9cb8",
+    "overlay2": "#b9c8de",
+    "text": "#e6ecf2",
+    "subtext0": "#b8c6d6",
+    "subtext1": "#d0dbe8",
+    "blue": "#9abed0",
+    "sapphire": "#a6bed8",
+    "green": "#8fbfae",
+    "peach": "#c9b48a",
+    "yellow": "#d2c498",
+    "red": "#b06e78",
+    "mauve": "#a8b0d0",
+    "pink": "#c89aaa",
+    "maroon": "#7a4658",
+    "teal": "#8bc8d6"
+  }
+}

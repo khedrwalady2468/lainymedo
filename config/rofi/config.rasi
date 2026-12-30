@@ -1,0 +1,6 @@
+configuration {
+  display-drun: "APPS";
+  display-run: "CMD";
+  display-window: "WIN";
+}
+@theme "~/.config/rofi/lain-theme.rasi"

@@ -1,0 +1,28 @@
+{
+  "name": "Lain L01 WEIRD",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#060a0b",
+    "base": "#0d1416",
+    "mantle": "#090f11",
+    "surface0": "#162124",
+    "surface1": "#1f2f33",
+    "surface2": "#2a3f44",
+    "overlay0": "#4d6e74",
+    "overlay1": "#6f969c",
+    "overlay2": "#a8ced4",
+    "text": "#d8ecee",
+    "subtext0": "#a7c4c8",
+    "subtext1": "#c3dadc",
+    "blue": "#8bc8d6",
+    "sapphire": "#9abed0",
+    "green": "#8fbfa8",
+    "peach": "#c9b48a",
+    "yellow": "#d8c89e",
+    "red": "#b06a6a",
+    "mauve": "#9fb6c8",
+    "pink": "#c88a96",
+    "maroon": "#7a4a52",
+    "teal": "#6eaebf"
+  }
+}

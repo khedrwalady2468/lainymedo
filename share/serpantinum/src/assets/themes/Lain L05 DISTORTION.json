@@ -1,0 +1,28 @@
+{
+  "name": "Lain L05 DISTORTION",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#08090a",
+    "base": "#101416",
+    "mantle": "#0c1012",
+    "surface0": "#1a2326",
+    "surface1": "#263336",
+    "surface2": "#344548",
+    "overlay0": "#5e7a7e",
+    "overlay1": "#84a4a8",
+    "overlay2": "#b4d0d2",
+    "text": "#e2eeee",
+    "subtext0": "#aec6c8",
+    "subtext1": "#c8dcdc",
+    "blue": "#8bc8d6",
+    "sapphire": "#a4ccd4",
+    "green": "#8cbca8",
+    "peach": "#c8a89a",
+    "yellow": "#d0c49c",
+    "red": "#b86e76",
+    "mauve": "#a8bcc4",
+    "pink": "#c88a96",
+    "maroon": "#7a4852",
+    "teal": "#6eaebf"
+  }
+}

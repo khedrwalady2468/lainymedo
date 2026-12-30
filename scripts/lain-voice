@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Lain NAVI voice cues (piper TTS post-processed like an old terminal).
+# Respects lainTheme.voice in Serpantinum settings.
+# Usage: lain-voice <cue> [volume]
+#   cues: os-ready process-start process-ready lock unlock layer-changed
+#         layer            -> current layer's episode title + quote
+#         layer-07         -> a specific layer cue
+#         random           -> random process cue
+#         say "text"       -> speak arbitrary text through piper (if built)
+set -uo pipefail
+
+VOICE_DIR="$HOME/.local/share/serpantinum/src/assets/sounds/lain/voice"
+SETTINGS="$HOME/.config/serpantinum/settings.json"
+STATE_LAYER="$HOME/.local/state/serpantinum/lain-layer"
+LAYER_ROOT="$HOME/.local/share/lain-themes"
+PIPER_ROOT="$HOME/.local/share/lain-voice/piper-runtime"
+PIPER_MODEL="$HOME/.local/share/lain-voice/amy.onnx"
+DRY="${LAIN_VOICE_DRY:-0}"
+
+[ -d "$VOICE_DIR" ] || exit 0
+if [ "$DRY" != "1" ]; then
+  command -v pw-play >/dev/null 2>&1 || exit 0
+fi
+
+voice_on=1
+if [ -f "$SETTINGS" ] && command -v python3 >/dev/null 2>&1; then
+  voice_on=$(python3 -c 'import json,sys
+try:
+  d=json.load(open(sys.argv[1])); print(1 if d.get("lainTheme",{}).get("voice",True) else 0)
+except Exception:
+  print(1)' "$SETTINGS" 2>/dev/null || echo 1)
+fi
+[ "$voice_on" = "1" ] || exit 0
+
+cue="${1:-random}"
+vol="${2:-0.8}"
+
+list_cues() {
+  for f in "$VOICE_DIR"/*.wav; do
+    [ -f "$f" ] && basename "$f" .wav
+  done | sort
+}
+
+case "$cue" in
+  list|--list)
+    list_cues
+    exit 0
+    ;;
+  say)
+    shift || true
+    text="${*:-Present day, present time.}"
+    if [ "$DRY" = "1" ]; then echo "say: $text"; exit 0; fi
+    if [ -d "$PIPER_ROOT/piper" ] && [ -f "$PIPER_MODEL" ]; then
+      raw="$(mktemp /tmp/lain-voice-XXXXXX.wav)"
+      PYTHONPATH="$PIPER_ROOT${PYTHONPATH:+:$PYTHONPATH}" python3 -m piper \
+        -m "$PIPER_MODEL" -f "$raw" --length-scale 1.08 <<< "$text" >/dev/null 2>&1 || { rm -f "$raw"; exit 0; }
+      fx="$(mktemp /tmp/lain-voice-fx-XXXXXX.wav)"
+      ffmpeg -hide_banner -loglevel error -y -i "$raw" \
+        -af "highpass=f=150,lowpass=f=4800,acompressor=threshold=-18dB:ratio=3:attack=5:release=120,afade=t=in:st=0:d=0.03,afade=t=out:st=0.1:d=0.14,loudnorm=I=-17:TP=-1.5:LRA=7" \
+        -ar 48000 -ac 2 "$fx" >/dev/null 2>&1 && pw-play --volume="$vol" "$fx" >/dev/null 2>&1
+      rm -f "$raw" "$fx"
+    fi
+    exit 0
+    ;;
+  layer)
+    tid="$(cat "$STATE_LAYER" 2>/dev/null || echo layer-12)"
+    case "$tid" in
+      layer-[0-9][0-9]) cue="$tid" ;;
+      *) cue="layer-12" ;;
+    esac
+    ;;
+  random)
+    cues=(process-start process-ready layer-changed)
+    cue="${cues[$((RANDOM % ${#cues[@]}))]}"
+    ;;
+esac
+
+file="$VOICE_DIR/$cue.wav"
+[ -f "$file" ] || exit 0
+if [ "$DRY" = "1" ]; then
+  echo "cue: $cue"
+  exit 0
+fi
+pw-play --volume="$vol" "$file" >/dev/null 2>&1

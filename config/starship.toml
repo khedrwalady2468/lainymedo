@@ -1,0 +1,57 @@
+palette = "lain"
+add_newline = true
+format = """[┌─](blue)[ NAVI ](bold blue)[//](overlay) $custom [//](overlay) [$username](pink)[@](overlay)[$hostname](blue) [//](overlay) [$directory](green)$git_branch$git_status$cmd_duration
+[└─](blue)[$character](bold blue) """
+
+[custom.lain]
+command = "~/.local/bin/lain-layer-tag"
+when = true
+shell = ["bash", "--noprofile", "--norc"]
+format = "[$output]($style)"
+style = "pink"
+
+[character]
+success_symbol = "[>_](bold blue)"
+error_symbol = "[>_](bold red)"
+vimcmd_symbol = "[<_](bold green)"
+
+[username]
+show_always = true
+style_user = "pink"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "blue"
+format = "[$hostname]($style)"
+
+[directory]
+style = "green"
+format = "[$path]($style)"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+style = "teal"
+format = " [git:$branch]($style)"
+
+[git_status]
+style = "yellow"
+format = " [$all_status$ahead_behind]($style)"
+
+[cmd_duration]
+min_time = 800
+style = "overlay"
+format = " [took $duration]($style)"
+
+[palettes.lain]
+crust = "#060909"
+base = "#0e1414"
+text = "#e4f0f0"
+blue = "#8bc8d6"
+green = "#98bea0"
+pink = "#c8a2a4"
+yellow = "#d4caa0"
+red = "#b07870"
+teal = "#6eaebf"
+overlay = "#5e7e7e"

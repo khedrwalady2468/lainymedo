@@ -1,0 +1,336 @@
+{
+  "general": {
+    "language": "en",
+    "avatarPath": "/home/devilman/.face",
+    "muteSfx": false,
+    "weatherInterval": 15,
+    "weatherUnit": "metric",
+    "location": {},
+    "sfxVolume": 55,
+    "screenshotCaptureOnRelease": true,
+    "quickactions": true
+  },
+  "syspanel": {
+    "clipExpandProgress": 0,
+    "clipExpanded": false,
+    "clipState": 1
+  },
+  "bar": {
+    "position": "bottom",
+    "width": 100,
+    "height": 41,
+    "opacity": 100,
+    "style": "fill",
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 5650,
+    "modules": {
+      "left": [
+        "left",
+        "workspaces",
+        "lain",
+        "bitchord"
+      ],
+      "center": [
+        "sysmon",
+        "vis",
+        "weather",
+        "info",
+        "timedate"
+      ],
+      "right": [
+        "tray",
+        [
+          "kb",
+          "wifi",
+          "bt",
+          "vol",
+          "bat"
+        ]
+      ]
+    },
+    "distinctPills": false,
+    "centerByEdges": false,
+    "groupColors": {
+      "g_kb": "#f5c2e7"
+    },
+    "workspacesStyle": "numbers",
+    "timeStyle": "classic",
+    "visBarCount": 14,
+    "visAlignment": "bottom",
+    "visContinuous": true,
+    "batStyle": "text",
+    "kbStyle": "text",
+    "sysmonStyle": "wave",
+    "mediaWidth": 154,
+    "mediaInfoMode": "duration",
+    "sysmonStats": [
+      "cpu",
+      "ram",
+      "temp",
+      "disk"
+    ],
+    "wifiStyle": "text",
+    "btStyle": "text",
+    "volStyle": "text",
+    "bitchordWidth": 91
+  },
+  "theme": {
+    "fontFamily": "Departure Mono",
+    "borderRadius": 0,
+    "activePreset": "Lain L12 LANDSCAPE",
+    "matugen": false,
+    "colors": {
+      "crust": "#060909",
+      "base": "#0e1414",
+      "mantle": "#0a1010",
+      "surface0": "#182424",
+      "surface1": "#243434",
+      "surface2": "#324646",
+      "overlay0": "#5e7e7e",
+      "overlay1": "#86a8a8",
+      "overlay2": "#b4d0ce",
+      "text": "#e4f0f0",
+      "subtext0": "#acc8c6",
+      "subtext1": "#c8dedd",
+      "blue": "#8bc8d6",
+      "sapphire": "#9abed0",
+      "green": "#98bea0",
+      "peach": "#c9b48a",
+      "yellow": "#d4caa0",
+      "red": "#b07870",
+      "mauve": "#a4bebe",
+      "pink": "#c8a2a4",
+      "maroon": "#745454",
+      "teal": "#6eaebf"
+    },
+    "elementOpacity": 90,
+    "blurBackground": true,
+    "blurStyle": "blur"
+  },
+  "idle": {
+    "enabled": true,
+    "actions": {
+      "dim": {
+        "id": "dim",
+        "timeout": 150,
+        "enabled": true,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      },
+      "dpms": {
+        "id": "dpms",
+        "timeout": 450,
+        "enabled": false,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      },
+      "lock": {
+        "id": "lock",
+        "timeout": 300,
+        "enabled": true,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      },
+      "suspend": {
+        "id": "suspend",
+        "timeout": 600,
+        "enabled": false,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      }
+    },
+    "manualInhibit": false,
+    "caffeineStartTime": 0,
+    "caffeineEndTime": 0
+  },
+  "notifications": {
+    "dnd": true,
+    "position": "top right",
+    "sound": true,
+    "soundFile": "/home/devilman/.local/share/serpantinum/src/assets/sounds/lain/layer-12/notify.wav"
+  },
+  "display": {
+    "monitors": {
+      "eDP-1": {
+        "enabled": false,
+        "scale": 1,
+        "temperature": 0,
+        "auto": false
+      },
+      "DP-3": {
+        "scale": 1,
+        "enabled": false,
+        "auto": false,
+        "powerEnabled": true,
+        "temperature": 0
+      }
+    }
+  },
+  "wallpaperDir": "/home/devilman/.local/share/lain-themes/layer-12/wallpapers",
+  "launcher": {
+    "position": "center",
+    "width": 650,
+    "itemCount": 10,
+    "terminalCommand": "kitty",
+    "smartRanking": true
+  },
+  "osd": {
+    "horizontalPosition": 50,
+    "verticalPosition": 90,
+    "orientation": "horizontal",
+    "showCapsLock": true,
+    "showNumLock": true,
+    "showAirplane": true,
+    "attachToBar": true
+  },
+  "inputs": {
+    "passwordReveal": false
+  },
+  "dock": {
+    "enabled": true,
+    "position": "right",
+    "onTop": true,
+    "elementSize": 72,
+    "floating": true,
+    "background": true,
+    "exclusive": true,
+    "autohide": false,
+    "smartAutohide": true,
+    "autohideTimeout": 800,
+    "editing": false,
+    "apps": [
+      {
+        "name": "Brave",
+        "comment": "الدخول إلى الإنترنت",
+        "desktop_id": "brave-browser",
+        "icon": "brave-desktop"
+      },
+      {
+        "name": "Claude",
+        "comment": "",
+        "desktop_id": "brave-fmpnliohjhemenmnlpbfagaolkdacoja-Default",
+        "icon": "brave-fmpnliohjhemenmnlpbfagaolkdacoja-Default"
+      },
+      {
+        "name": "GitHub",
+        "comment": "",
+        "desktop_id": "brave-mjoklplbddabcmpepnokjaffbmgbkkgg-Default",
+        "icon": "brave-mjoklplbddabcmpepnokjaffbmgbkkgg-Default"
+      },
+      {
+        "name": "Spotify (Launcher)",
+        "comment": "",
+        "desktop_id": "spotify-launcher",
+        "icon": "spotify-launcher"
+      },
+      {
+        "name": "مدير الملفات تونار",
+        "comment": "تصفح ملفات النظام بمدير الملفات",
+        "desktop_id": "thunar",
+        "icon": "org.xfce.thunar"
+      },
+      {
+        "name": "Xournal++‎",
+        "comment": "كتابة ملاحظات باليد",
+        "desktop_id": "com.github.xournalpp.xournalpp",
+        "icon": "com.github.xournalpp.xournalpp"
+      },
+      {
+        "name": "Obsidian",
+        "comment": "Obsidian",
+        "desktop_id": "obsidian",
+        "icon": "obsidian"
+      },
+      {
+        "name": "OBS Studio",
+        "comment": "Free and Open Source Streaming/Recording Software",
+        "desktop_id": "com.obsproject.Studio",
+        "icon": "com.obsproject.Studio"
+      },
+      {
+        "name": "LibreOffice Writer",
+        "comment": "Create and edit text and graphics in letters, reports, documents and Web pages.",
+        "desktop_id": "libreoffice-writer",
+        "icon": "libreoffice-writer"
+      },
+      {
+        "name": "kitty",
+        "comment": "Fast, feature-rich, GPU based terminal",
+        "desktop_id": "kitty",
+        "icon": "kitty"
+      },
+      {
+        "name": "Foot",
+        "comment": "A wayland native terminal emulator",
+        "desktop_id": "foot",
+        "icon": "foot"
+      },
+      {
+        "name": "Firefox Developer Edition",
+        "comment": "متصفح سريع وخاص",
+        "desktop_id": "firefox-developer-edition",
+        "icon": "firefox-developer-edition"
+      },
+      {
+        "name": "Discord",
+        "comment": "All-in-one voice and text chat for gamers that's free, secure, and works on both your desktop and phone.",
+        "desktop_id": "discord",
+        "icon": "discord"
+      },
+      {
+        "name": "btop++",
+        "comment": "Resource monitor that shows usage and stats for processor, memory, disks, network and processes",
+        "desktop_id": "btop",
+        "icon": "btop"
+      },
+      {
+        "name": "يومي",
+        "comment": "روتينك اليومي في صفحة واحدة",
+        "desktop_id": "yomak",
+        "icon": "yomak"
+      },
+      {
+        "name": "واتساب ويب",
+        "comment": "",
+        "desktop_id": "brave-hnpfjngllnobngcgfapefoaidbinmjnm-Default",
+        "icon": "brave-hnpfjngllnobngcgfapefoaidbinmjnm-Default"
+      }
+    ],
+    "overrideBoundsCorrection": false,
+    "enableScrolling": true,
+    "visibleElements": 7,
+    "hoverScale": 144,
+    "cascadeScale": true,
+    "focusRunning": true,
+    "showRunningIndicators": true,
+    "showRunningApps": true,
+    "runningScope": "all"
+  },
+  "lainTheme": {
+    "layer": "Layer:12 LANDSCAPE",
+    "quote": "EVERYTHING IS CONNECTED",
+    "lockQuote": "EVERYTHING IS CONNECTED",
+    "lockSub": "LAYER:12  //  LANDSCAPE  //  PRESENT DAY, PRESENT TIME",
+    "lockAccent": "#c8a2a4",
+    "lockInk": "#8bc8d6",
+    "lockScan": "#8bc8d6",
+    "lockBeige": "#d4caa0",
+    "crt": true,
+    "voice": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Lain L02 GIRLS",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#0a070a",
+    "base": "#151015",
+    "mantle": "#100b10",
+    "surface0": "#251c26",
+    "surface1": "#352834",
+    "surface2": "#463644",
+    "overlay0": "#7a6278",
+    "overlay1": "#a48aa2",
+    "overlay2": "#d2bfd0",
+    "text": "#efe6ee",
+    "subtext0": "#c9b8c8",
+    "subtext1": "#dccdd9",
+    "blue": "#9abed0",
+    "sapphire": "#8bc8d6",
+    "green": "#96b8a8",
+    "peach": "#c88a96",
+    "yellow": "#d7c4a0",
+    "red": "#b86a7a",
+    "mauve": "#c4a0be",
+    "pink": "#c88a96",
+    "maroon": "#7a4458",
+    "teal": "#8bc8d6"
+  }
+}

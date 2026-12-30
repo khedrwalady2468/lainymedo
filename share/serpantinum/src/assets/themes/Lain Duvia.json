@@ -1,0 +1,28 @@
+{
+  "name": "Lain Duvia",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#02050a",
+    "base": "#07101c",
+    "mantle": "#040a13",
+    "surface0": "#0e1e33",
+    "surface1": "#17304f",
+    "surface2": "#22456d",
+    "overlay0": "#3b74a8",
+    "overlay1": "#5ea9d8",
+    "overlay2": "#8be2ff",
+    "text": "#dff6ff",
+    "subtext0": "#a3d4ea",
+    "subtext1": "#c1e5f5",
+    "blue": "#8be2ff",
+    "sapphire": "#a99cff",
+    "green": "#7fd8d0",
+    "peach": "#b49cff",
+    "yellow": "#a99cff",
+    "red": "#e08ab8",
+    "mauve": "#a99cff",
+    "pink": "#b49cff",
+    "maroon": "#6b4fa8",
+    "teal": "#7fd8d0"
+  }
+}

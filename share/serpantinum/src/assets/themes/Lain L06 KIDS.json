@@ -1,0 +1,28 @@
+{
+  "name": "Lain L06 KIDS",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#090a08",
+    "base": "#141512",
+    "mantle": "#0f100d",
+    "surface0": "#23251e",
+    "surface1": "#33362c",
+    "surface2": "#45493c",
+    "overlay0": "#767a68",
+    "overlay1": "#9ea28e",
+    "overlay2": "#ccd0bc",
+    "text": "#eeefe4",
+    "subtext0": "#c4c8b4",
+    "subtext1": "#d8dcc8",
+    "blue": "#9abed0",
+    "sapphire": "#8bc8d6",
+    "green": "#9ebe9a",
+    "peach": "#c9b48a",
+    "yellow": "#d8cc9a",
+    "red": "#b07868",
+    "mauve": "#b8bea8",
+    "pink": "#c8a4a0",
+    "maroon": "#7a544c",
+    "teal": "#96bcae"
+  }
+}

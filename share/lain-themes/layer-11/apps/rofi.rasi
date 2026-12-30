@@ -1,0 +1,27 @@
+* {
+  bg: #0e1118;
+  bg-dark: #06070b;
+  bg-alt: #181d2c;
+  fg: #e8ecf4;
+  fg-alt: #b4c0d8;
+  accent: #8ec0dc;
+  pink: #c098ac;
+  yellow: #d2c8a2;
+  urgent: #b07482;
+  background-color: transparent;
+  text-color: @fg;
+  font: "Departure Mono 12";
+}
+window { width: 34%; location: center; background-color: @bg; border: 2px; border-color: @accent; padding: 12px; children: [inputbar, message, listview]; }
+inputbar { background-color: @bg-dark; border: 1px; border-color: @accent; padding: 8px; children: [prompt, entry]; }
+prompt { text-color: @accent; padding: 0 10px 0 4px; }
+entry { text-color: @fg; background-color: transparent; }
+listview { lines: 10; spacing: 4px; columns: 1; background-color: @bg-dark; padding: 6px; border: 1px; border-color: @accent; }
+element { padding: 6px 8px; }
+element normal.normal { background-color: transparent; text-color: @fg; }
+element selected.normal { background-color: @accent; text-color: @bg-dark; }
+element selected.active { background-color: @accent; text-color: @bg-dark; }
+element selected.urgent { background-color: @urgent; text-color: @bg-dark; }
+element-text { text-color: inherit; background-color: transparent; }
+element-text selected { text-color: @bg-dark; }
+message { background-color: @bg-alt; text-color: @pink; }

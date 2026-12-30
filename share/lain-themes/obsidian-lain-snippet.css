@@ -1,0 +1,26 @@
+/* Lain Layer:12 LANDSCAPE */
+.theme-dark {
+  --background-primary: #0e1414;
+  --background-secondary: #0a1010;
+  --text-normal: #e4f0f0;
+  --text-muted: #acc8c6;
+  --text-accent: #8bc8d6;
+  --interactive-accent: #8bc8d6;
+  --h1-color: #8bc8d6;
+  --h2-color: #98bea0;
+  --h3-color: #c8a2a4;
+  --link-color: #8bc8d6;
+  --link-external-color: #6eaebf;
+  --font-text-theme: "Departure Mono";
+  --font-interface-theme: "Departure Mono";
+  --font-monospace-theme: "Departure Mono";
+  --font-display: "Pixelify Sans";
+}
+body, .markdown-preview-view, .workspace-tab-header, .nav-file-title, .menu, input, textarea {
+  font-family: "Departure Mono", monospace;
+}
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3, h1, h2, h3, .inline-title {
+  font-family: "Pixelify Sans", "Departure Mono", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}

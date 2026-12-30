@@ -1,0 +1,27 @@
+/* Lain Layer:12 LANDSCAPE - auto theme */
+.theme-dark, .theme-darker, .theme-midnight, .visual-refresh.theme-dark {
+  --background-primary: #0e1414 !important;
+  --background-secondary: #0a1010 !important;
+  --background-secondary-alt: #060909 !important;
+  --background-tertiary: #060909 !important;
+  --background-floating: #182424 !important;
+  --background-modifier-hover: #243434 !important;
+  --background-modifier-selected: #243434 !important;
+  --channeltextarea-background: #182424 !important;
+  --text-normal: #e4f0f0 !important;
+  --text-muted: #acc8c6 !important;
+  --header-primary: #8bc8d6 !important;
+  --header-secondary: #acc8c6 !important;
+  --interactive-normal: #acc8c6 !important;
+  --interactive-hover: #8bc8d6 !important;
+  --interactive-active: #8bc8d6 !important;
+  --brand-experiment: #8bc8d6 !important;
+  --brand-500: #8bc8d6 !important;
+  --status-danger: #c8a2a4 !important;
+  --scrollbar-auto-thumb: #324646 !important;
+  --scrollbar-auto-track: #0a1010 !important;
+  --font-primary: "Departure Mono", monospace !important;
+  --font-display: "Pixelify Sans", "Departure Mono", sans-serif !important;
+  --font-code: "Departure Mono", monospace !important;
+}
+body, .appMount, .theme-dark { font-family: "Departure Mono", monospace; }

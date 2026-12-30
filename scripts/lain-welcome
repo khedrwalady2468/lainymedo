@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""NAVI welcome dashboard — Serial Experiments Lain layer overview.
+
+Inspired by the LainOS welcome program, adapted to the 13 LAYER suites.
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import shutil
+
+HOME = os.path.expanduser("~")
+ROOT = f"{HOME}/.local/share/lain-themes"
+STATE = f"{HOME}/.local/state/serpantinum/lain-layer"
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def fg(h):
+    r, g, b = hexrgb(h)
+    return f"\033[38;2;{r};{g};{b}m"
+
+
+def bg(h):
+    r, g, b = hexrgb(h)
+    return f"\033[48;2;{r};{g};{b}m"
+
+
+R = "\033[0m"
+B = "\033[1m"
+
+try:
+    tid = open(STATE).read().strip()
+    data = json.load(open(f"{ROOT}/{tid}/theme.json"))
+except Exception:
+    print("NAVI // no Lain layer state found. Run: lain-theme switch layer-01")
+    sys.exit(0)
+
+p = data["palette"]
+blue, pink, yellow, green = p["blue"], p["pink"], p["yellow"], p["green"]
+text, sub, crust, surface = p["text"], p["subtext0"], p["crust"], p["surface0"]
+c_blue, c_pink, c_yellow, c_green = fg(blue), fg(pink), fg(yellow), fg(green)
+c_text, c_sub = fg(text), fg(sub)
+
+
+def line(s, color=c_blue):
+    return f"{color}{s}{R}"
+
+
+def strip_len(s):
+    import re
+    return len(re.sub(r"\033\[[0-9;]*m", "", s))
+
+
+WIDTH = 68
+title = f" NAVI // SERIAL EXPERIMENTS LAIN "
+layer = f" LAYER:{data['num']:02d}  {data['title']} "
+right = f" {tid.upper()} // 13 LAYERS "
+top = f"{c_blue}┌─{R}{B}{c_pink}{title}{R}{c_blue}{'─' * (WIDTH - 3 - len(title) - len(right))}{R}{c_yellow}{right}{c_blue}┐{R}"
+bottom = f"{c_blue}└{'─' * (WIDTH - 2)}┘{R}"
+
+print()
+print(top)
+q = data["quotes"][0]
+if len(q) > WIDTH - 8:
+    q = q[:WIDTH - 11] + "..."
+print(f"{c_blue}│{R} {B}{c_pink}{layer}{R}{c_text}{q}{R}")
+if len(data["quotes"]) > 1 and data["quotes"][1]:
+    q2 = data["quotes"][1]
+    print(f"{c_blue}│{R} {c_yellow}{q2}{R}")
+print(f"{c_blue}│{R} {c_sub}user {os.environ.get('USER', '?')}@{socket.gethostname()}  //  {tid}  //  present day . present time{R}")
+print(bottom)
+print()
+print(f" {c_yellow}{B}COMMANDS{R}")
+cmds = [
+    ("lainlayer list", "all 13 layers + quotes"),
+    ("lainlayer switch layer-NN", "apply a complete layer suite"),
+    ("lainlayer next | prev | random", "step or shuffle layers"),
+    ("lainlayers  (Super+Alt+T)", "stacked anime layer picker"),
+    ("lainquotes / lainboot", "random quote / NAVI boot animation"),
+    ("lainfetch / lainwelcome", "orbital dashboard / this panel"),
+    ("lainrain / lainwave / laintravel / lainaqua", "terminal easter eggs"),
+    ("Super+Alt+N / M / W / Shift+W", "sfx / ambient music / next wallpaper / prev"),
+]
+for cmd, desc in cmds:
+    print(f"   {c_blue}›{R} {c_green}{cmd:<42}{R} {c_sub}{desc}{R}")
+print()
+
+if shutil.which("systemctl"):
+    try:
+        active = subprocess.run(
+            ["systemctl", "--user", "is-active", "lain-ambient.service"],
+            capture_output=True, text=True).stdout.strip()
+        if active != "active":
+            print(f" {c_pink}// ambient music: {active}{R}")
+    except Exception:
+        pass
+print()

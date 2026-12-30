@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Launch quiet background music selected by the active Lain LAYER.
+set -euo pipefail
+layer="$(cat "$HOME/.local/state/serpantinum/lain-layer" 2>/dev/null || echo layer-07)"
+args=()
+while IFS= read -r track; do
+    [ -n "$track" ] || continue
+    if [[ "$track" == /* ]]; then
+        args+=("$track")
+    else
+        args+=("$HOME/.local/share/music/lain/$track")
+    fi
+done < <(jq -r '.music[]' "$HOME/.local/share/lain-themes/$layer/theme.json")
+
+exec /usr/bin/mpv --no-video --loop-playlist --shuffle --volume=18 \
+    --no-terminal --force-window=no "${args[@]}"

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Print compact active-layer tag for the NAVI starship prompt (e.g. L07).
+id="$(cat "$HOME/.local/state/serpantinum/lain-layer" 2>/dev/null || echo layer-07)"
+printf 'L%s' "${id#layer-}"

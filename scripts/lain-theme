@@ -1,0 +1,474 @@
+#!/usr/bin/env python3
+"""Switch complete Serial Experiments Lain LAYER theme suites.
+
+Usage: lain-theme [list|current|status|switch <layer-NN>|next|prev|random|crt|voice|doctor|picker|fetch]
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+ROOT = f"{HOME}/.local/share/lain-themes"
+STATE = f"{HOME}/.local/state/serpantinum/lain-layer"
+SPLASH_JSON = f"{HOME}/.local/state/serpantinum/lain-splash.json"
+GREETING_FILE = f"{HOME}/.local/state/serpantinum/lain-greeting"
+SETTINGS = f"{HOME}/.config/serpantinum/settings.json"
+NIRI_CFG = f"{HOME}/.config/niri/config.kdl"
+SERP_ASSETS = f"{HOME}/.local/share/serpantinum/src/assets/sounds/lain"
+SDDM_MAIN = "/usr/share/sddm/themes/ii-pixel/Main.qml"
+MATUGEN_DIR = f"{HOME}/.local/share/serpantinum/src/assets/matugen"
+QML = f"{HOME}/.local/share/serpantinum/src/quickshell/Shell.qml"
+
+
+def run(cmd, check=False, cwd=None):
+    return subprocess.run(cmd, check=check, cwd=cwd,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def layers():
+    return sorted(d for d in os.listdir(ROOT) if re.fullmatch(r"layer-\d{2}", d))
+
+
+def current():
+    c = open(STATE).read().strip() if os.path.exists(STATE) else "layer-07"
+    return c if c in layers() else "layer-07"
+
+
+def layer_sfx(tid, num):
+    out = f"{SERP_ASSETS}/{tid}"
+    os.makedirs(out, exist_ok=True)
+    factor = 0.86 + (num - 1) * 0.032
+    for src, dst in (("click.wav", "click.wav"), ("notify.wav", "notify.wav")):
+        target = f"{out}/{dst}"
+        if not os.path.exists(target):
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error", "-i", f"{SERP_ASSETS}/{src}",
+                "-af", f"asetrate=44100*{factor:.3f},aresample=44100", target
+            ], check=False)
+        if not os.path.exists(target):
+            shutil.copy(f"{SERP_ASSETS}/{src}", target)
+    return out
+
+
+def patch_niri(data):
+    n = data["niri"]
+    p = data["palette"]
+    s = open(NIRI_CFG).read()
+    blocks = {
+        "BG": f'    background-color "{n["background"]}"',
+        "FOCUS": ('    focus-ring {\n        width 3\n'
+                  f'        active-gradient from="{n["focus_from"]}" to="{n["focus_to"]}" angle=45\n'
+                  f'        inactive-color "{n["focus_inactive"]}"\n'
+                  f'        urgent-color "{n["urgent"]}"\n    }}'),
+        "TAB": ('    tab-indicator {\n'
+                f'        active-color "{n["tab_active"]}"\n'
+                f'        inactive-color "{n["tab_inactive"]}"\n'
+                f'        urgent-color "{n["urgent"]}"\n'
+                '        hide-when-single-tab\n    }'),
+        "OVERVIEW": f'    backdrop-color "{n["overview"]}"',
+    }
+    for tag, body in blocks.items():
+        pattern = rf"(// LAIN:{tag}-BEGIN\n).*?(\n\s*// LAIN:{tag}-END)"
+        s, cnt = re.subn(pattern, lambda m: m.group(1) + body + m.group(2), s, count=1, flags=re.S)
+        if cnt != 1:
+            print(f"Warning: Niri marker LAIN:{tag} missing", file=sys.stderr)
+    tmp = NIRI_CFG + ".lain-tmp"
+    open(tmp, "w").write(s)
+    v = subprocess.run(["niri", "validate", "-c", tmp], capture_output=True, text=True)
+    if v.returncode == 0:
+        os.replace(tmp, NIRI_CFG)
+        run(["niri", "msg", "action", "load-config-file"])
+    else:
+        os.remove(tmp)
+        print("Niri validation failed, config unchanged", file=sys.stderr)
+
+
+def switch(tid):
+    if tid not in layers():
+        print(f"Unknown layer: {tid}", file=sys.stderr)
+        sys.exit(1)
+    data = json.load(open(f"{ROOT}/{tid}/theme.json"))
+    p = data["palette"]
+    sfx_dir = layer_sfx(tid, data["num"])
+    quiet = os.environ.get("LAIN_THEME_QUIET", "") not in ("", "0", "false")
+
+    # Serpantinum settings (theme, lockscreen, sounds, wallpaper dir)
+    cfg = json.load(open(SETTINGS))
+    old_lain = cfg.get("lainTheme", {})
+    cfg.setdefault("theme", {}).update({
+        "activePreset": data["preset"], "matugen": False,
+        "fontFamily": "Departure Mono", "borderRadius": 0,
+        "elementOpacity": 90, "blurBackground": True, "blurStyle": "blur",
+        "colors": data["serpColors"],
+    })
+    cfg["general"]["muteSfx"] = False
+    cfg["general"]["sfxVolume"] = 55
+    cfg.setdefault("notifications", {}).update({
+        "sound": True, "soundFile": f"{sfx_dir}/notify.wav",
+    })
+    cfg["lainTheme"] = {
+        "layer": data["label"], "quote": data["lockQuote"],
+        "lockQuote": data["lockQuote"], "lockSub": data["lockSub"],
+        "lockAccent": p["pink"], "lockInk": p["blue"],
+        "lockScan": p["blue"], "lockBeige": p["yellow"],
+        "crt": old_lain.get("crt", True),
+        "voice": old_lain.get("voice", True),
+    }
+    cfg["wallpaperDir"] = f"{ROOT}/{tid}/wallpapers"
+    with open(SETTINGS, "w") as f:
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
+
+    # Map UI sounds to this layer's variants
+    mapping = {
+        "system/quick_click.wav": "click.wav",
+        "reusables/iconbutton/click.wav": "click.wav",
+        "reusables/clickbutton/click.wav": "click.wav",
+        "start/exit.wav": "click.wav",
+        "start/start.wav": "notify.wav",
+        "notifications/Sine.wav": "notify.wav",
+        "network/connect.wav": "notify.wav",
+    }
+    for dst, src in mapping.items():
+        shutil.copy(f"{sfx_dir}/{src}", f"{SERP_ASSETS}/../{dst}")
+
+    # Niri decorations + window/workspace colors
+    patch_niri(data)
+
+    # kitty + fastfetch + cava via matugen
+    with open("/tmp/matugen_synthetic_colors.json", "w") as f:
+        json.dump(data["synthetic"], f)
+    run(["matugen", "-c", "config-static.toml", "json", "/tmp/matugen_synthetic_colors.json"],
+        cwd=MATUGEN_DIR)
+
+    # fastfetch is generated from matugen template (templates/fastfetch.jsonc.template)
+    # so no manual patch needed here.
+
+    # kitty font/style (old NAVI/Lain terminal) - keep colors.conf from matugen
+    kc = f"{HOME}/.config/kitty/kitty.conf"
+    if os.path.exists(kc):
+        kt = open(kc).read()
+        repl = {
+            r'^font_family\s+.*$': 'font_family      Departure Mono',
+            r'^bold_font\s+.*$': 'bold_font        Departure Mono',
+            r'^italic_font\s+.*$': 'italic_font      Departure Mono',
+            r'^bold_italic_font\s+.*$': 'bold_italic_font Departure Mono',
+            r'^font_size\s+.*$': 'font_size        15.0',
+            r'^active_border_color\s+.*$': f'active_border_color {p["blue"]}',
+            r'^inactive_border_color\s+.*$': f'inactive_border_color {p["surface1"]}',
+            r'^active_tab_foreground\s+.*$': f'active_tab_foreground {p["crust"]}',
+            r'^active_tab_background\s+.*$': f'active_tab_background {p["blue"]}',
+            r'^inactive_tab_foreground\s+.*$': f'inactive_tab_foreground {p["subtext0"]}',
+            r'^inactive_tab_background\s+.*$': f'inactive_tab_background {p["surface1"]}',
+            r'^tab_bar_background\s+.*$': f'tab_bar_background {p["base"]}',
+            r'^selection_foreground\s+.*$': f'selection_foreground {p["crust"]}',
+            r'^selection_background\s+.*$': f'selection_background {p["blue"]}',
+            r'^url_color\s+.*$': f'url_color {p["blue"]}',
+        }
+        for pat, rep in repl.items():
+            if re.search(pat, kt, flags=re.M):
+                kt = re.sub(pat, rep, kt, flags=re.M)
+            else:
+                kt = kt.rstrip("\n") + "\n" + rep + "\n"
+        open(kc, "w").write(kt)
+
+    # SDDM login page (same user-owned theme directory)
+    try:
+        shutil.copy(f"{ROOT}/{tid}/sddm-Main.qml", SDDM_MAIN)
+    except OSError as e:
+        print(f"Warning: could not update SDDM theme: {e}", file=sys.stderr)
+
+    # GTK3/GTK4 color overrides (make apps match the Lain layer)
+    gtk_css = f"""
+@define-color accent_bg_color {p['blue']};
+@define-color accent_fg_color {p['crust']};
+@define-color accent_color {p['blue']};
+@define-color window_bg_color {p['base']};
+@define-color window_fg_color {p['text']};
+@define-color view_bg_color {p['mantle']};
+@define-color view_fg_color {p['text']};
+@define-color headerbar_bg_color {p['mantle']};
+@define-color headerbar_fg_color {p['text']};
+@define-color card_bg_color {p['surface0']};
+@define-color card_fg_color {p['text']};
+@define-color popover_bg_color {p['surface0']};
+@define-color popover_fg_color {p['text']};
+@define-color sidebar_bg_color {p['mantle']};
+@define-color sidebar_fg_color {p['text']};
+@define-color destructive_bg_color {p['red']};
+@define-color destructive_fg_color {p['crust']};
+@define-color success_bg_color {p['green']};
+@define-color success_fg_color {p['crust']};
+@define-color warning_bg_color {p['yellow']};
+@define-color warning_fg_color {p['crust']};
+"""
+    for gtkdir in [f"{HOME}/.config/gtk-4.0", f"{HOME}/.config/gtk-3.0"]:
+        os.makedirs(gtkdir, exist_ok=True)
+        with open(f"{gtkdir}/gtk.css", "w") as f:
+            f.write(gtk_css)
+        # Breeze-named theme palette (used by the installed GTK theme)
+        bmap = {
+            "borders": p["surface2"], "content_view_bg": p["mantle"],
+            "theme_base_color": p["mantle"], "theme_bg_color": p["base"],
+            "theme_fg_color": p["text"], "theme_text_color": p["text"],
+            "theme_selected_bg_color": p["blue"], "theme_selected_fg_color": p["crust"],
+            "theme_unfocused_base_color": p["mantle"], "theme_unfocused_bg_color": p["base"],
+            "theme_unfocused_fg_color": p["subtext0"], "theme_unfocused_text_color": p["subtext0"],
+            "theme_unfocused_selected_bg_color": p["surface1"],
+            "theme_unfocused_selected_bg_color_alt": p["surface1"],
+            "theme_unfocused_selected_fg_color": p["subtext0"],
+            "theme_unfocused_view_bg_color": p["base"],
+            "theme_unfocused_view_text_color": p["overlay0"],
+            "theme_hovering_selected_bg_color": p["sapphire"],
+            "link_color": p["blue"], "link_visited_color": p["pink"],
+            "error_color": p["red"], "error_color_backdrop": p["red"],
+            "success_color": p["green"], "success_color_backdrop": p["green"],
+            "warning_color": p["yellow"], "warning_color_backdrop": p["yellow"],
+            "tooltip_background": p["surface0"], "tooltip_border": p["surface2"],
+            "tooltip_text": p["text"],
+            "unfocused_borders": p["surface1"], "unfocused_insensitive_borders": p["surface0"],
+            "theme_view_active_decoration_color": p["blue"],
+            "theme_view_hover_decoration_color": p["blue"],
+        }
+        old_colors = ""
+        try:
+            old_colors = open(f"{gtkdir}/colors.css").read()
+        except OSError:
+            pass
+        names = re.findall(r"@define-color\s+(\S+)_breeze\s+", old_colors)
+        if not names:
+            names = list(bmap) + ["theme_button_background_normal", "theme_button_foreground_normal"]
+        lines = []
+        for name in names:
+            if name in bmap:
+                col = bmap[name]
+            elif name.startswith("insensitive_"):
+                col = p["overlay0"] if "fg" in name or "selected_fg" in name else p["surface0"]
+            elif name.startswith("error_color_insensitive"):
+                col = p["maroon"]
+            elif name.startswith("success_color_insensitive"):
+                col = p["surface2"]
+            elif name.startswith("warning_color_insensitive"):
+                col = p["surface2"]
+            elif name.startswith("theme_button_background"):
+                col = p["crust"] if "backdrop" in name else p["surface1"]
+            elif name.startswith("theme_button_decoration"):
+                col = p["blue"]
+            elif name.startswith("theme_button_foreground"):
+                col = p["crust"] if "active" in name else p["text"]
+            elif name.startswith("theme_header_background") or name.startswith("theme_titlebar_background"):
+                col = p["mantle"] if "backdrop" not in name else p["base"]
+            elif name.startswith("theme_header_foreground") or name.startswith("theme_titlebar_foreground"):
+                col = p["text"]
+            else:
+                col = p["text"]
+            lines.append(f"@define-color {name}_breeze {col};")
+        with open(f"{gtkdir}/colors.css", "w") as f:
+            f.write("\n".join(lines) + "\n")
+        # GTK settings: pixel UI font + Bibata Ice cursor
+        sfile = f"{gtkdir}/settings.ini"
+        if os.path.exists(sfile):
+            st = open(sfile).read()
+            for key, val in [
+                ("gtk-font-name", "Departure Mono 12"),
+                ("gtk-cursor-theme-name", "Bibata-Modern-Ice"),
+                ("gtk-cursor-theme-size", "24"),
+                ("gtk-application-prefer-dark-theme", "true"),
+            ]:
+                if re.search(rf"(?m)^{re.escape(key)}\s*=.*$", st):
+                    st = re.sub(rf"(?m)^{re.escape(key)}\s*=.*$", f"{key}={val}", st)
+                else:
+                    st = st.rstrip("\n") + f"\n{key}={val}\n"
+            open(sfile, "w").write(st)
+
+    # Brave/Chromium theme extension (load unpacked once: brave://extensions -> lain-theme-current)
+    bdir = f"{ROOT}/brave-theme-current"
+    os.makedirs(bdir, exist_ok=True)
+    def h2rgb(h): return [int(h[i:i+2],16) for i in (1,3,5)]
+    manifest = {
+        "manifest_version": 3,
+        "name": f"Lain {data['label']}",
+        "version": "1.0",
+        "description": "Serial Experiments Lain layer theme",
+        "theme": {
+            "colors": {
+                "frame": h2rgb(p["crust"]),
+                "frame_inactive": h2rgb(p["base"]),
+                "toolbar": h2rgb(p["mantle"]),
+                "tab_text": h2rgb(p["text"]),
+                "tab_background_text": h2rgb(p["subtext0"]),
+                "bookmark_text": h2rgb(p["text"]),
+                "ntp_background": h2rgb(p["base"]),
+                "ntp_text": h2rgb(p["blue"]),
+                "ntp_link": h2rgb(p["pink"]),
+                "button_background": h2rgb(p["surface1"]),
+            }
+        }
+    }
+    with open(f"{bdir}/manifest.json", "w") as f:
+        json.dump(manifest, f, indent=2)
+
+    # apply colors to other apps (btop, zathura, rofi, mako, discord, qt, etc.)
+    run([f"{HOME}/.local/bin/lain-theme-apps.py", tid])
+
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w") as f:
+        f.write(tid + "\n")
+
+    # NAVI state files: startup splash descriptor + terminal greeting
+    w1080 = f"{ROOT}/{tid}/wallpapers/art-1920x1080.png"
+    if not os.path.exists(w1080):
+        w1080 = f"{ROOT}/{tid}/wallpapers/art-1600x900.png"
+    if not os.path.exists(w1080):
+        w1080 = f"{ROOT}/{tid}/wallpapers/{tid}-01-1920x1080.png"
+    if not os.path.exists(w1080):
+        w1080 = f"{ROOT}/{tid}/wallpapers/{tid}-01-1600x900.png"
+    splash = {
+        "id": tid, "num": data["num"], "title": data["title"], "label": data["label"],
+        "quote": data["quotes"][0],
+        "quote2": data["quotes"][1] if len(data["quotes"]) > 1 else "",
+        "wallpaper": w1080,
+        "blue": p["blue"], "pink": p["pink"], "yellow": p["yellow"],
+        "green": p["green"], "crust": p["crust"], "base": p["base"], "text": p["text"],
+    }
+    with open(SPLASH_JSON, "w") as f:
+        json.dump(splash, f, indent=2, ensure_ascii=False)
+    with open(GREETING_FILE, "w") as f:
+        f.write("\n".join([
+            f"{data['num']:02d}", data["title"], data["label"], data["quotes"][0],
+            p["blue"], p["pink"], p["yellow"], p["green"],
+        ]) + "\n")
+
+    # Staged lainymedo GRUB theme follows the active layer wallpaper/quote.
+    grub_dir = f"{ROOT}/grub/lainymedo"
+    if os.path.isdir(grub_dir):
+        try:
+            if os.path.exists(w1080):
+                shutil.copy(w1080, f"{grub_dir}/background.png")
+            tp = f"{grub_dir}/theme.txt"
+            if os.path.exists(tp):
+                gt = open(tp).read()
+                gt = re.sub(r'text = "LAYER:.*?"', f'text = "{data["label"].upper()} // NAVI OS"', gt)
+                gt = re.sub(r'title-color: "#[0-9a-fA-F]+"', f'title-color: "{p["blue"]}"', gt)
+                gt = re.sub(r'color = "#d4caa0"', f'color = "{p["yellow"]}"', gt)
+                open(tp, "w").write(gt)
+        except Exception:
+            pass
+
+    # Apply wallpapers on all outputs, music, and sound without blocking
+    run([f"{HOME}/.local/bin/lain-wallpaper-rotate", "set", "1"])
+    if not quiet:
+        run(["systemctl", "--user", "restart", "lain-ambient.service"])
+        if shutil.which("pw-play"):
+            subprocess.Popen(["pw-play", "--volume=0.55", f"{sfx_dir}/notify.wav"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+    # Reload Serpantinum in the background, then announce the layer once it is back.
+    # (forceReload blocks a few seconds; the layer switch itself should feel instant.)
+    env = dict(os.environ, LAIN_LABEL=data["label"], LAIN_QUOTE=data["quotes"][0], LAIN_TID=tid)
+    if quiet:
+        chain = "serpantinum reload >/dev/null 2>&1"
+    else:
+        chain = (
+            "serpantinum reload >/dev/null 2>&1; "
+            f'if [ "$(cat {STATE} 2>/dev/null)" = "$LAIN_TID" ]; then '
+            'if command -v notify-send >/dev/null 2>&1; then '
+            'notify-send -a NAVI -u low -t 3200 "$LAIN_LABEL" "$LAIN_QUOTE" >/dev/null 2>&1; fi; '
+            'command -v lain-voice >/dev/null 2>&1 && lain-voice "layer-$LAIN_TID" 0.8 >/dev/null 2>&1 || true; fi'
+        )
+    subprocess.Popen(["bash", "-c", chain], env=env,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+    print(f"Active: {data['label']}")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "current"
+    ls = layers()
+    if cmd == "list":
+        for tid in ls:
+            d = json.load(open(f"{ROOT}/{tid}/theme.json"))
+            mark = "*" if tid == current() else " "
+            print(f"{mark} {d['label']:<22} {d['quotes'][0]}")
+    elif cmd == "current":
+        print(current())
+    elif cmd in ("status", "info"):
+        import socket
+        tid = current()
+        d = json.load(open(f"{ROOT}/{tid}/theme.json"))
+        p = d["palette"]
+        try:
+            wcount = len([x for x in os.listdir(f"{ROOT}/{tid}/wallpapers") if x.endswith("-1920x1080.png") and not x.startswith("art-")])
+            widx = int(open(f"{HOME}/.local/state/serpantinum/lain-wallpaper-index.txt").read().strip()) + 1
+        except Exception:
+            wcount, widx = "?", "?"
+        music = d.get("music", [])
+        print(f"LAYER:{d['num']:02d}  {d['title']}  //  {tid}")
+        print(f"  quote    : {d['quotes'][0]}")
+        print(f"  subtitle : {d['lockSub']}")
+        print(f"  palette  : blue {p['blue']}  pink {p['pink']}  yellow {p['yellow']}  green {p['green']}")
+        try:
+            hqcount = len([x for x in os.listdir(f"{ROOT}/hq") if x.endswith("-1920x1080.png")])
+        except Exception:
+            hqcount = 0
+        try:
+            lt = json.load(open(SETTINGS)).get("lainTheme", {})
+        except Exception:
+            lt = {}
+        print(f"  wallpaper: #{widx} of {wcount} layer + {hqcount} hq  (in {ROOT}/{tid}/wallpapers)")
+        print(f"  flags    : crt {'on' if lt.get('crt', True) else 'off'}  voice {'on' if lt.get('voice', True) else 'off'}")
+        print(f"  music    : {music[0] if music else '-'}")
+        print(f"  host     : {os.environ.get('USER', '?')}@{socket.gethostname()}  //  present day, present time")
+    elif cmd == "switch":
+        if len(sys.argv) < 3:
+            print("usage: lain-theme switch layer-NN", file=sys.stderr)
+            sys.exit(1)
+        switch(sys.argv[2])
+    elif cmd in ("next", "prev"):
+        i = ls.index(current())
+        n = (i + (1 if cmd == "next" else -1)) % len(ls)
+        switch(ls[n])
+    elif cmd == "random":
+        import random
+        choices = [x for x in ls if x != current()] or ls
+        switch(random.choice(choices))
+    elif cmd in ("crt", "voice"):
+        val = (sys.argv[2].lower() if len(sys.argv) > 2 else "toggle")
+        try:
+            cfg = json.load(open(SETTINGS))
+        except Exception:
+            cfg = {}
+        lt = cfg.setdefault("lainTheme", {})
+        cur = bool(lt.get(cmd, True))
+        if val in ("on", "true", "1", "yes"):
+            nxt = True
+        elif val in ("off", "false", "0", "no"):
+            nxt = False
+        elif val in ("toggle", "flip"):
+            nxt = not cur
+        else:
+            print(f"usage: lain-theme {cmd} [on|off|toggle]", file=sys.stderr)
+            sys.exit(1)
+        lt[cmd] = nxt
+        os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+        with open(SETTINGS, "w") as f:
+            json.dump(cfg, f, indent=2, ensure_ascii=False)
+        subprocess.Popen(["bash", "-c", "serpantinum reload >/dev/null 2>&1"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        print(f"lain {cmd}: {'on' if nxt else 'off'}")
+    elif cmd in ("doctor", "check"):
+        os.execv(f"{HOME}/.local/bin/lain-doctor", [f"{HOME}/.local/bin/lain-doctor"])
+    elif cmd == "picker":
+        os.execv(f"{HOME}/.local/bin/lain-layers", [f"{HOME}/.local/bin/lain-layers"])
+    elif cmd == "fetch":
+        os.execvp("fastfetch", ["fastfetch", "--config", f"{HOME}/.config/fastfetch/config.jsonc"])
+    else:
+        print("usage: lain-theme [list|current|status|switch <layer-NN>|next|prev|random|crt|voice|doctor|picker|fetch]", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

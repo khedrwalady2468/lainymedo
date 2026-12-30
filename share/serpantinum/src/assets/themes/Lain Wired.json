@@ -1,0 +1,28 @@
+{
+  "name": "Lain Wired",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#020503",
+    "base": "#08110a",
+    "mantle": "#050b06",
+    "surface0": "#102417",
+    "surface1": "#183520",
+    "surface2": "#214729",
+    "overlay0": "#3d7a4c",
+    "overlay1": "#5ba36c",
+    "overlay2": "#8ee0a2",
+    "text": "#c8f7d2",
+    "subtext0": "#9bd7ab",
+    "subtext1": "#b4e6c0",
+    "blue": "#7fd8d0",
+    "sapphire": "#8ee0a2",
+    "green": "#8ef0a8",
+    "peach": "#d2738a",
+    "yellow": "#c1b492",
+    "red": "#d2738a",
+    "mauve": "#d2738a",
+    "pink": "#d2738a",
+    "maroon": "#a34e64",
+    "teal": "#7fd8d0"
+  }
+}

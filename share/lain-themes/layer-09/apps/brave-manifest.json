@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:09 PROTOCOL",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        5,
+        8,
+        11
+      ],
+      "frame_inactive": [
+        12,
+        19,
+        26
+      ],
+      "toolbar": [
+        8,
+        14,
+        20
+      ],
+      "tab_text": [
+        226,
+        236,
+        244
+      ],
+      "tab_background_text": [
+        168,
+        192,
+        216
+      ],
+      "bookmark_text": [
+        226,
+        236,
+        244
+      ],
+      "ntp_background": [
+        12,
+        19,
+        26
+      ],
+      "ntp_text": [
+        140,
+        196,
+        224
+      ],
+      "ntp_link": [
+        190,
+        150,
+        170
+      ],
+      "button_background": [
+        32,
+        48,
+        64
+      ]
+    }
+  }
+}

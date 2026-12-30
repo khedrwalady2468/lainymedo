@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# lainymedo — the Serial Experiments Lain branded Niri session.
+# Thin identity wrapper around Niri: same compositor, NAVI/LAYER environment,
+# validated config and a small status/version surface.
+set -euo pipefail
+
+NIRI_CFG="$HOME/.config/niri/config.kdl"
+STATE="$HOME/.local/state/serpantinum/lain-layer"
+export LAIN_DESKTOP="lainymedo"
+export LAIN_SHELL="serpantinum"
+export LAIN_THEME_DIR="$HOME/.local/share/lain-themes"
+
+cmd="${1:-}"
+
+case "$cmd" in
+  version|--version|-V)
+    echo "lainymedo 1.0  //  Niri $(niri --version 2>/dev/null | awk '{print $2}')  //  Layer $(cat "$STATE" 2>/dev/null || echo layer-12)  //  present day, present time"
+    exit 0
+    ;;
+  status)
+    layer="$(cat "$STATE" 2>/dev/null || echo layer-12)"
+    label="$(python3 - "$layer" <<'PY' 2>/dev/null || true
+import json,sys,os
+p=os.path.expanduser(f"~/.local/share/lain-themes/{sys.argv[1]}/theme.json")
+try:
+    d=json.load(open(p)); print(d.get("label", sys.argv[1]))
+except Exception:
+    print(sys.argv[1])
+PY
+)"
+    echo "lainymedo  : Niri $(niri --version 2>/dev/null | awk '{print $2}') + Serpantinum"
+    echo "layer      : ${label:-$layer}"
+    echo "shell      : $(pgrep -fa 'quickshell -p .*serpantinum.*Shell.qml' >/dev/null && echo running || echo stopped)"
+    echo "config     : $NIRI_CFG"
+    echo "outputs    :"
+    niri msg -j outputs 2>/dev/null | jq -r 'to_entries[] | "             \(.key) \(.value.logical.width)x\(.value.logical.height)"' 2>/dev/null || echo "             (niri IPC unavailable)"
+    exit 0
+    ;;
+  validate)
+    exec niri validate -c "$NIRI_CFG"
+    ;;
+  -h|--help|help)
+    cat <<'EOF'
+lainymedo — Lain-themed Niri desktop session
+
+Usage:
+  lainymedo [niri args...]     Launch / control Niri with lainymedo identity
+  lainymedo status             Show layer, shell, outputs
+  lainymedo validate           Validate ~/.config/niri/config.kdl
+  lainymedo version            Branded version string
+  lainymedo help               This help
+
+The session itself is still Niri (26.04) — `.dmrc` keeps Session=niri so
+SDDM always starts a working compositor. lainymedo sets LAIN_DESKTOP and
+branding environment for the session.
+EOF
+    exit 0
+    ;;
+esac
+
+exec niri "$@"

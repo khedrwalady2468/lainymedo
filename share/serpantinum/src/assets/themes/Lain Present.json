@@ -1,0 +1,28 @@
+{
+  "name": "Lain Present",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#070604",
+    "base": "#14110b",
+    "mantle": "#0d0b07",
+    "surface0": "#282218",
+    "surface1": "#3b3223",
+    "surface2": "#514531",
+    "overlay0": "#857357",
+    "overlay1": "#b39d78",
+    "overlay2": "#d8c29b",
+    "text": "#f7ecd6",
+    "subtext0": "#c9ba9c",
+    "subtext1": "#e2d3b6",
+    "blue": "#d8c29b",
+    "sapphire": "#e6c98f",
+    "green": "#a9c48f",
+    "peach": "#d8a878",
+    "yellow": "#e6c98f",
+    "red": "#cd7b62",
+    "mauve": "#c9ba9c",
+    "pink": "#d8a878",
+    "maroon": "#8c4b3a",
+    "teal": "#a9c48f"
+  }
+}

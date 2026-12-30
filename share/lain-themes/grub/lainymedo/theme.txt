@@ -1,0 +1,59 @@
+# lainymedo — Serial Experiments Lain GRUB theme
+title-text: "PRESENT DAY, PRESENT TIME"
+title-font: "ter-u24b.pf2"
+title-color: "#8bc8d6"
+desktop-image: "background.png"
+desktop-color: "#060909"
+terminal-font: "ter-u16n.pf2"
+
++ boot_menu {
+    left = 12%
+    top = 38%
+    width = 56%
+    height = 42%
+    item_font = "ter-u16n.pf2"
+    item_color = "#acc8c6"
+    selected_item_color = "#060909"
+    selected_item_background = "#8bc8d6"
+    item_height = 28
+    item_padding = 8
+    item_spacing = 4
+    icon_width = 0
+    icon_height = 0
+}
+
++ label {
+    left = 12%
+    top = 86%
+    width = 76%
+    height = 3%
+    align = "left"
+    font = "ter-u16n.pf2"
+    color = "#d8c89e"
+    text = "LAYER:12 LANDSCAPE // NAVI OS"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 12%
+    top = 92%
+    width = 30%
+    height = 18
+    font = "ter-u16n.pf2"
+    text_color = "#8bc8d6"
+    fg_color = "#8bc8d6"
+    bg_color = "#182424"
+    border_color = "#8bc8d6"
+    text = "Booting in %d s"
+}
+
++ label {
+    left = 12%
+    top = 7%
+    width = 76%
+    height = 4%
+    align = "left"
+    font = "ter-u24b.pf2"
+    color = "#8bc8d6"
+    text = "LAINYMDO // close the world, open the next"
+}

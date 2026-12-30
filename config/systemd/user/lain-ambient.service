@@ -1,0 +1,13 @@
+[Unit]
+Description=Serial Experiments Lain ambient background music (active layer)
+After=graphical-session.target pipewire.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/lain-ambient-start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

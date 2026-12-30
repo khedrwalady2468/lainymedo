@@ -1,0 +1,28 @@
+{
+  "name": "Lain L04 RELIGION",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#0a0807",
+    "base": "#15110f",
+    "mantle": "#100c0a",
+    "surface0": "#261e1a",
+    "surface1": "#362b25",
+    "surface2": "#483a32",
+    "overlay0": "#7e6a5a",
+    "overlay1": "#a89482",
+    "overlay2": "#d4c4ae",
+    "text": "#f0e8dc",
+    "subtext0": "#cfc0aa",
+    "subtext1": "#e2d6c4",
+    "blue": "#8bc8d6",
+    "sapphire": "#9abed0",
+    "green": "#98b89e",
+    "peach": "#c9b48a",
+    "yellow": "#dccca2",
+    "red": "#b07068",
+    "mauve": "#b8a8a0",
+    "pink": "#c88a96",
+    "maroon": "#7a4a46",
+    "teal": "#9fc0b8"
+  }
+}

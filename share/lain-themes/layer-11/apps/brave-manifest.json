@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:11 INFORNOGRAPHY",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        6,
+        7,
+        11
+      ],
+      "frame_inactive": [
+        14,
+        17,
+        24
+      ],
+      "toolbar": [
+        10,
+        13,
+        19
+      ],
+      "tab_text": [
+        232,
+        236,
+        244
+      ],
+      "tab_background_text": [
+        180,
+        192,
+        216
+      ],
+      "bookmark_text": [
+        232,
+        236,
+        244
+      ],
+      "ntp_background": [
+        14,
+        17,
+        24
+      ],
+      "ntp_text": [
+        142,
+        192,
+        220
+      ],
+      "ntp_link": [
+        192,
+        152,
+        172
+      ],
+      "button_background": [
+        36,
+        44,
+        64
+      ]
+    }
+  }
+}

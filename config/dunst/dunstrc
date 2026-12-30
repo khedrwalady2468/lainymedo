@@ -1,0 +1,24 @@
+[global]
+font = Departure Mono 12
+width = 380
+height = 110
+origin = top-right
+offset = 12x12
+frame_width = 2
+frame_color = "#8bc8d6"
+separator_color = frame
+corner_radius = 2
+padding = 14
+horizontal_padding = 14
+gap_size = 6
+highlight = "#8bc8d6"
+[urgency_low]
+background = "#0e1414"
+foreground = "#acc8c6"
+[urgency_normal]
+background = "#182424"
+foreground = "#e4f0f0"
+[urgency_critical]
+background = "#b07870"
+foreground = "#060909"
+frame_color = "#c8a2a4"

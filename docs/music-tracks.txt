@@ -1,0 +1,7 @@
+# Ambient music tracks expected in ~/.local/share/music/lain/
+# (not included in the repo for copyright reasons)
+
+01. lain's Theme.mp3
+lain-wired-loop.wav
+04. Mist of a Different Dimension.mp3
+12. lain's Theme (Reprise).mp3

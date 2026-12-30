@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:05 DISTORTION",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        8,
+        9,
+        10
+      ],
+      "frame_inactive": [
+        16,
+        20,
+        22
+      ],
+      "toolbar": [
+        12,
+        16,
+        18
+      ],
+      "tab_text": [
+        226,
+        238,
+        238
+      ],
+      "tab_background_text": [
+        174,
+        198,
+        200
+      ],
+      "bookmark_text": [
+        226,
+        238,
+        238
+      ],
+      "ntp_background": [
+        16,
+        20,
+        22
+      ],
+      "ntp_text": [
+        139,
+        200,
+        214
+      ],
+      "ntp_link": [
+        200,
+        138,
+        150
+      ],
+      "button_background": [
+        38,
+        51,
+        54
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Play a Serial Experiments Lain sound effect (fuzzy name match).
+dir="$HOME/.local/share/serpantinum/src/assets/sounds/lain"
+if [ $# -eq 0 ]; then
+    echo "Lain SFX:"; ls -1 "$dir" | sed 's/\.wav$//'; exit 0
+fi
+query="$1"
+for f in "$dir"/*.wav; do
+    base="$(basename "$f" .wav)"
+    if [[ "$base" == *"$query"* || "$base" == *"${query,,}"* ]]; then
+        exec pw-play --volume=0.7 "$f"
+    fi
+done
+echo "No Lain SFX matching: $query" >&2; exit 1

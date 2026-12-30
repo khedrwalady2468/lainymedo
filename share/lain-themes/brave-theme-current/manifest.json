@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:12 LANDSCAPE",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        6,
+        9,
+        9
+      ],
+      "frame_inactive": [
+        14,
+        20,
+        20
+      ],
+      "toolbar": [
+        10,
+        16,
+        16
+      ],
+      "tab_text": [
+        228,
+        240,
+        240
+      ],
+      "tab_background_text": [
+        172,
+        200,
+        198
+      ],
+      "bookmark_text": [
+        228,
+        240,
+        240
+      ],
+      "ntp_background": [
+        14,
+        20,
+        20
+      ],
+      "ntp_text": [
+        139,
+        200,
+        214
+      ],
+      "ntp_link": [
+        200,
+        162,
+        164
+      ],
+      "button_background": [
+        36,
+        52,
+        52
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=Rotate Lain Wired wallpapers on all monitors
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/lain-wallpaper-rotate next

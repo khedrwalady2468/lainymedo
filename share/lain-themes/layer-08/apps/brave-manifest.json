@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:08 RUMORS",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        9,
+        9,
+        7
+      ],
+      "frame_inactive": [
+        20,
+        20,
+        16
+      ],
+      "toolbar": [
+        15,
+        15,
+        12
+      ],
+      "tab_text": [
+        240,
+        240,
+        226
+      ],
+      "tab_background_text": [
+        200,
+        200,
+        174
+      ],
+      "bookmark_text": [
+        240,
+        240,
+        226
+      ],
+      "ntp_background": [
+        20,
+        20,
+        16
+      ],
+      "ntp_text": [
+        139,
+        200,
+        214
+      ],
+      "ntp_link": [
+        200,
+        168,
+        154
+      ],
+      "button_background": [
+        52,
+        52,
+        44
+      ]
+    }
+  }
+}

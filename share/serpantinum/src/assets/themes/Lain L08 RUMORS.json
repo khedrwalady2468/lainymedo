@@ -1,0 +1,28 @@
+{
+  "name": "Lain L08 RUMORS",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#090907",
+    "base": "#141410",
+    "mantle": "#0f0f0c",
+    "surface0": "#242420",
+    "surface1": "#34342c",
+    "surface2": "#46463c",
+    "overlay0": "#787864",
+    "overlay1": "#a2a28c",
+    "overlay2": "#d0d0b8",
+    "text": "#f0f0e2",
+    "subtext0": "#c8c8ae",
+    "subtext1": "#dcdcc8",
+    "blue": "#8bc8d6",
+    "sapphire": "#9abed0",
+    "green": "#a8be96",
+    "peach": "#c9b48a",
+    "yellow": "#dcd4a0",
+    "red": "#b07a64",
+    "mauve": "#b8b89c",
+    "pink": "#c8a89a",
+    "maroon": "#7a5a4a",
+    "teal": "#9cbca8"
+  }
+}

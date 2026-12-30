@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Lain Layer:10 LOVE",
+  "version": "1.0",
+  "description": "Serial Experiments Lain layer theme",
+  "theme": {
+    "colors": {
+      "frame": [
+        10,
+        8,
+        9
+      ],
+      "frame_inactive": [
+        21,
+        17,
+        19
+      ],
+      "toolbar": [
+        16,
+        12,
+        14
+      ],
+      "tab_text": [
+        242,
+        234,
+        238
+      ],
+      "tab_background_text": [
+        204,
+        184,
+        194
+      ],
+      "bookmark_text": [
+        242,
+        234,
+        238
+      ],
+      "ntp_background": [
+        21,
+        17,
+        19
+      ],
+      "ntp_text": [
+        154,
+        190,
+        208
+      ],
+      "ntp_link": [
+        200,
+        138,
+        150
+      ],
+      "button_background": [
+        54,
+        42,
+        50
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Lain Navi",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#070305",
+    "base": "#12080c",
+    "mantle": "#0b0508",
+    "surface0": "#241017",
+    "surface1": "#361922",
+    "surface2": "#4a2230",
+    "overlay0": "#7b3d52",
+    "overlay1": "#a3556d",
+    "overlay2": "#d2738a",
+    "text": "#f6e3d8",
+    "subtext0": "#d6b6ad",
+    "subtext1": "#e8cec4",
+    "blue": "#d2738a",
+    "sapphire": "#e8a0b2",
+    "green": "#c1b492",
+    "peach": "#d2738a",
+    "yellow": "#c1b492",
+    "red": "#d2738a",
+    "mauve": "#e8a0b2",
+    "pink": "#d2738a",
+    "maroon": "#8c3348",
+    "teal": "#c1b492"
+  }
+}

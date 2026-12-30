@@ -1,0 +1,28 @@
+{
+  "name": "Lain L07 SOCIETY",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#050908",
+    "base": "#0c1412",
+    "mantle": "#080f0d",
+    "surface0": "#152420",
+    "surface1": "#1f342e",
+    "surface2": "#2a463e",
+    "overlay0": "#527a6e",
+    "overlay1": "#78a498",
+    "overlay2": "#a8d2c6",
+    "text": "#def0ea",
+    "subtext0": "#a8ccc0",
+    "subtext1": "#c4e0d8",
+    "blue": "#8bc8d6",
+    "sapphire": "#9abed0",
+    "green": "#8ec0a4",
+    "peach": "#c9b48a",
+    "yellow": "#d4c89e",
+    "red": "#b07074",
+    "mauve": "#98b8b8",
+    "pink": "#c88a96",
+    "maroon": "#7a4c56",
+    "teal": "#6eaebf"
+  }
+}

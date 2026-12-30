@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Lainymedo (Niri + Serpantinum)
+Comment=Serial Experiments Lain desktop — Niri + Serpantinum shell
+Exec=/home/devilman/.local/bin/lainymedo
+Type=Application
+DesktopNames=niri;lainymedo

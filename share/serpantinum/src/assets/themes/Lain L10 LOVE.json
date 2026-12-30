@@ -1,0 +1,28 @@
+{
+  "name": "Lain L10 LOVE",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#0a0809",
+    "base": "#151113",
+    "mantle": "#100c0e",
+    "surface0": "#261d22",
+    "surface1": "#362a32",
+    "surface2": "#483844",
+    "overlay0": "#7c6672",
+    "overlay1": "#a8909c",
+    "overlay2": "#d4c0ca",
+    "text": "#f2eaee",
+    "subtext0": "#ccb8c2",
+    "subtext1": "#e0d0d8",
+    "blue": "#9abed0",
+    "sapphire": "#8bc8d6",
+    "green": "#98b8a8",
+    "peach": "#c88a96",
+    "yellow": "#d8c8a6",
+    "red": "#b8727e",
+    "mauve": "#c4a8b8",
+    "pink": "#c88a96",
+    "maroon": "#7a4a5a",
+    "teal": "#9cc0be"
+  }
+}

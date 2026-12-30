@@ -1,0 +1,31 @@
+[colors.primary]
+background = "#0e1414"
+foreground = "#e4f0f0"
+[colors.normal]
+black = "#243434"
+red = "#b07870"
+green = "#98bea0"
+yellow = "#d4caa0"
+blue = "#8bc8d6"
+magenta = "#c8a2a4"
+cyan = "#6eaebf"
+white = "#acc8c6"
+[colors.bright]
+black = "#5e7e7e"
+red = "#b07870"
+green = "#98bea0"
+yellow = "#d4caa0"
+blue = "#9abed0"
+magenta = "#c8a2a4"
+cyan = "#6eaebf"
+white = "#e4f0f0"
+[colors.cursor]
+cursor = "#8bc8d6"
+text = "#060909"
+[font]
+size = 14.0
+[font.normal]
+family = "Departure Mono"
+[window]
+opacity = 0.84
+padding = { x = 14, y = 12 }

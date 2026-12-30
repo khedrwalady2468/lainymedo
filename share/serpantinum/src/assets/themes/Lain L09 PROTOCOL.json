@@ -1,0 +1,28 @@
+{
+  "name": "Lain L09 PROTOCOL",
+  "isColorFocused": true,
+  "colors": {
+    "crust": "#05080b",
+    "base": "#0c131a",
+    "mantle": "#080e14",
+    "surface0": "#15202c",
+    "surface1": "#203040",
+    "surface2": "#2c4258",
+    "overlay0": "#587090",
+    "overlay1": "#7e9ab8",
+    "overlay2": "#b0c8e0",
+    "text": "#e2ecf4",
+    "subtext0": "#a8c0d8",
+    "subtext1": "#c6daea",
+    "blue": "#8cc4e0",
+    "sapphire": "#9abed0",
+    "green": "#8ebca8",
+    "peach": "#c9b48a",
+    "yellow": "#d0c8a4",
+    "red": "#b0727e",
+    "mauve": "#9aaed0",
+    "pink": "#be96aa",
+    "maroon": "#704e62",
+    "teal": "#8bc8d6"
+  }
+}

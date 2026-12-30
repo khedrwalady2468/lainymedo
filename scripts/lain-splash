@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Present Day, Present Time splash (Lain boot)
+# Plays the real "present day... present time" voice clip in sync with the splash text.
+VOICE="$HOME/.local/share/serpantinum/src/assets/sounds/lain/present-day.wav"
+SETTINGS="$HOME/.config/serpantinum/settings.json"
+voice_on=1
+if [ -f "$SETTINGS" ] && command -v python3 >/dev/null 2>&1; then
+  voice_on=$(python3 -c 'import json,sys
+try:
+  d=json.load(open(sys.argv[1])); print(1 if d.get("lainTheme",{}).get("voice",True) else 0)
+except Exception:
+  print(1)' "$SETTINGS" 2>/dev/null || echo 1)
+fi
+(
+  if [ "$voice_on" = "1" ] && [ -f "$VOICE" ] && command -v pw-play >/dev/null 2>&1; then
+    (sleep 0.12; pw-play --volume=0.85 "$VOICE") >/dev/null 2>&1 &
+    # After "Present time." fades, the active LAYER announces itself.
+    (sleep 4.55; lain-voice layer 0.78) >/dev/null 2>&1 &
+  fi
+  exec /usr/bin/quickshell -p "$HOME/.local/share/lain-themes/PresentDaySplash.qml"
+) >/dev/null 2>&1 &
+disown

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Control the Lain ambient background music service.
+action="${1:-toggle}"
+case "$action" in
+    start)  systemctl --user start lain-ambient.service ;;
+    stop)   systemctl --user stop lain-ambient.service ;;
+    toggle)
+        if systemctl --user is-active --quiet lain-ambient.service; then
+            systemctl --user stop lain-ambient.service
+        else
+            systemctl --user start lain-ambient.service
+        fi
+        ;;
+    status) systemctl --user status lain-ambient.service --no-pager ;;
+    *) echo "usage: lain-music [start|stop|toggle|status]"; exit 1 ;;
+esac
