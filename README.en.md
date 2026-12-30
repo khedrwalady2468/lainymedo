@@ -129,7 +129,7 @@ LAIN_THEME_QUIET=1 lain-theme switch layer-07
 ### Steps
 
 ```bash
-git clone https://github.com/<your-user>/lainymedo.git
+git clone https://github.com/khedrwalady2468/lainymedo.git
 cd lainymedo
 ./install.sh --dry-run        # preview first
 ./install.sh --with-tts       # install + optional Piper TTS
