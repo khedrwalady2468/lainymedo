@@ -6,7 +6,7 @@
 <p align="center"><i>Present day, present time.</i></p>
 
 <p align="center">
-  <img src="assets/screenshots/desktop.png" alt="lainymedo desktop running Layer:12 LANDSCAPE" width="100%">
+  <img src="screenshots/desktop.webp" alt="lainymedo desktop running Layer:12 LANDSCAPE" width="100%">
   <br><sub>Layer:12 LANDSCAPE — CRT scanlines, Lain top bar, NAVI dock, themed widgets</sub>
 </p>
 
@@ -16,16 +16,16 @@ Switch layer and the whole desktop follows: colours, wallpaper, sounds, app them
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/screenshots/lain-guide.png" alt="LAIN OS tab inside Settings"></td>
-    <td width="50%"><img src="assets/screenshots/layer-picker.png" alt="The 13 LAYER picker"></td>
+    <td width="50%"><img src="screenshots/lain-guide.webp" alt="LAIN OS tab inside Settings"></td>
+    <td width="50%"><img src="screenshots/layer-picker.webp" alt="The 13 LAYER picker"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>LAIN OS</b> settings tab — layer grid, CRT and voice toggles, live <code>lain-theme status</code></sub></td>
     <td align="center"><sub><b>Layer picker</b> (<code>Super+Alt+T</code>) — keyboard driven, stacked previews</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="assets/screenshots/splash.png" alt="Present Day startup splash"></td>
-    <td width="50%"><img src="assets/screenshots/dual-screen-right.png" alt="Second output with the same layer"></td>
+    <td width="50%"><img src="screenshots/splash.webp" alt="Present Day startup splash"></td>
+    <td width="50%"><img src="screenshots/dual-screen-right.webp" alt="Second output with the same layer"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Startup splash</b> — <code>present day, present time</code> voice cue, then the layer announces itself</sub></td>
@@ -35,9 +35,66 @@ Switch layer and the whole desktop follows: colours, wallpaper, sounds, app them
 
 ---
 
+## Screenshots
+
+Every shot is from the live desktop after installation, on 1920×1080 and 1600×900 outputs.
+
+### Shell and panels
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/launcher.webp" alt="Launcher"></td>
+    <td width="50%"><img src="screenshots/panels/wallpaper.webp" alt="Wallpaper picker"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/calendar.webp" alt="Calendar and weather"></td>
+    <td width="50%"><img src="screenshots/panels/music.webp" alt="Music player panel"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/system.webp" alt="System panel"></td>
+    <td width="50%"><img src="screenshots/panels/network.webp" alt="Network panel"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/panels/volume.webp" alt="Volume panel"></td>
+    <td width="50%"><img src="screenshots/panels/notifications.webp" alt="Notification centre"></td>
+  </tr>
+</table>
+
+### Apps and login screen
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/terminal.webp" alt="Themed kitty terminal"></td>
+    <td width="50%"><img src="screenshots/files.webp" alt="Themed file manager"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="screenshots/sddm.webp" alt="SDDM login theme"></td>
+    <td width="50%"><img src="screenshots/dual-screen-right.webp" alt="Second output"></td>
+  </tr>
+</table>
+
+### The 13 layers, all at once
+
+<p align="center">
+  <img src="screenshots/layers/overview.webp" alt="All 13 layers side by side" width="100%">
+</p>
+
+<details>
+<summary>Each layer at full 1920×1080</summary>
+
+| | | | |
+|---|---|---|---|
+| <img src="screenshots/layers/layer-01.webp" alt="Layer 01 WEIRD"><br><sub>01 WEIRD</sub> | <img src="screenshots/layers/layer-02.webp" alt="Layer 02 GIRLS"><br><sub>02 GIRLS</sub> | <img src="screenshots/layers/layer-03.webp" alt="Layer 03 PSYCHE"><br><sub>03 PSYCHE</sub> | <img src="screenshots/layers/layer-04.webp" alt="Layer 04 RELIGION"><br><sub>04 RELIGION</sub> |
+| <img src="screenshots/layers/layer-05.webp" alt="Layer 05 DISTORTION"><br><sub>05 DISTORTION</sub> | <img src="screenshots/layers/layer-06.webp" alt="Layer 06 KIDS"><br><sub>06 KIDS</sub> | <img src="screenshots/layers/layer-07.webp" alt="Layer 07 SOCIETY"><br><sub>07 SOCIETY</sub> | <img src="screenshots/layers/layer-08.webp" alt="Layer 08 RUMORS"><br><sub>08 RUMORS</sub> |
+| <img src="screenshots/layers/layer-09.webp" alt="Layer 09 PROTOCOL"><br><sub>09 PROTOCOL</sub> | <img src="screenshots/layers/layer-10.webp" alt="Layer 10 LOVE"><br><sub>10 LOVE</sub> | <img src="screenshots/layers/layer-11.webp" alt="Layer 11 INFORNOGRAPHY"><br><sub>11 INFORNOGRAPHY</sub> | <img src="screenshots/layers/layer-12.webp" alt="Layer 12 LANDSCAPE"><br><sub>12 LANDSCAPE</sub> |
+| <img src="screenshots/layers/layer-13.webp" alt="Layer 13 EGO"><br><sub>13 EGO</sub> | | | |
+
+</details>
+
+---
+
 ## The 13 LAYERs
 
-<img src="assets/gallery/layers.png" alt="All 13 LAYER suites with their wallpapers and quotes" width="100%">
 
 | # | Layer | Quote | Second quote |
 |---|-------|-------|--------------|
@@ -223,10 +280,9 @@ lainymedo/
 ├── README.md · CONTRIBUTING.md      # this file, and how to work on the repo
 ├── LICENSE · LICENSE-MIT · LICENSE-AGPL-3.0
 ├── CREDITS.md · ASSETS.md           # provenance, upstream notices, asset licences
-├── assets/                          # everything a reader looks at
-│   ├── branding/                    #   banner
-│   ├── gallery/                     #   13-layer contact sheet
-│   └── screenshots/                 #   real captures from the running desktop
+├── assets/                          # presentation material for this README
+│   └── branding/                    #   the banner at the top of this page
+├── screenshots/                     # real captures: layers/, panels/, apps, SDDM
 ├── docs/                            # documentation index, layer table, install guide
 ├── config/                          # → ~/.config/*  (24 entries: niri, kitty, fish, gtk, qt, …)
 ├── scripts/                         # → ~/.local/bin (every lain-* command + lainymedo)
