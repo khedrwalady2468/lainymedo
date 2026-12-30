@@ -1,4 +1,5 @@
 [Unit]
+ConditionPathExists=%h/.local/share/music/lain
 Description=Serial Experiments Lain ambient background music (active layer)
 After=graphical-session.target pipewire.service
 ConditionEnvironment=WAYLAND_DISPLAY

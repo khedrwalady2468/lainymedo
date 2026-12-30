@@ -1,3 +1,7 @@
 #!/usr/bin/env bash
 # Visual Lain LAYER selector (stacked anime-style layers).
-exec /usr/bin/quickshell -p "$HOME/.local/share/lain-themes/LayerPicker.qml"
+if ! command -v quickshell >/dev/null 2>&1; then
+  echo "lain-layers: quickshell not found in PATH — install it first (see README)" >&2
+  exit 0
+fi
+exec quickshell -p "$HOME/.local/share/lain-themes/LayerPicker.qml"

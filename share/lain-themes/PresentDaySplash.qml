@@ -24,7 +24,7 @@ Variants {
             label: "Layer:01 WEIRD",
             quote: "I GOT AN E-MAIL",
             quote2: "GOD IS IN THE WIRED",
-            wallpaper: "file:///home/devilman/.local/share/lain-themes/ref/lainos-grub-bg.jpg",
+            wallpaper: "file://" + Quickshell.env("HOME") + "/.local/share/lain-themes/hq/hq-01-1920x1080.png",
             blue: "#8bc8d6",
             pink: "#c88a96",
             yellow: "#d8c89e",
@@ -82,7 +82,7 @@ Variants {
 
         FileView {
             id: dataFile
-            path: "/home/devilman/.local/state/serpantinum/lain-splash.json"
+            path: Quickshell.env("HOME") + "/.local/state/serpantinum/lain-splash.json"
             onLoaded: {
                 try {
                     let d = JSON.parse(text());
@@ -108,8 +108,8 @@ Variants {
             opacity: fadeIn(0.06) * 0.88
             scale: 1.04 + (1.0 - splash.t) * 0.03
             onStatusChanged: {
-                if (status === Image.Error && source !== "file:///home/devilman/.local/share/lain-themes/ref/lainos-grub-bg.jpg")
-                    source = "file:///home/devilman/.local/share/lain-themes/ref/lainos-grub-bg.jpg";
+                if (status === Image.Error && source !== "file://" + Quickshell.env("HOME") + "/.local/share/lain-themes/hq/hq-01-1920x1080.png")
+                    source = "file://" + Quickshell.env("HOME") + "/.local/share/lain-themes/hq/hq-01-1920x1080.png";
             }
         }
         // dark CRT wash + vignette bands

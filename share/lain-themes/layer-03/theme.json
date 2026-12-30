@@ -510,8 +510,8 @@
     "ink": "#9abed0",
     "accent": "#c89aaa",
     "scan": "#8fbfae",
-    "fontDisplay": "/home/devilman/.local/share/fonts/lain/PixelifySans-Bold.ttf",
-    "fontMono": "/home/devilman/.local/share/fonts/lain/DepartureMono-Regular.otf"
+    "fontDisplay": "fonts/PixelifySans-Bold.ttf",
+    "fontMono": "fonts/DepartureMono-Regular.otf"
   },
   "music": [
     "12. lain's Theme (Reprise).mp3",

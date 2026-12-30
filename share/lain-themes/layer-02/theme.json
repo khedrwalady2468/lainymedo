@@ -510,8 +510,8 @@
     "ink": "#9abed0",
     "accent": "#c88a96",
     "scan": "#96b8a8",
-    "fontDisplay": "/home/devilman/.local/share/fonts/lain/PixelifySans-Bold.ttf",
-    "fontMono": "/home/devilman/.local/share/fonts/lain/DepartureMono-Regular.otf"
+    "fontDisplay": "fonts/PixelifySans-Bold.ttf",
+    "fontMono": "fonts/DepartureMono-Regular.otf"
   },
   "music": [
     "04. Mist of a Different Dimension.mp3",

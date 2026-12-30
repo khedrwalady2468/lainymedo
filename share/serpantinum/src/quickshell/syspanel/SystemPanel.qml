@@ -389,6 +389,10 @@ Item {
                     font.pixelSize: root.s(10)
                     color: bRoot.glass ? Qt.alpha(bRoot.contentTextColor, 0.75) : (bRoot.contentTextColor === ThemeBackend.crust ? Qt.alpha(ThemeBackend.crust, 0.85) : (root.isCharging ? ThemeBackend.green : ThemeBackend.subtext0))
                     text: timeString
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                    wrapMode: Text.NoWrap
+                    Layout.fillWidth: true
                     Behavior on color {
                         enabled: root.visible
                         ColorAnimation { duration: 300 }

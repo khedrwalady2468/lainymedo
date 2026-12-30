@@ -7,8 +7,9 @@
 الستايل الأساسي: سماوي/أزرق قديم (antique cyan) مع كريمي وردي داكن (pink) وأصفر
 عتيق، خطوط بكسل حديثة: **`Pixelify Sans Bold`** للعناوين، **`Departure Mono`**
 للنصوص والتيرمنال، **`Silkscreen Bold`** للبطاقات والشارات. صور أنمي بكسلية/عالية
-الجودة، وإحساس CRT قديم. كل الصور مأخوذة من `anime-stills/` و `ref/` ومجموعة
-`hq/` المنسّقة من LainOS / Fauux / OmniDisplay.
+الجودة، وإحساس CRT قديم. الصور مولّدة/مجمّعة من مصادر مجتمع LainOS / Fauux /
+OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `anime-stills/` و`ref/` مش
+مرفوعة في الريبو. الحقوق في `ASSETS.md`.
 
 ## الأوامر
 
@@ -16,7 +17,7 @@
 | --- | --- |
 | `lain-theme list` | كل الـ ١٣ لِير + الاقتباس الأساسي، وعلامة `*` على الحالي |
 | `lain-theme status` | معلومات اللِير الحالي (اسم، اقتباس، باليتة، خلفية، موسيقى) |
-| `lain-theme switch layer-07` | تفعيل كل حزمة اللِير (ألوان، خلفيات، SDDM، تطبيقات...) |
+| `lain-theme switch layer-07` | تفعيل كل حزمة اللِير (ألوان، خلفيات، تطبيقات، حالة، صوت) — مايلمسش SDDM |
 | `lain-theme next` / `prev` / `random` | تنقّل بين اللِيرات |
 | `lain-theme picker` / `lain-layers` | فتح منتقي الـ LAYER المكدّس (أو `Super+Alt+T`) |
 | `lain-theme fetch` | Fastfetch بهوية اللِير الحالي |
@@ -24,7 +25,8 @@
 | `lain-splash` | شاشة بداية "present day ... present time" + صوت الحلقة الحقيقية ثم تعريف اللِير (تعمل تلقائياً) |
 | `lain-voice <cue>` | أصوات NAVI (piper TTS): `layer` · `os-ready` · `lock` · `unlock` · `process-start` · `say "..."` |
 | `lainymedo` | هوية Niri الخاصة بلاين: `lainymedo status` · `validate` · `version` (تشغيل/تحكم Niri عادي) |
-| `lain-grub-install` | تثبيت ثيم GRUB المجهّز (`grub/lainymedo`) — يحتاج sudo مرة واحدة |
+| `lain-grub-install [--dry-run\|--uninstall]` | تثبيت/إزالة ثيم GRUB المجهّز (`grub/lainymedo`) بأمان (backup) — يحتاج sudo |
+| `lain-sddm-install [--layer layer-NN\|--dry-run\|--uninstall]` | تثبيت ثيم SDDM في مجلد مستقل `/usr/share/sddm/themes/lainymedo/` (مايلمسش `ii-pixel`) — يحتاج sudo |
 | `lain-doctor` أو `lain-theme doctor` | فحص شامل: الحالة، النيري، Serpantinum، الخطوط، الأصوات، الخلفيات، التطبيقات، SDDM، GRUB |
 | `lain-theme crt on/off/toggle` | تشغيل/إيقاف فلتر CRT العام فوراً |
 | `lain-theme voice on/off/toggle` | كتم/تشغيل أصوات NAVI فوراً |
@@ -36,7 +38,7 @@
 - `Super+Alt+M` — تشغيل/إيقاف الموسيقى المحيطة (mpv loop)
 - `Super+Alt+N` — صوت إشعار اللِير الحالي
 - `Super+Alt+W` / `Super+Alt+Shift+W` — الخلفية التالية/السابقة
-  (والتبديل التلقائي كل ١٥ دقيقة عبر `lain-wallpaper-rotate.timer`)
+  (التبديل التلقائي كل ١٥ دقيقة اختياري: `--with-wallpaper-rotation` أو `systemctl --user enable --now lain-wallpaper-rotate.timer`)
 - `Super+Alt+C` — تشغيل/إيقاف CRT scanline overlay
 - `Super+Alt+V` — نطق اسم اللِير الحالي بصوت NAVI
 - `Super+Alt+Shift+V` — كتم/تشغيل أصوات NAVI
@@ -61,11 +63,9 @@
 ├── layers.json              # فهرس الـ ١٣ لير (preview, accent, quotes...)
 ├── LayerPicker.qml          # منتقي الـ LAYERS (Quickshell)
 ├── PresentDaySplash.qml     # شاشة البداية (Quickshell)
-├── anime-stills/            # صور الأنمي الأصلية
-├── ref/                     # صور مرجعية (lainos-grub-bg وغيره)
 ├── layer-01 … layer-13/
 │   ├── theme.json           # label/palette/niri/sddm/music/quotes...
-│   ├── sddm-Main.qml        # نسخة SDDM الخاصة باللِير
+│   ├── sddm-Main.qml        # قالب SDDM مستقل للِير (يُثبّت عبر lain-sddm-install)
 │   ├── wallpapers/
 │   │   ├── layer-XX-01-1920x1080.png   # خلفية سطح المكتب (نص مطبوع)
 │   │   ├── layer-XX-01-1600x900.png
@@ -105,13 +105,13 @@
   الترحيب `~/.local/state/serpantinum/lain-greeting`.
 - **Brave**: `brave-theme-current/manifest.json` (يحتاج تحميل مرة واحدة كـ
   unpacked extension).
-- **SDDM**: نسخ `sddm-Main.qml` إلى `/usr/share/sddm/themes/ii-pixel/Main.qml`
+- **SDDM**: تثبيت مستقل عبر `lain-sddm-install` إلى `/usr/share/sddm/themes/lainymedo/` (مع خطوط وخلفية خاصة)، ومايلمسش `ii-pixel`
   (الملف مملوك للمستخدم، بدون sudo) — محمّل بخطوط Pixelify Sans / Departure Mono
   / Silkscreen عبر FontLoader.
 - **GRUB**: `grub/lainymedo` يُحدَّث تلقائياً بخلفية اللِير واقتباسه؛ التثبيت النظامي
   عبر `lain-grub-install` (sudo).
 - **الشاشة/الصوت/الخلفية**: خلفيات كل الشاشات (`lain-wallpaper-rotate set 1`)،
-  إعادة تشغيل `lain-ambient.service`، صوت الإشعار، ثم إعادة تحميل Serpantinum
+  إعادة تشغيل `lain-ambient.service` (لو مفعّلة)، صوت الإشعار، ثم إعادة تحميل Serpantinum
   في الخلفية مع إشعار `notify-send`.
 - **ملفات الحالة** في `~/.local/state/serpantinum/`:
   - `lain-layer` — معرّف اللِير النشط

@@ -1,81 +1,128 @@
+// lainymedo SDDM theme — self-contained (background.png + fonts/ next to this file).
+// Generated per LAYER from scripts/lain-sddm-template.qml. Own theme directory:
+// /usr/share/sddm/themes/lainymedo/ — install with `lain-sddm-install`.
 import QtQuick
 import QtQuick.Layouts
-import QtMultimedia
 import SddmComponents 2.0
 
 Rectangle {
-    color: "black"
+    id: root
     width: Window.width
     height: Window.height
+    color: "#060909"
 
     readonly property string ink: "#8bc8d6"
     readonly property string accent: "#c8a2a4"
-    FontLoader { source: "/home/devilman/.local/share/fonts/lain/PixelifySans-Bold.ttf" }
-    FontLoader { source: "/home/devilman/.local/share/fonts/lain/DepartureMono-Regular.otf" }
-    FontLoader { source: "/home/devilman/.local/share/fonts/lain/Silkscreen-Bold.ttf" }
+    readonly property string scan: "#98bea0"
+    readonly property string layerLabel: "Layer:12 LANDSCAPE"
+
+    FontLoader { id: pixelFont; source: "fonts/PixelifySans-Bold.ttf" }
+    FontLoader { id: monoFont; source: "fonts/DepartureMono-Regular.otf" }
+    FontLoader { id: silkFont; source: "fonts/Silkscreen-Bold.ttf" }
 
     Connections {
         target: sddm
-        onLoginFailed: denied.play()
+        function onLoginFailed() {
+            errorText.text = "ACCESS DENIED // TRY AGAIN";
+            password.text = "";
+            password.focus = true;
+        }
     }
 
-    AnimatedImage {
+    // Layer wallpaper (copied as background.png by lain-sddm-install).
+    Rectangle {
         anchors.fill: parent
-        fillMode: Image.Tile
-        source: "bgN5.gif"
+        color: root.color
+    }
+    Image {
+        anchors.fill: parent
+        source: "background.png"
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: false
+        opacity: 0.75
+    }
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(0.02, 0.03, 0.035, 0.45)
     }
 
-    // Subtle CRT scanlines over the Wired background.
+    // CRT scanlines.
     Column {
         anchors.fill: parent
         spacing: 3
-        opacity: 0.08
+        opacity: 0.10
         Repeater {
             model: Math.ceil(parent.height / 4)
-            Rectangle { width: parent.width; height: 1; color: "#98bea0" }
+            Rectangle { width: parent.width; height: 1; color: root.scan }
+        }
+    }
+
+    // Vignette edges.
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.55) }
+            GradientStop { position: 0.25; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 0.75; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.65) }
         }
     }
 
     ColumnLayout {
-        anchors.fill: parent
-        spacing: 0
+        anchors.centerIn: parent
+        spacing: 10
+        width: Math.min(root.width - 80, 420)
 
-        AnimatedImage {
+        Text {
             Layout.alignment: Qt.AlignCenter
-            Layout.topMargin: 2
-            width: 192
-            height: 192
-            source: "WiredLogIn.gif"
+            text: "lainymedo"
+            color: root.ink
+            font.pixelSize: 34
+            font.family: pixelFont.name
+            font.bold: true
         }
-        AnimatedImage {
+        Text {
             Layout.alignment: Qt.AlignCenter
-            Layout.bottomMargin: 20
-            height: 50
-            source: "whoIsUser.gif"
+            text: root.layerLabel
+            color: root.accent
+            font.pixelSize: 13
+            font.family: silkFont.name
         }
+        Text {
+            Layout.alignment: Qt.AlignCenter
+            text: "PRESENT DAY, PRESENT TIME"
+            color: Qt.rgba(1, 1, 1, 0.55)
+            font.pixelSize: 11
+            font.family: monoFont.name
+        }
+        Item { Layout.preferredHeight: 14; Layout.fillWidth: true }
 
         Text {
             Layout.alignment: Qt.AlignCenter
             text: "USER ID:"
-            color: ink
+            color: root.ink
             font.pixelSize: 12
-            font.family: "Silkscreen"
+            font.family: silkFont.name
         }
         Rectangle {
             Layout.alignment: Qt.AlignCenter
-            width: 200
-            height: 32
-            color: "black"
-            border.color: accent
+            Layout.preferredWidth: 260
+            Layout.preferredHeight: 36
+            color: Qt.rgba(0, 0, 0, 0.72)
+            border.color: root.accent
             border.width: 1
             TextInput {
                 id: username
                 anchors.fill: parent
-                anchors.margins: 6
-                color: ink
-                font.pixelSize: 14
-                font.family: "Departure Mono"
+                anchors.margins: 8
+                verticalAlignment: TextInput.AlignVCenter
+                color: root.ink
+                selectionColor: root.accent
+                selectedTextColor: "#060909"
+                font.pixelSize: 15
+                font.family: monoFont.name
                 text: userModel.lastUser
+                focus: true
                 KeyNavigation.backtab: shutdownBtn
                 KeyNavigation.tab: password
                 Keys.onReturnPressed: sddm.login(username.text, password.text, session.index)
@@ -86,25 +133,28 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignCenter
             text: "PASSWORD:"
-            color: ink
+            color: root.ink
             font.pixelSize: 12
-            font.family: "Silkscreen"
+            font.family: silkFont.name
         }
         Rectangle {
             Layout.alignment: Qt.AlignCenter
-            width: 200
-            height: 32
-            color: "black"
-            border.color: accent
+            Layout.preferredWidth: 260
+            Layout.preferredHeight: 36
+            color: Qt.rgba(0, 0, 0, 0.72)
+            border.color: root.accent
             border.width: 1
             TextInput {
                 id: password
                 anchors.fill: parent
-                anchors.margins: 6
+                anchors.margins: 8
+                verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
-                color: ink
-                font.pixelSize: 14
-                font.family: "Departure Mono"
+                color: root.ink
+                selectionColor: root.accent
+                selectedTextColor: "#060909"
+                font.pixelSize: 15
+                font.family: monoFont.name
                 KeyNavigation.backtab: username
                 KeyNavigation.tab: session
                 Keys.onReturnPressed: sddm.login(username.text, password.text, session.index)
@@ -112,19 +162,27 @@ Rectangle {
             }
         }
 
+        Text {
+            id: errorText
+            Layout.alignment: Qt.AlignCenter
+            text: ""
+            color: root.accent
+            font.pixelSize: 10
+            font.family: monoFont.name
+        }
+
         Rectangle {
             Layout.alignment: Qt.AlignCenter
+            Layout.preferredWidth: 260
+            Layout.preferredHeight: 38
             Layout.topMargin: 4
-            Layout.bottomMargin: 50
-            width: 200
-            height: 40
-            color: accent
+            color: root.accent
             Text {
                 anchors.centerIn: parent
                 text: "LOGIN"
                 color: "#0a0506"
-                font.pixelSize: 20
-                font.family: "Pixelify Sans"
+                font.pixelSize: 18
+                font.family: pixelFont.name
                 font.bold: true
             }
             MouseArea {
@@ -132,90 +190,80 @@ Rectangle {
                 onClicked: sddm.login(username.text, password.text, session.index)
             }
         }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignCenter
+            spacing: 10
+            Text {
+                text: "SESSION:"
+                color: Qt.rgba(1, 1, 1, 0.55)
+                font.pixelSize: 10
+                font.family: monoFont.name
+            }
+            ComboBox {
+                id: session
+                Layout.preferredWidth: 200
+                Layout.preferredHeight: 28
+                model: sessionModel
+                index: sessionModel.lastIndex
+                color: Qt.rgba(0, 0, 0, 0.72)
+                borderColor: root.accent
+                focusColor: root.accent
+                hoverColor: root.accent
+                textColor: root.ink
+                KeyNavigation.backtab: password
+                KeyNavigation.tab: rebootBtn
+            }
+        }
     }
 
-    AnimatedImage {
+    // Power controls (plain text so no external gifs/assets are needed).
+    Rectangle {
         id: shutdownBtn
-        height: 80
-        width: 80
-        y: 10
-        x: Window.width - width - 10
-        source: "VisLain.gif"
-        fillMode: Image.PreserveAspectFit
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 16
+        width: 78
+        height: 30
+        color: Qt.rgba(0, 0, 0, 0.55)
+        border.color: root.accent
+        border.width: 1
+        Text {
+            anchors.centerIn: parent
+            text: "POWER"
+            color: root.ink
+            font.pixelSize: 10
+            font.family: silkFont.name
+        }
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: sddm.powerOff()
-            onEntered: {
-                var c = Qt.createComponent("ShutdownToolTip.qml");
-                if (c.status === Component.Ready) {
-                    var t = c.createObject(shutdownBtn);
-                    t.x = -45; t.y = 60;
-                    t.destroy(600);
-                }
-            }
         }
     }
-
-    AnimatedImage {
+    Rectangle {
         id: rebootBtn
+        anchors.top: parent.top
         anchors.right: shutdownBtn.left
-        anchors.rightMargin: 5
-        y: shutdownBtn.y + 10
-        height: 70
-        width: 60
-        source: "lain_myese.gif"
-        fillMode: Image.PreserveAspectFit
+        anchors.topMargin: 16
+        anchors.rightMargin: 8
+        width: 78
+        height: 30
+        color: Qt.rgba(0, 0, 0, 0.55)
+        border.color: root.accent
+        border.width: 1
+        Text {
+            anchors.centerIn: parent
+            text: "REBOOT"
+            color: root.ink
+            font.pixelSize: 10
+            font.family: silkFont.name
+        }
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: sddm.reboot()
-            onEntered: {
-                var c = Qt.createComponent("RebootToolTip.qml");
-                if (c.status === Component.Ready) {
-                    var t = c.createObject(rebootBtn);
-                    t.x = -45; t.y = 50;
-                    t.destroy(600);
-                }
-            }
         }
-    }
-
-    ComboBox {
-        id: session
-        height: 30
-        width: 200
-        x: 15
-        y: 20
-        model: sessionModel
-        index: sessionModel.lastIndex
-        color: "black"
-        borderColor: accent
-        focusColor: accent
-        hoverColor: accent
-        textColor: ink
-        arrowIcon: "angle-down.png"
-        KeyNavigation.backtab: password
-        KeyNavigation.tab: rebootBtn
-    }
-
-    MediaPlayer {
-        id: bgMusic
-        source: "bg_music.wav"
-        autoPlay: true
-        loops: MediaPlayer.Infinite
-        audioOutput: AudioOutput { volume: 0.45 }
-    }
-    MediaPlayer {
-        id: welcome
-        source: "welcome.wav"
-        autoPlay: true
-        audioOutput: AudioOutput { volume: 0.6 }
-    }
-    MediaPlayer {
-        id: denied
-        source: "denied.wav"
-        audioOutput: AudioOutput { volume: 0.6 }
     }
 
     Component.onCompleted: {

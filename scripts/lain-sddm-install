@@ -1,0 +1,277 @@
+#!/usr/bin/env bash
+# lain-sddm-install — install the lainymedo SDDM greeter as its OWN theme
+# (/usr/share/sddm/themes/lainymedo). Never touches ii-pixel or any other theme.
+#
+# Usage:
+#   lain-sddm-install [--layer layer-NN] [--dry-run] [--no-activate]
+#   lain-sddm-install --uninstall [--dry-run]
+#
+# Sudo is needed only for the system copy (/usr/share/sddm/themes and
+# /etc/sddm.conf.d). Every existing file it replaces is backed up first under
+# ~/.local/state/lainymedo/sddm-backups/.
+set -euo pipefail
+
+HOME="${HOME:-$(eval echo ~)}"
+ROOT="${LAIN_THEME_ROOT:-$HOME/.local/share/lain-themes}"
+FONT_DIR="$HOME/.local/share/fonts/lain"
+STATE_DIR="$HOME/.local/state/lainymedo"
+BACKUP_ROOT="$STATE_DIR/sddm-backups"
+TARGET="${LAIN_SDDM_THEME_DIR:-/usr/share/sddm/themes/lainymedo}"
+CONF_DIR="${LAIN_SDDM_CONF_DIR:-/etc/sddm.conf.d}"
+CONF_FILE="$CONF_DIR/10-lainymedo.conf"
+
+DRY=0
+UNINSTALL=0
+ACTIVATE=1
+LAYER=""
+
+say()  { printf '%s\n' "$*"; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
+die()  { printf 'lain-sddm-install: %s\n' "$*" >&2; exit 1; }
+
+usage() {
+  cat <<'EOF'
+lain-sddm-install — install the lainymedo SDDM greeter in its own theme dir
+
+Usage:
+  lain-sddm-install [--layer layer-NN] [--dry-run] [--no-activate]
+  lain-sddm-install --uninstall [--dry-run]
+
+Options:
+      --layer NN|layer-NN  Layer whose palette/QML/background to install
+                           (default: the active layer, or layer-12)
+      --no-activate        Install theme files only; do not write
+                           /etc/sddm.conf.d/10-lainymedo.conf
+      --uninstall          Remove the lainymedo theme (restore previous backup
+                           if one exists) and remove its sddm.conf.d drop-in
+  -n, --dry-run            Print what would happen; write nothing
+  -h, --help               Show this help
+
+The installed theme is self-contained: Main.qml + background.png + fonts/ +
+metadata.desktop live in /usr/share/sddm/themes/lainymedo. Other themes
+(including ii-pixel) are never modified. Select "lainymedo" in SDDM's theme
+picker or let this script write the drop-in.
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --layer)
+      [ $# -ge 2 ] || die "--layer needs an argument"
+      LAYER="$2"; shift ;;
+    --layer=*) LAYER="${1#--layer=}" ;;
+    --no-activate) ACTIVATE=0 ;;
+    --uninstall) UNINSTALL=1 ;;
+    -n|--dry-run) DRY=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "unknown option: $1 (try --help)" ;;
+  esac
+  shift
+done
+
+# Normalise layer name: 07 / layer-07 / Layer 07 -> layer-07.
+if [ -n "$LAYER" ]; then
+  case "$LAYER" in
+    layer-[0-9][0-9]) ;;
+    [0-9]|[0-9][0-9]) LAYER="$(printf 'layer-%02d' "$((10#$LAYER))")" ;;
+    *) die "invalid layer name: $LAYER (expected layer-NN)" ;;
+  esac
+fi
+
+need_root() {
+  # Returns 0 (needs sudo) if no existing ancestor of $1 is writable by us.
+  local p="$1"
+  while [ ! -e "$p" ]; do p="$(dirname "$p")"; done
+  [ ! -w "$p" ]
+}
+
+as_root() {
+  if [ "$DRY" = 1 ]; then
+    printf '[dry-run] %s\n' "$*"
+    return 0
+  fi
+  if [ "$(id -u)" -eq 0 ] || ! need_root "$1"; then
+    shift
+    "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo "$@"
+  else
+    die "need root to write $1 and sudo is not available"
+  fi
+}
+
+run_priv() {
+  # run_priv <path-for-permission-check> <cmd...>
+  local probe="$1"; shift
+  if [ "$DRY" = 1 ]; then
+    printf '[dry-run] %s\n' "$*"
+    return 0
+  fi
+  if [ "$(id -u)" -eq 0 ] || ! need_root "$probe"; then
+    "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo "$@"
+  else
+    die "need root to modify $probe and sudo is not available"
+  fi
+}
+
+latest_backup() {
+  [ -d "$BACKUP_ROOT" ] || return 0
+  find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1
+}
+
+if [ "$UNINSTALL" = 1 ]; then
+  latest="$(latest_backup)"
+  if [ -d "$TARGET" ]; then
+    if [ -n "$latest" ] && [ -d "$latest/theme" ]; then
+      say "Restoring previous $TARGET from $latest/theme"
+      if [ "$DRY" = 1 ]; then
+        say "[dry-run] rm -rf $TARGET && restore $latest/theme -> $TARGET"
+      else
+        tmp_restore="$(mktemp -d "${TMPDIR:-/tmp}/lain-sddm-restore.XXXXXX")"
+        cp -a "$latest/theme/." "$tmp_restore/"
+        run_priv "$TARGET" rm -rf "$TARGET"
+        run_priv "$TARGET" mkdir -p "$TARGET"
+        run_priv "$TARGET" cp -a "$tmp_restore/." "$TARGET/"
+        rm -rf "$tmp_restore"
+      fi
+    else
+      say "Removing $TARGET"
+      run_priv "$TARGET" rm -rf "$TARGET"
+    fi
+  else
+    say "Nothing to remove: $TARGET not present"
+  fi
+  if [ -f "$CONF_FILE" ]; then
+    if [ -n "$latest" ] && [ -f "$latest/10-lainymedo.conf" ]; then
+      say "Restoring previous $CONF_FILE"
+      run_priv "$CONF_FILE" cp -a "$latest/10-lainymedo.conf" "$CONF_FILE"
+    else
+      say "Removing $CONF_FILE"
+      run_priv "$CONF_FILE" rm -f "$CONF_FILE"
+    fi
+  fi
+  say "lainymedo SDDM theme uninstalled. (Other themes, including ii-pixel, were never touched.)"
+  exit 0
+fi
+
+# --- pick layer -------------------------------------------------------------
+if [ -z "$LAYER" ]; then
+  if [ -f "$HOME/.local/state/serpantinum/lain-layer" ]; then
+    LAYER="$(cat "$HOME/.local/state/serpantinum/lain-layer" 2>/dev/null || true)"
+  fi
+  case "$LAYER" in
+    layer-[0-9][0-9]) ;;
+    *) LAYER="layer-12" ;;
+  esac
+fi
+
+SRC_DIR="$ROOT/$LAYER"
+[ -f "$SRC_DIR/sddm-Main.qml" ] || die "missing $SRC_DIR/sddm-Main.qml — run ./install.sh first (or pass --layer)"
+[ -f "$SRC_DIR/theme.json" ] || die "missing $SRC_DIR/theme.json"
+
+bg=""
+for cand in \
+  "$SRC_DIR/wallpapers/art-1920x1080.png" \
+  "$SRC_DIR/wallpapers/art-1600x900.png" \
+  "$SRC_DIR"/wallpapers/*-1920x1080.png \
+  "$SRC_DIR"/wallpapers/*-1600x900.png; do
+  if [ -f "$cand" ]; then bg="$cand"; break; fi
+done
+[ -n "$bg" ] || die "no wallpaper found in $SRC_DIR/wallpapers (run ./install.sh to install themes)"
+
+font_pixel="$FONT_DIR/PixelifySans-Bold.ttf"
+font_mono="$FONT_DIR/DepartureMono-Regular.otf"
+font_silk="$FONT_DIR/Silkscreen-Bold.ttf"
+for f in "$font_pixel" "$font_mono" "$font_silk"; do
+  [ -f "$f" ] || die "missing font $f — run ./install.sh first"
+done
+
+layer_label="$(python3 - "$SRC_DIR/theme.json" <<'PY' 2>/dev/null || true
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+    print(d.get("label", ""))
+except Exception:
+    pass
+PY
+)"
+[ -n "$layer_label" ] || layer_label="LAYER:${LAYER#layer-}"
+
+STAMP="$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$BACKUP_ROOT/$STAMP"
+
+say "lainymedo SDDM theme"
+say "  source : $SRC_DIR ($layer_label)"
+say "  target : $TARGET"
+say "  background: $bg"
+
+if [ "$DRY" = 1 ]; then
+  say "[dry-run] would write $TARGET/{Main.qml,background.png,metadata.desktop,fonts/*}"
+  if [ -e "$TARGET" ]; then
+    say "[dry-run] would back up existing $TARGET -> $BACKUP_DIR/theme"
+  fi
+  if [ "$ACTIVATE" = 1 ]; then
+    say "[dry-run] would write $CONF_FILE (Current=lainymedo)"
+  fi
+  say "[dry-run] nothing written."
+  exit 0
+fi
+
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/lain-sddm.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$STAGE/theme/fonts" "$STAGE/theme/qml"
+cp "$SRC_DIR/sddm-Main.qml" "$STAGE/theme/Main.qml"
+cp "$bg" "$STAGE/theme/background.png"
+cp "$font_pixel" "$font_mono" "$font_silk" "$STAGE/theme/fonts/"
+cat > "$STAGE/theme/metadata.desktop" <<EOF
+[SddmGreeterTheme]
+Name=lainymedo
+Description=lainymedo Lain LAYER greeter (${layer_label})
+Author=lainymedo contributors
+Copyright=(c) lainymedo contributors; background art credits in ASSETS.md
+License=MIT (QML/scripts); fan-art background is not MIT — see ASSETS.md
+Website=https://github.com/khedrwalady2468/lainymedo
+Version=1.0
+Theme-Id=lainymedo
+Theme-Type=image
+ConfigFile=theme.conf
+EOF
+cat > "$STAGE/theme/theme.conf" <<'EOF'
+[General]
+background=background.png
+EOF
+
+# Back up any existing lainymedo theme dir (never another theme).
+if [ -e "$TARGET" ]; then
+  mkdir -p "$BACKUP_DIR"
+  cp -a "$TARGET" "$BACKUP_DIR/theme"
+  say "backup  : $BACKUP_DIR/theme"
+fi
+if [ -e "$CONF_FILE" ] && [ "$ACTIVATE" = 1 ]; then
+  mkdir -p "$BACKUP_DIR"
+  cp -a "$CONF_FILE" "$BACKUP_DIR/10-lainymedo.conf"
+fi
+
+run_priv "$TARGET" rm -rf "$TARGET"
+run_priv "$TARGET" mkdir -p "$TARGET/fonts"
+run_priv "$TARGET" cp "$STAGE/theme/Main.qml" "$STAGE/theme/background.png" \
+  "$STAGE/theme/metadata.desktop" "$STAGE/theme/theme.conf" "$TARGET/"
+run_priv "$TARGET" cp -a "$STAGE/theme/fonts/." "$TARGET/fonts/"
+run_priv "$TARGET" chmod -R a+rX "$TARGET"
+
+if [ "$ACTIVATE" = 1 ]; then
+  run_priv "$CONF_FILE" mkdir -p "$CONF_DIR"
+  tmp_conf="$STAGE/10-lainymedo.conf"
+  cat > "$tmp_conf" <<'EOF'
+[Theme]
+Current=lainymedo
+EOF
+  run_priv "$CONF_FILE" cp "$tmp_conf" "$CONF_FILE"
+  say "activated: $CONF_FILE (Current=lainymedo)"
+fi
+
+say "installed -> $TARGET"
+say "other SDDM themes (including ii-pixel) were not touched."
+say "uninstall: lain-sddm-install --uninstall"

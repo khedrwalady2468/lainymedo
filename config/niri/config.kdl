@@ -22,7 +22,7 @@ environment {
 input {
     keyboard {
         xkb {
-            layout "us,ara"
+            layout "us"
             // Hyprland switched layout on a single Left Alt press. Niri 26.04
             // has no release-only modifier bind (that arrived in 26.12), so
             // use XKB's "both Alt keys together" toggle instead. Alt keeps
@@ -53,7 +53,8 @@ input {
 // Hide the cursor while typing and after 3 s of inactivity; it comes back on
 // any mouse movement. Keeps video/reading/typing clean without losing the pointer.
 cursor {
-    xcursor-theme "Bibata-Modern-Ice"
+    // Optional cursor theme (install Bibata-Modern-Ice if you want it):
+    // xcursor-theme "Bibata-Modern-Ice"
     xcursor-size 24
     hide-when-typing
     hide-after-inactive-ms 3000
@@ -140,7 +141,7 @@ spawn-at-startup "lain-splash"
 spawn-at-startup "serpantinumd" "start"
 
 // BitChord in the background (tray + MPRIS + bar pill), guarded against dupes.
-spawn-sh-at-startup "pgrep -f '[b]itchord-desktop-revived/bin/BitChord' >/dev/null 2>&1 || $HOME/.local/bin/bitchord-desktop-revived --background"
+spawn-sh-at-startup "if [ -x \"$HOME/.local/bin/bitchord-desktop-revived\" ] && ! pgrep -f '[b]itchord-desktop-revived/bin/BitChord' >/dev/null 2>&1; then $HOME/.local/bin/bitchord-desktop-revived --background; fi"
 
 // hyprsunset is Hyprland-only and is not started. Night light on Niri is
 // handled by hypr-night-light through wl-gammarelay-rs (on demand).
@@ -537,15 +538,10 @@ binds {
     Mod+V { spawn "serpantinum" "msg" "toggle" "volume"; }
     Mod+H { spawn "serpantinum" "msg" "toggle" "guide"; }
     Mod+A { spawn "serpantinum" "msg" "toggle" "autohide"; }
-    Mod+Alt+B allow-when-locked=true { spawn "bitchord-desktop-revived" "toggle"; }
+    // Optional: BitChord Desktop (skinned by lain-bitchord-theme once installed)
+    Mod+Alt+B allow-when-locked=true { spawn-sh "command -v bitchord-desktop-revived >/dev/null && bitchord-desktop-revived toggle"; }
 
-    // ── OCR / translate / DND / study / night light / recording ──────────────
-    Mod+O allow-when-locked=true { spawn "hypr-ocr"; }
-    Mod+Shift+O allow-when-locked=true { spawn "hypr-ocr" "--full"; }
-    Mod+T allow-when-locked=true { spawn "hypr-translate"; }
-    Mod+Alt+D allow-when-locked=true { spawn "hypr-dnd-toggle"; }
-    Mod+Alt+S allow-when-locked=true { spawn "study-mode"; }
-    Mod+Alt+L allow-when-locked=true { spawn "hypr-night-light" "toggle"; }
+    // ── Lain controls (shipped scripts) ──────────────────────────────────────
     Mod+Alt+M { spawn "lain-music" "toggle"; }
     Mod+Alt+N { spawn "lain-sfx" "notify"; }
     Mod+Alt+T { spawn "lain-layers"; }
@@ -555,8 +551,18 @@ binds {
     Mod+Alt+C { spawn "lain-theme" "crt" "toggle"; }
     Mod+Alt+V { spawn "lain-voice" "layer"; }
     Mod+Alt+Shift+V { spawn "lain-theme" "voice" "toggle"; }
-    Mod+Alt+R allow-when-locked=true { spawn "hypr-screen-record"; }
-    Mod+Alt+Shift+R allow-when-locked=true { spawn "hypr-screen-record" "--region"; }
+
+    // ── Optional personal tools (not shipped; uncomment after installing) ────
+    //   hypr-ocr (AUR), hypr-translate, hypr-dnd-toggle, study-mode,
+    //   hypr-night-light + wl-gammarelay-rs, hypr-screen-record (wf-recorder)
+    // Mod+O allow-when-locked=true { spawn "hypr-ocr"; }
+    // Mod+Shift+O allow-when-locked=true { spawn "hypr-ocr" "--full"; }
+    // Mod+T allow-when-locked=true { spawn "hypr-translate"; }
+    // Mod+Alt+D allow-when-locked=true { spawn "hypr-dnd-toggle"; }
+    // Mod+Alt+S allow-when-locked=true { spawn "study-mode"; }
+    // Mod+Alt+L allow-when-locked=true { spawn "hypr-night-light" "toggle"; }
+    // Mod+Alt+R allow-when-locked=true { spawn "hypr-screen-record"; }
+    // Mod+Alt+Shift+R allow-when-locked=true { spawn "hypr-screen-record" "--region"; }
 
     // ── Screenshots ──────────────────────────────────────────────────────────
     // Hyprland/Serpantinum screenshot UI (region / edit / full)

@@ -25,7 +25,28 @@ PIXEL = f"{HOME}/.local/share/fonts/lain/PixelifySans-Bold.ttf"
 DEPARTURE = f"{HOME}/.local/share/fonts/lain/DepartureMono-Regular.otf"
 SILK = f"{HOME}/.local/share/fonts/lain/Silkscreen-Bold.ttf"
 DOGICA = f"{HOME}/.local/share/fonts/Dogica/dogicapixel.ttf"
-DEJAVU = "/usr/share/fonts/TTF/DejaVuSansMono.ttf"
+
+def _resolve_fallback_font():
+    env = os.environ.get("LAIN_FALLBACK_FONT")
+    if env and os.path.exists(env):
+        return env
+    for cand in ("/usr/share/fonts/TTF/DejaVuSansMono.ttf",
+                 "/usr/share/fonts/dejavu/DejaVuSansMono.ttf",
+                 "/usr/share/fonts/liberation/LiberationMono-Regular.ttf"):
+        if os.path.exists(cand):
+            return cand
+    try:
+        import subprocess
+        out = subprocess.run(["fc-match", "-f", "%{file}", "monospace:style=Regular"],
+                             capture_output=True, text=True, timeout=10).stdout.strip()
+        if out and os.path.exists(out):
+            return out
+    except Exception:
+        pass
+    return ""
+
+DEJAVU = _resolve_fallback_font()
+SDDM_TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lain-sddm-template.qml")
 
 
 def P(crust, base, mantle, s0, s1, s2, o0, o1, o2, text, sub0, sub1,
@@ -153,7 +174,9 @@ def fnt(size, kind="display"):
     path = {"display": PIXEL, "mono": DEPARTURE, "pixel": SILK, "dogica": DOGICA}.get(kind, DEPARTURE)
     if not os.path.exists(path):
         path = DEJAVU
-    return ImageFont.truetype(path, size)
+    if path and os.path.exists(path):
+        return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
 
 
 def pixelate(img, factor=4):
@@ -422,7 +445,9 @@ def draw_motif(kind, d, w, h, rnd, c):
 def main():
     os.makedirs(ROOT, exist_ok=True)
     os.makedirs(SERP_THEMES, exist_ok=True)
-    ported = open("/usr/share/sddm/themes/ii-pixel/Main.qml").read()
+    if not os.path.exists(SDDM_TEMPLATE):
+        raise SystemExit(f"missing SDDM template: {SDDM_TEMPLATE}")
+    sddm_template = open(SDDM_TEMPLATE).read()
     index = []
 
     for num, title, quotes, m1, m2, pal, music in LAYERS:
@@ -446,7 +471,7 @@ def main():
                      "urgent": pal["pink"], "overview": pal["mantle"],
                      "tab_active": pal["blue"], "tab_inactive": pal["surface1"]},
             "sddm": {"ink": pal["blue"], "accent": pal["pink"], "scan": pal["green"],
-                     "fontDisplay": PIXEL, "fontMono": DEPARTURE},
+                     "fontDisplay": "fonts/PixelifySans-Bold.ttf", "fontMono": "fonts/DepartureMono-Regular.otf"},
             "music": music, "wallpapers": [f"{tid}-01", f"{tid}-02"],
         }
         with open(os.path.join(tdir, "theme.json"), "w") as f:
@@ -454,28 +479,13 @@ def main():
         with open(os.path.join(SERP_THEMES, preset + ".json"), "w") as f:
             json.dump({"name": preset, "isColorFocused": True, "colors": pal}, f, indent=2)
 
-        # SDDM: antique cyan/blue + pixel font
-        sddm = ported
-        sddm = re.sub(r'readonly property string ink: "#[0-9a-fA-F]+"',
-                      f'readonly property string ink: "{data["sddm"]["ink"]}"', sddm)
-        sddm = re.sub(r'readonly property string accent: "#[0-9a-fA-F]+"',
-                      f'readonly property string accent: "{data["sddm"]["accent"]}"', sddm)
-        sddm = re.sub(r'(\n\s+Rectangle \{ width: parent\.width; height: 1; color: ")#[0-9a-fA-F]+(" \})',
-                      lambda m: m.group(1) + data["sddm"]["scan"] + m.group(2), sddm, count=1)
-        # ensure font loaders exist (for user-installed fonts)
-        if "FontLoader" not in sddm:
-            sddm = sddm.replace(
-                'readonly property string accent: "' + data["sddm"]["accent"] + '"',
-                'readonly property string accent: "' + data["sddm"]["accent"] + '"\n\n'
-                f'    FontLoader {{ source: "{PIXEL}" }}\n'
-                f'    FontLoader {{ source: "{DEPARTURE}" }}\n'
-                f'    FontLoader {{ source: "{SILK}" }}')
-        # replace font families in SDDM with new Lain pixel stack
-        sddm = sddm.replace('font.family: "DejaVu Sans Mono"', 'font.family: "Departure Mono"')
-        sddm = sddm.replace('font.family: "monospace"', 'font.family: "Departure Mono"')
-        sddm = sddm.replace('font.family: "Noto Sans"', 'font.family: "Departure Mono"')
-        sddm = sddm.replace('font.family: "VT323"', 'font.family: "Departure Mono"')
-        sddm = sddm.replace('font.family: "Share Tech Mono"', 'font.family: "Silkscreen"')
+        # SDDM: self-contained theme generated from our own template
+        # (background.png + fonts/ are installed next to Main.qml).
+        sddm = (sddm_template
+                .replace("@INK@", data["sddm"]["ink"])
+                .replace("@ACCENT@", data["sddm"]["accent"])
+                .replace("@SCAN@", data["sddm"]["scan"])
+                .replace("@LAYER@", data["label"]))
         with open(os.path.join(tdir, "sddm-Main.qml"), "w") as f:
             f.write(sddm)
 
@@ -489,7 +499,7 @@ def main():
         index.append({
             "id": tid, "num": num, "title": title, "label": data["label"],
             "quote": quotes[0], "quote2": quotes[1],
-            "preview": os.path.join(wdir, f"art-1600x900.png"),
+            "preview": f"{tid}/wallpapers/art-1600x900.png",
             "accent": pal["blue"], "pink": pal["pink"], "crust": pal["crust"],
             "green": pal["green"],
         })

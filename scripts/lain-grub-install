@@ -1,23 +1,228 @@
 #!/usr/bin/env bash
-# Stage/install the lainymedo GRUB theme. Needs sudo only for the system copy.
+# lain-grub-install — install / uninstall the lainymedo GRUB theme safely.
+#
+# - Never touches /etc/default/grub without backing it up first.
+# - Leaves an existing GRUB_GFXMODE untouched.
+# - Detects the GRUB config directory instead of assuming /boot/grub.
+# - --dry-run prints every write/command without changing anything.
+# - --uninstall restores the latest backup (or removes what was added) and
+#   removes the theme directory.
+#
+# Usage:
+#   lain-grub-install [--dry-run]
+#   lain-grub-install --uninstall [--dry-run]
 set -euo pipefail
-SRC="$HOME/.local/share/lain-themes/grub/lainymedo"
-DST="/boot/grub/themes/lainymedo"
-if [ -w /boot/grub/themes ] && [ -w /etc/default/grub ]; then
-  SUDO=""
-else
-  SUDO="sudo"
-fi
-echo "Installing lainymedo GRUB theme -> $DST"
-$SUDO mkdir -p "$DST"
-$SUDO cp -a "$SRC/." "$DST/"
-if [ -f /etc/default/grub ]; then
-  if ! grep -q 'GRUB_THEME=' /etc/default/grub; then
-    echo "GRUB_THEME=\"$DST/theme.txt\"" | $SUDO tee -a /etc/default/grub >/dev/null
-  else
-    $SUDO sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$DST/theme.txt\"|" /etc/default/grub
+
+HOME="${HOME:-$(eval echo ~)}"
+SRC="${LAIN_GRUB_SRC:-$HOME/.local/share/lain-themes/grub/lainymedo}"
+GRUB_DEFAULT="${LAIN_GRUB_DEFAULT:-/etc/default/grub}"
+
+DRY=0
+UNINSTALL=0
+say()  { printf '%s\n' "$*"; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
+die()  { printf 'lain-grub-install: %s\n' "$*" >&2; exit 1; }
+
+usage() {
+  cat <<'EOF'
+lain-grub-install — install the lainymedo GRUB theme (with backup + uninstall)
+
+Usage:
+  lain-grub-install [--dry-run]
+  lain-grub-install --uninstall [--dry-run]
+
+Options:
+  -n, --dry-run     Show what would be written/run; change nothing
+      --uninstall   Restore the latest /etc/default/grub backup and remove
+                    the lainymedo GRUB theme directory
+  -h, --help        Show this help
+
+The script backs up /etc/default/grub to /etc/default/grub.bak-YYYY-MM-DD
+before editing, detects the GRUB directory and grub.cfg path, keeps any
+existing GRUB_GFXMODE, and only then regenerates the GRUB config.
+Sudo is requested only when the target files are not writable.
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -n|--dry-run) DRY=1 ;;
+    --uninstall) UNINSTALL=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "unknown option: $1 (try --help)" ;;
+  esac
+  shift
+done
+
+need_root() {
+  local p="$1"
+  while [ ! -e "$p" ]; do p="$(dirname "$p")"; done
+  [ ! -w "$p" ]
+}
+
+run_priv() {
+  # run_priv <permission-probe-path> <cmd...>
+  local probe="$1"; shift
+  if [ "$DRY" = 1 ]; then
+    printf '[dry-run] %s\n' "$*"
+    return 0
   fi
-  $SUDO sed -i 's|^#\?GRUB_GFXMODE=.*|GRUB_GFXMODE=1920x1080,auto|' /etc/default/grub || true
+  if [ "$(id -u)" -eq 0 ] || ! need_root "$probe"; then
+    "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo "$@"
+  else
+    die "need root to modify $probe and sudo is not available"
+  fi
+}
+
+detect_grub_dir() {
+  if [ -n "${LAIN_GRUB_DIR:-}" ]; then printf '%s\n' "$LAIN_GRUB_DIR"; return 0; fi
+  local d
+  for d in /boot/grub /boot/grub2 /boot/efi/grub; do
+    if [ -f "$d/grub.cfg" ] || [ -d "$d" ]; then printf '%s\n' "$d"; return 0; fi
+  done
+  # Fall back to the directory named by grub-mkconfig defaults if present.
+  if [ -f /etc/default/grub ]; then
+    d="$(sed -n 's/^[[:space:]]*GRUB_THEME="\?\([^" ]*\).*/\1/p' /etc/default/grub | head -n1)"
+    if [ -n "$d" ]; then printf '%s\n' "$(dirname "$d")"; return 0; fi
+  fi
+  printf '%s\n' "/boot/grub"
+}
+
+GRUB_DIR="$(detect_grub_dir)"
+THEMES_DIR="${LAIN_GRUB_THEMES_DIR:-$GRUB_DIR/themes}"
+DST="$THEMES_DIR/lainymedo"
+GRUB_CFG="$GRUB_DIR/grub.cfg"
+
+latest_backup() {
+  local f
+  # Prefer the dated name used by this script, then time-suffixed retries.
+  if [ -f "${GRUB_DEFAULT}.bak-$(date +%F)" ]; then
+    printf '%s\n' "${GRUB_DEFAULT}.bak-$(date +%F)"
+    return 0
+  fi
+  f="$(ls -1t "${GRUB_DEFAULT}".bak-* 2>/dev/null | head -n1 || true)"
+  [ -n "$f" ] && printf '%s\n' "$f"
+}
+
+regen_grub() {
+  if command -v update-grub >/dev/null 2>&1; then
+    run_priv "$GRUB_CFG" update-grub
+    return 0
+  fi
+  if command -v grub-mkconfig >/dev/null 2>&1; then
+    if [ "$DRY" = 1 ]; then
+      say "[dry-run] grub-mkconfig -o $GRUB_CFG"
+      return 0
+    fi
+    local tmp
+    tmp="$(mktemp "${TMPDIR:-/tmp}/lain-grub.cfg.XXXXXX")"
+    if grub-mkconfig -o "$tmp" >/dev/null 2>&1 && [ -s "$tmp" ]; then
+      # Atomic-ish replace so a failed/broken generation never leaves a
+      # half-written grub.cfg behind.
+      if [ "$(id -u)" -eq 0 ] || ! need_root "$GRUB_CFG"; then
+        cp "$tmp" "$GRUB_CFG"
+      else
+        sudo cp "$tmp" "$GRUB_CFG"
+      fi
+    else
+      rm -f "$tmp"
+      die "grub-mkconfig failed — $GRUB_CFG was left unchanged"
+    fi
+    rm -f "$tmp"
+    return 0
+  fi
+  if [ "$DRY" = 1 ]; then
+    say "[dry-run] (no update-grub/grub-mkconfig found) would regenerate $GRUB_CFG"
+  else
+    warn "update-grub / grub-mkconfig not found — regenerate $GRUB_CFG manually"
+  fi
+}
+
+if [ "$UNINSTALL" = 1 ]; then
+  bak="$(latest_backup || true)"
+  if [ -n "$bak" ]; then
+    say "Restoring $GRUB_DEFAULT from $bak"
+    run_priv "$GRUB_DEFAULT" cp -a "$bak" "$GRUB_DEFAULT"
+  elif [ -f "$GRUB_DEFAULT" ]; then
+    say "Removing lainymedo GRUB_THEME line from $GRUB_DEFAULT"
+    if [ "$DRY" = 1 ]; then
+      say "[dry-run] would strip GRUB_THEME lines pointing at $DST"
+    else
+      tmp="$(mktemp "${TMPDIR:-/tmp}/lain-default-grub.XXXXXX")"
+      grep -vE "^[[:space:]]*GRUB_THEME=.*lainymedo" "$GRUB_DEFAULT" > "$tmp" || true
+      run_priv "$GRUB_DEFAULT" cp "$tmp" "$GRUB_DEFAULT"
+      rm -f "$tmp"
+    fi
+  fi
+  if [ -d "$DST" ]; then
+    say "Removing $DST"
+    run_priv "$DST" rm -rf "$DST"
+  else
+    say "Theme directory not present: $DST"
+  fi
+  regen_grub
+  say "lainymedo GRUB theme uninstalled."
+  exit 0
 fi
-if command -v update-grub >/dev/null 2>&1; then $SUDO update-grub; elif command -v grub-mkconfig >/dev/null 2>&1; then $SUDO grub-mkconfig -o /boot/grub/grub.cfg; fi
-echo "GRUB theme installed."
+
+# ---------------------------------------------------------------- install ----
+[ -f "$SRC/theme.txt" ] || die "missing $SRC/theme.txt — run ./install.sh first"
+[ -f "$SRC/background.png" ] || warn "missing $SRC/background.png (theme may show a blank background)"
+
+say "lainymedo GRUB theme"
+say "  source : $SRC"
+say "  target : $DST"
+say "  config : $GRUB_DEFAULT (grub.cfg: $GRUB_CFG)"
+
+if [ "$DRY" = 1 ]; then
+  say "[dry-run] would create $DST and copy $SRC/*"
+  if [ -f "$GRUB_DEFAULT" ]; then
+    bak="${GRUB_DEFAULT}.bak-$(date +%F)"
+    [ -e "$bak" ] && bak="$bak-$(date +%H%M%S)"
+    say "[dry-run] would back up $GRUB_DEFAULT -> $bak"
+    say "[dry-run] would set GRUB_THEME=\"$DST/theme.txt\" (preserving existing GRUB_GFXMODE)"
+  else
+    warn "$GRUB_DEFAULT not found — skipping GRUB_THEME update"
+  fi
+  say "[dry-run] would regenerate $GRUB_CFG"
+  say "[dry-run] nothing written."
+  exit 0
+fi
+
+run_priv "$DST" mkdir -p "$DST"
+run_priv "$DST" cp -a "$SRC/." "$DST/"
+
+if [ -f "$GRUB_DEFAULT" ]; then
+  bak="${GRUB_DEFAULT}.bak-$(date +%F)"
+  if [ -e "$bak" ]; then
+    if ! cmp -s "$GRUB_DEFAULT" "$bak"; then
+      bak="$bak-$(date +%H%M%S)"
+    fi
+  fi
+  if [ ! -e "$bak" ] || ! cmp -s "$GRUB_DEFAULT" "$bak"; then
+    run_priv "$GRUB_DEFAULT" cp -a "$GRUB_DEFAULT" "$bak"
+    say "backup   : $bak"
+  fi
+
+  tmp="$(mktemp "${TMPDIR:-/tmp}/lain-default-grub.XXXXXX")"
+  if grep -qE '^[[:space:]]*GRUB_THEME=' "$GRUB_DEFAULT"; then
+    sed -E "s|^[[:space:]]*GRUB_THEME=.*|GRUB_THEME=\"$DST/theme.txt\"|" "$GRUB_DEFAULT" > "$tmp"
+  else
+    cat "$GRUB_DEFAULT" > "$tmp"
+    printf 'GRUB_THEME="%s/theme.txt"\n' "$DST" >> "$tmp"
+  fi
+  # Only set a default GFXMODE when the user has not configured one.
+  if ! grep -qE '^[[:space:]]*#?[[:space:]]*GRUB_GFXMODE=' "$GRUB_DEFAULT"; then
+    printf 'GRUB_GFXMODE=1920x1080,auto\n' >> "$tmp"
+  fi
+  run_priv "$GRUB_DEFAULT" cp "$tmp" "$GRUB_DEFAULT"
+  rm -f "$tmp"
+else
+  warn "$GRUB_DEFAULT not found — skipping GRUB_THEME update"
+fi
+
+regen_grub
+say "GRUB theme installed -> $DST"
+say "undo: lain-grub-install --uninstall"

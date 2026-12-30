@@ -19,5 +19,3 @@ if status is-interactive
     # والقائمة الكاملة في: ~/ALIASES.md أو اكتب: aliaslist
 end
 
-# opencode
-fish_add_path /home/devilman/.opencode/bin

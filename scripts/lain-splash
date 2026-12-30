@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Present Day, Present Time splash (Lain boot)
 # Plays the real "present day... present time" voice clip in sync with the splash text.
+if ! command -v quickshell >/dev/null 2>&1; then
+  exit 0
+fi
 VOICE="$HOME/.local/share/serpantinum/src/assets/sounds/lain/present-day.wav"
 SETTINGS="$HOME/.config/serpantinum/settings.json"
 voice_on=1
@@ -17,6 +20,6 @@ fi
     # After "Present time." fades, the active LAYER announces itself.
     (sleep 4.55; lain-voice layer 0.78) >/dev/null 2>&1 &
   fi
-  exec /usr/bin/quickshell -p "$HOME/.local/share/lain-themes/PresentDaySplash.qml"
+  exec quickshell -p "$HOME/.local/share/lain-themes/PresentDaySplash.qml"
 ) >/dev/null 2>&1 &
 disown

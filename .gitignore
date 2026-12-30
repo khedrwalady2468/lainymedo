@@ -13,3 +13,7 @@ __pycache__/
 # Optional / not redistributed
 share/lain-voice/
 music/
+
+# Build-only inputs, not redistributed
+share/lain-themes/ref/
+share/lain-themes/anime-stills/

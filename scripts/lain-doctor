@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """lain-doctor — self-check for the Lain desktop (Niri + Serpantinum + Lain themes).
 
-Checks state, QML shell, fonts, voice cues, wallpapers, app configs, SDDM, GRUB.
-Exit code 0 = no failures (warnings allowed), 1 = at least one failure.
+Checks state, QML shell, fonts, voice cues, wallpapers, app configs, SDDM, GRUB,
+shell asset integrity and version/provenance. Exit code 0 = no failures
+(warnings allowed), 1 = at least one failure.
 """
 import configparser
 import glob
@@ -12,17 +13,23 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
+
+try:
+    import tomllib
+except ImportError:  # Python < 3.11
+    tomllib = None
 
 HOME = os.path.expanduser("~")
 ROOT = f"{HOME}/.local/share/lain-themes"
 STATE = f"{HOME}/.local/state/serpantinum"
 SETTINGS = f"{HOME}/.config/serpantinum/settings.json"
 NIRI_CFG = f"{HOME}/.config/niri/config.kdl"
-LOG = "/run/user/1000/serpantinum/logs/quickshell.log"
+SHELL_ROOT = f"{HOME}/.local/share/serpantinum"
+SHELL_SRC = f"{SHELL_ROOT}/src"
+LOG = f"{os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')}/serpantinum/logs/quickshell.log"
 LAIN_VOICE = f"{HOME}/.local/bin/lain-voice"
-VOICE_DIR = f"{HOME}/.local/share/serpantinum/src/assets/sounds/lain/voice"
-SOUNDS = f"{HOME}/.local/share/serpantinum/src/assets/sounds/lain"
+VOICE_DIR = f"{SHELL_SRC}/assets/sounds/lain/voice"
+SOUNDS = f"{SHELL_SRC}/assets/sounds/lain"
 
 ok = warn = fail = 0
 
@@ -58,7 +65,7 @@ print("LAIN DOCTOR // NAVI SYSTEM CHECK // present day, present time\n")
 
 # --- layers / state ---------------------------------------------------------
 layer_dirs = sorted(glob.glob(f"{ROOT}/layer-??"))
-check(len(layer_dirs) == 13, "layers", f"13 LAYER suites present", f"expected 13 layers, found {len(layer_dirs)}")
+check(len(layer_dirs) == 13, "layers", "13 LAYER suites present", f"expected 13 layers, found {len(layer_dirs)}")
 
 active = "layer-12"
 try:
@@ -108,25 +115,35 @@ if cfg:
     report("OK", "settings", f"crt={'on' if lt.get('crt', True) else 'off'}  voice={'on' if lt.get('voice', True) else 'off'}")
 
 # --- niri -------------------------------------------------------------------
-rc, out = sh(["niri", "validate", "-c", NIRI_CFG])
-check(rc == 0, "niri", "config.kdl validates", f"niri validate failed: {out.splitlines()[-1] if out else rc}")
+if not os.path.exists(NIRI_CFG):
+    report("WARN", "niri", "~/.config/niri/config.kdl not installed")
+elif not shutil.which("niri"):
+    report("WARN", "niri", "niri not in PATH — skipped config validation")
+else:
+    rc, out = sh(["niri", "validate", "-c", NIRI_CFG])
+    check(rc == 0, "niri", "config.kdl validates", f"niri validate failed: {out.splitlines()[-1] if out else rc}")
 if os.path.exists(NIRI_CFG):
     niri = open(NIRI_CFG).read()
     check("LAIN_DESKTOP" in niri and "lainymedo" in niri, "niri", "lainymedo identity + environment present", "lainymedo environment missing", "WARN")
-    for b in ('Mod+Alt+T', 'Mod+Alt+C', 'Mod+Alt+V'):
+    for b in ("Mod+Alt+T", "Mod+Alt+C", "Mod+Alt+V"):
         check(b in niri, "niri", f"bind {b} present", f"bind {b} missing", "WARN")
 
 # --- shell ------------------------------------------------------------------
 rc, out = sh(["pgrep", "-f", "quickshell -p .*serpantinum.*Shell.qml"])
-check(rc == 0, "shell", "Serpantinum Quickshell process running", "Serpantinum Quickshell process not found")
+if rc == 0:
+    report("OK", "shell", "Serpantinum Quickshell process running")
+else:
+    report("WARN", "shell", "Serpantinum shell not running (not in a graphical session, or not started)")
 if os.path.exists(LOG):
     lines = open(LOG, errors="ignore").read().splitlines()
     last_reload = max([i for i, l in enumerate(lines) if "Reloading configuration" in l] or [0])
     seg = lines[last_reload:]
     loaded = any("Configuration Loaded" in l for l in seg)
     errors = [l for l in seg if ("Failed to load configuration" in l or "is not a type" in l or "ReferenceError" in l)]
-    check(loaded, "shell", "last reload: Configuration Loaded", "last reload did not report Configuration Loaded")
-    check(not errors, "shell", "last reload has no QML load errors", f"last reload errors: {errors[0][:120] if errors else ''}")
+    check(loaded, "shell", "last reload: Configuration Loaded", "last reload did not report Configuration Loaded", "WARN")
+    check(not errors, "shell", "last reload has no QML load errors", f"last reload errors: {errors[0][:120] if errors else ''}", "WARN")
+else:
+    report("WARN", "shell", "quickshell.log not found yet (shell has not run in this session)")
 
 # --- fonts ------------------------------------------------------------------
 font_map = {
@@ -134,19 +151,33 @@ font_map = {
     "Pixelify Sans": f"{HOME}/.local/share/fonts/lain/PixelifySans-Bold.ttf",
     "Silkscreen": f"{HOME}/.local/share/fonts/lain/Silkscreen-Bold.ttf",
 }
+has_fc = bool(shutil.which("fc-match"))
 for family, path in font_map.items():
-    rc, out = sh(["fc-match", "-f", "%{family}\\n", family])
+    if not os.path.exists(path):
+        report("FAIL", "fonts", f"{family} font file missing ({path})")
+        continue
+    if not has_fc:
+        report("WARN", "fonts", f"{family} file present; fc-match unavailable to verify registration")
+        continue
+    rc, out = sh(["fc-match", "-f", "%{family}", family])
     match = rc == 0 and family.split()[0].lower() in out.lower()
-    check(os.path.exists(path) and match, "fonts", f"{family} installed + fontconfig resolves", f"{family} missing/unresolved ({out.strip()[:60]})")
+    if match:
+        report("OK", "fonts", f"{family} installed + fontconfig resolves")
+    else:
+        report("WARN", "fonts", f"{family} file present but not resolved by fontconfig yet (run fc-cache -f, relogin)")
 
 # --- sound / voice ----------------------------------------------------------
 present = f"{SOUNDS}/present-day.wav"
 check(os.path.exists(present) and os.path.getsize(present) > 10000, "audio", "present-day.wav installed", "present-day.wav missing")
 cues = sorted(glob.glob(f"{VOICE_DIR}/*.wav"))
-check(len(cues) == 19, "audio", f"19 voice cues present", f"expected 19 voice cues, found {len(cues)}", "WARN")
+check(len(cues) == 19, "audio", "19 voice cues present", f"expected 19 voice cues, found {len(cues)}", "WARN")
 bad_cues = [c for c in cues if os.path.getsize(c) < 2000]
 check(not bad_cues, "audio", "all voice cue files non-empty", f"empty voice cues: {[os.path.basename(x) for x in bad_cues]}")
-check(os.path.exists(f"{HOME}/.local/share/lain-voice/amy.onnx") and os.path.isdir(f"{HOME}/.local/share/lain-voice/piper-runtime/piper"), "audio", "piper TTS runtime + model present (lain-voice say)", "piper TTS runtime/model missing (lain-voice say unavailable)", "WARN")
+tts_model = os.path.exists(f"{HOME}/.local/share/lain-voice/amy.onnx")
+tts_venv = os.path.exists(f"{HOME}/.local/share/lain-voice/venv/bin/python")
+tts_legacy = os.path.isdir(f"{HOME}/.local/share/lain-voice/piper-runtime/piper")
+check(tts_model and (tts_venv or tts_legacy), "audio", "piper TTS runtime + model present (lain-voice say)",
+      "piper TTS runtime/model missing (lain-voice say unavailable) — run lain-voice-tts-install", "WARN")
 if os.path.exists(LAIN_VOICE):
     rc, out = sh([LAIN_VOICE, "list"], timeout=5)
     check(rc == 0 and len(out.split()) == 19, "audio", "lain-voice lists 19 cues", "lain-voice list mismatch", "WARN")
@@ -164,52 +195,71 @@ for d in layer_dirs:
 check(not missing_wall, "wallpapers", "every layer has 1920x1080 + 1600x900 wallpapers", f"missing: {missing_wall[:4]}")
 
 # --- app configs ------------------------------------------------------------
-def parse_check(label, fn):
+def parse_check(label, fn, level="FAIL"):
     try:
         fn()
         report("OK", "apps", f"{label} parses")
     except Exception as e:
-        report("FAIL", "apps", f"{label}: {str(e)[:100]}")
+        report(level, "apps", f"{label}: {str(e)[:100]}")
 
 
-parse_check("starship.toml", lambda: tomllib.load(open(f"{HOME}/.config/starship.toml", "rb")))
-parse_check("yazi theme.toml", lambda: tomllib.load(open(f"{HOME}/.config/yazi/theme.toml", "rb")))
+if tomllib is not None:
+    parse_check("starship.toml", lambda: tomllib.load(open(f"{HOME}/.config/starship.toml", "rb")))
+    parse_check("yazi theme.toml", lambda: tomllib.load(open(f"{HOME}/.config/yazi/theme.toml", "rb")))
+else:
+    report("WARN", "apps", "tomllib unavailable (Python < 3.11) — skipped TOML parse checks")
 parse_check("gtk-3.0/settings.ini", lambda: configparser.ConfigParser().read(f"{HOME}/.config/gtk-3.0/settings.ini"))
 parse_check("qt6ct.conf", lambda: configparser.ConfigParser().read(f"{HOME}/.config/qt6ct/qt6ct.conf"))
-parse_check("obsidian appearance.json", lambda: json.load(open(f"{HOME}/Documents/Obsidian Vault/.obsidian/appearance.json")))
+obs_app = f"{HOME}/Documents/Obsidian Vault/.obsidian/appearance.json"
+if os.path.exists(obs_app):
+    parse_check("obsidian appearance.json", lambda: json.load(open(obs_app)), "WARN")
+else:
+    report("WARN", "apps", "Obsidian vault not found (optional — opt-in: lain-theme switch layer-NN --with-obsidian)")
 try:
     import yaml
     parse_check("lazygit config.yml", lambda: yaml.safe_load(open(f"{HOME}/.config/lazygit/config.yml")))
 except Exception:
     pass
-if shutil.which("foot"):
+if shutil.which("foot") and os.path.exists(f"{HOME}/.config/foot/foot.ini"):
     rc, out = sh(["foot", "--check-config"])
-    check(rc == 0, "apps", "foot config valid", f"foot config error: {out.strip()[:100]}")
-if shutil.which("alacritty"):
+    check(rc == 0, "apps", "foot config valid", f"foot config error: {out.strip()[:100]}", "WARN")
+if shutil.which("alacritty") and os.path.exists(f"{HOME}/.config/alacritty/alacritty.toml"):
     rc, out = sh(["alacritty", "migrate", "-c", f"{HOME}/.config/alacritty/alacritty.toml", "-d", "--skip-imports"])
-    check(rc == 0, "apps", "alacritty TOML valid", f"alacritty config invalid: {out.strip()[:100]}")
-if shutil.which("starship"):
+    check(rc == 0, "apps", "alacritty TOML valid", f"alacritty config invalid: {out.strip()[:100]}", "WARN")
+if shutil.which("starship") and os.path.exists(f"{HOME}/.config/starship.toml"):
     rc, out = sh(["starship", "print-config"])
-    check(rc == 0, "apps", "starship config renders", f"starship error: {out.strip()[:100]}")
-if shutil.which("rofi"):
+    check(rc == 0, "apps", "starship config renders", f"starship error: {out.strip()[:100]}", "WARN")
+if shutil.which("rofi") and os.path.exists(f"{HOME}/.config/rofi/config.rasi"):
     rc, out = sh(["rofi", "-config", f"{HOME}/.config/rofi/config.rasi", "-dump-config"], timeout=10)
-    check(rc == 0, "apps", "rofi rasi config valid", f"rofi error: {out.strip()[:100]}")
+    check(rc == 0 and "display-drun" in out, "apps", "rofi rasi config valid", f"rofi error: {out.strip()[:100]}", "WARN")
 check(os.path.exists(f"{HOME}/.config/btop/themes/lain-active.theme"), "apps", "btop lain-active.theme present", "btop lain theme missing")
 check(os.path.exists(f"{HOME}/.config/vesktop/settings/quickCss.css"), "apps", "Vesktop QuickCSS present", "Vesktop QuickCSS missing", "WARN")
 check(os.path.exists(f"{HOME}/Documents/Obsidian Vault/.obsidian/snippets/lain-theme.css"), "apps", "Obsidian Lain snippet present", "Obsidian snippet missing", "WARN")
 
 # --- SDDM -------------------------------------------------------------------
-sddm_theme = "/usr/share/sddm/themes/ii-pixel/Main.qml"
-check(os.path.exists(sddm_theme) and os.access(sddm_theme, os.W_OK), "sddm", "SDDM Main.qml installed + writable", "SDDM Main.qml missing/not writable", "WARN")
+sddm_dir = os.environ.get("LAIN_SDDM_THEME_DIR", "/usr/share/sddm/themes/lainymedo")
+sddm_theme = f"{sddm_dir}/Main.qml"
 layer_sddm = f"{ROOT}/{active}/sddm-Main.qml"
 check(os.path.exists(layer_sddm), "sddm", f"{active}/sddm-Main.qml exists", f"{active}/sddm-Main.qml missing")
 if os.path.exists(layer_sddm):
     q = open(layer_sddm).read()
-    fonts_ok = all(os.path.exists(p) for p in re.findall(r'FontLoader \{ source: "([^"]+)" \}', q))
-    check(fonts_ok, "sddm", "SDDM FontLoader files exist", "SDDM FontLoader points to missing font")
-    check("Departure Mono" in q and "Pixelify Sans" in q and "Silkscreen" in q, "sddm", "SDDM uses new Lain font stack", "SDDM still uses old fonts", "WARN")
-    if os.path.exists(sddm_theme):
-        check(open(sddm_theme).read() == q, "sddm", "installed SDDM theme matches active layer", "installed SDDM theme differs from active layer copy (run lain-theme switch)", "WARN")
+    fonts_ok = all(f in q for f in ("DepartureMono-Regular.otf", "PixelifySans-Bold.ttf", "Silkscreen-Bold.ttf"))
+    check(fonts_ok, "sddm", "SDDM template uses bundled Lain font stack", "SDDM template font references incomplete", "WARN")
+    check("ii-pixel" not in q and "/home/devilman" not in q and "bgN5.gif" not in q,
+          "sddm", "SDDM template is self-contained (no ii-pixel/personal paths)",
+          "SDDM template still references external ii-pixel assets or personal paths")
+if os.path.exists(sddm_theme):
+    report("OK", "sddm", f"lainymedo SDDM theme installed ({sddm_dir})")
+    check(os.path.exists(f"{sddm_dir}/background.png") and os.path.isdir(f"{sddm_dir}/fonts"),
+          "sddm", "SDDM theme has self-contained background + fonts", "SDDM theme missing background.png or fonts/", "WARN")
+    try:
+        check(open(sddm_theme).read() == open(layer_sddm).read(), "sddm",
+              "installed SDDM theme matches active layer",
+              "installed SDDM theme differs from active layer (run: lain-sddm-install)", "WARN")
+    except OSError:
+        pass
+else:
+    report("WARN", "sddm", "lainymedo SDDM theme not installed — run: lain-sddm-install (sudo)")
 sfx_missing = [tid for tid in [os.path.basename(d) for d in layer_dirs]
                if not all(os.path.exists(f"{SOUNDS}/{tid}/{f}") for f in ("click.wav", "notify.wav"))]
 check(not sfx_missing, "audio", "every layer has click.wav + notify.wav SFX", f"missing layer SFX: {sfx_missing}", "WARN")
@@ -218,14 +268,17 @@ check(not sfx_missing, "audio", "every layer has click.wav + notify.wav SFX", f"
 grub_dir = f"{ROOT}/grub/lainymedo"
 grub_files = ["theme.txt", "background.png", "ter-u16b.pf2", "ter-u24b.pf2"]
 check(all(os.path.exists(f"{grub_dir}/{f}") for f in grub_files), "grub", "staged lainymedo GRUB theme complete", "staged GRUB theme incomplete")
-if os.path.exists("/boot/grub/themes/lainymedo/theme.txt"):
-    report("OK", "grub", "GRUB theme installed in /boot/grub/themes/lainymedo")
+grub_installed = [p for p in ("/boot/grub/themes/lainymedo/theme.txt",
+                              "/boot/grub2/themes/lainymedo/theme.txt",
+                              "/boot/efi/grub/themes/lainymedo/theme.txt") if os.path.exists(p)]
+if grub_installed:
+    report("OK", "grub", f"GRUB theme installed at {grub_installed[0]}")
 else:
     report("WARN", "grub", "GRUB theme staged only — run: lain-grub-install (needs sudo)")
 
 # --- scripts / identity -----------------------------------------------------
 for exe in ("lain-theme", "lain-theme-apps.py", "lain-themes-build.py", "lain-splash", "lain-voice", "lain-voice-tts-install",
-            "lain-layers", "lain-wallpaper-rotate", "lainymedo", "lain-grub-install", "lain-sfx", "lain-music"):
+            "lain-layers", "lain-wallpaper-rotate", "lainymedo", "lain-grub-install", "lain-sddm-install", "lain-sfx", "lain-music"):
     p = f"{HOME}/.local/bin/{exe}"
     check(os.path.exists(p) and os.access(p, os.X_OK), "scripts", f"{exe} executable", f"{exe} missing/not executable")
 
@@ -234,6 +287,63 @@ check(rc == 0 and "lainymedo" in out, "identity", out.strip()[:90], "lainymedo v
 
 check(os.path.exists(f"{HOME}/.local/share/lain-themes/brave-theme-current/manifest.json"), "identity", "Brave theme extension staged (load unpacked once)", "Brave extension manifest missing", "WARN")
 check(os.path.exists(f"{HOME}/.local/share/wayland-sessions/lainymedo.desktop"), "identity", "lainymedo wayland-session desktop file present", "lainymedo.desktop missing", "WARN")
+
+# --- shell asset integrity --------------------------------------------------
+missing_assets = []
+checked_assets = 0
+asset_refs = set()
+for sub in ("quickshell", "scripts"):
+    subdir = os.path.join(SHELL_SRC, sub)
+    if not os.path.isdir(subdir):
+        continue
+    for root, _, files in os.walk(subdir):
+        for fn in files:
+            if not fn.endswith((".qml", ".js", ".sh", ".py")):
+                continue
+            try:
+                txt = open(os.path.join(root, fn), errors="ignore").read()
+            except OSError:
+                continue
+            for m in re.findall(r'["\']([^"\']*?assets/[A-Za-z0-9_./+@-]+)', txt):
+                idx = m.find("assets/")
+                p = m[idx:].rstrip('.,;:)"\'')
+                if any(c in p for c in "$%{}*"):
+                    continue
+                asset_refs.add(p)
+for ref in sorted(asset_refs):
+    checked_assets += 1
+    full = os.path.join(SHELL_SRC, ref)
+    if not os.path.exists(full) and not os.path.isdir(full):
+        # .frag sources are referenced in comments next to compiled .qsb shaders
+        if ref.endswith(".frag"):
+            # Comments name the GLSL source; the compiled shader may live in a
+            # subdirectory (audio/, widgets/, ...) as "<name>.frag.qsb".
+            base = os.path.basename(ref)
+            if os.path.exists(full + ".qsb") or any(
+                os.path.exists(os.path.join(dp, base + ".qsb"))
+                for dp, _, _ in os.walk(os.path.join(SHELL_SRC, "assets", "shaders"))
+            ):
+                continue
+        missing_assets.append(ref)
+if os.path.isdir(SHELL_SRC):
+    check(not missing_assets, "assets",
+          f"shell asset integrity: {checked_assets - len(missing_assets)}/{checked_assets} referenced assets present",
+          f"missing shell assets ({len(missing_assets)}): {', '.join(missing_assets[:6])}")
+else:
+    report("FAIL", "assets", f"shell overlay missing at {SHELL_SRC} — run ./install.sh")
+
+# --- version / provenance ---------------------------------------------------
+version_file = f"{SHELL_SRC}/version.txt"
+managed = os.path.exists(f"{SHELL_ROOT}/package-managed")
+ver_txt = open(version_file).read().strip() if os.path.exists(version_file) else "missing"
+check(ver_txt not in ("", "missing"), "version", f"shell version file present ({ver_txt})",
+      "shell src/version.txt missing")
+check(managed, "version", "package-managed marker present (updater will not point at upstream)",
+      "package-managed marker missing — shell updater may offer incompatible upstream updates", "WARN")
+up_notice = f"{SHELL_ROOT}/UPSTREAM.md"
+check(os.path.exists(up_notice) and "1fc3d845" in open(up_notice, errors="ignore").read(), "version",
+      "upstream Serpantinum commit recorded in UPSTREAM.md",
+      "upstream commit notice missing (see share/serpantinum/UPSTREAM.md)", "WARN")
 
 # --- layer data integrity ---------------------------------------------------
 bad = []

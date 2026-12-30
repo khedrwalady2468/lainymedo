@@ -1,37 +1,79 @@
 #!/usr/bin/env bash
 # Install piper TTS runtime + amy voice model for `lain-voice say`.
 # Everything goes into ~/.local/share/lain-voice (override with LAIN_VOICE_HOME).
+# Uses a dedicated Python venv and a pinned piper-tts version so the runtime
+# does not depend on system pip (python-pip / python3-venv are needed only if
+# a venv cannot be created, e.g. on Debian/Ubuntu without python3-venv).
 set -euo pipefail
 
 DEST="${LAIN_VOICE_HOME:-$HOME/.local/share/lain-voice}"
-RUNTIME="$DEST/piper-runtime"
+VENV="$DEST/venv"
+LEGACY_RUNTIME="$DEST/piper-runtime"
+PIPER_PIN="piper-tts==1.9.3"
 BASE_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium"
 
 command -v python3 >/dev/null 2>&1 || { echo "error: python3 not found" >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || { echo "error: curl not found" >&2; exit 1; }
 
+# Check that python3 can create venvs (Debian splits python3-venv out).
+if [ ! -x "$VENV/bin/python" ]; then
+  if ! python3 -c 'import venv, ensurepip' >/dev/null 2>&1; then
+    cat >&2 <<'EOF'
+error: python3 venv/ensurepip is not available.
+Install the venv/pip package for your distro, then rerun:
+  Arch:          sudo pacman -S python-pip
+  Debian/Ubuntu: sudo apt install python3-venv python3-pip
+  Fedora:        sudo dnf install python3-pip
+  openSUSE:      sudo zypper install python3-pip
+  Void:          sudo xbps-install python3-pip
+  Alpine:        sudo apk add py3-pip py3-virtualenv
+EOF
+    exit 1
+  fi
+fi
+
 mkdir -p "$DEST"
 
-if [ -d "$RUNTIME/piper" ]; then
-  echo "[lain-voice] piper runtime already present: $RUNTIME"
+if [ -x "$VENV/bin/python" ] && "$VENV/bin/python" -c 'import piper' >/dev/null 2>&1; then
+  echo "[lain-voice] piper venv already present: $VENV"
 else
-  echo "[lain-voice] installing piper-tts into $RUNTIME ..."
-  python3 -m pip install --upgrade --target "$RUNTIME" piper-tts
+  echo "[lain-voice] creating venv and installing $PIPER_PIN into $VENV ..."
+  if [ ! -x "$VENV/bin/python" ]; then
+    python3 -m venv "$VENV" || {
+      echo "error: could not create venv at $VENV — install python3-venv/python-pip" >&2
+      exit 1
+    }
+  fi
+  if ! "$VENV/bin/python" -m pip --version >/dev/null 2>&1; then
+    echo "error: pip missing inside $VENV (install python3-pip/python3-venv)" >&2
+    exit 1
+  fi
+  "$VENV/bin/python" -m pip install --no-cache-dir --disable-pip-version-check "$PIPER_PIN" || {
+    echo "error: failed to install $PIPER_PIN from PyPI (network or unsupported Python?)" >&2
+    exit 1
+  }
+fi
+
+PY="$VENV/bin/python"
+if ! "$PY" -c 'import piper' >/dev/null 2>&1; then
+  echo "error: piper is not importable from $VENV — reinstall with: rm -rf '$VENV' && lain-voice-tts-install" >&2
+  exit 1
 fi
 
 if [ -f "$DEST/amy.onnx" ] && [ -f "$DEST/amy.onnx.json" ]; then
   echo "[lain-voice] voice model already present: $DEST/amy.onnx"
 else
   echo "[lain-voice] downloading en_US-amy-medium voice model ..."
-  curl -fL --retry 3 --retry-delay 2 -o "$DEST/amy.onnx" "$BASE_URL/en_US-amy-medium.onnx"
-  curl -fL --retry 3 --retry-delay 2 -o "$DEST/amy.onnx.json" "$BASE_URL/en_US-amy-medium.onnx.json"
+  curl -fL --retry 3 --retry-delay 2 -o "$DEST/amy.onnx.tmp" "$BASE_URL/en_US-amy-medium.onnx"
+  curl -fL --retry 3 --retry-delay 2 -o "$DEST/amy.onnx.json.tmp" "$BASE_URL/en_US-amy-medium.onnx.json"
+  mv -f "$DEST/amy.onnx.tmp" "$DEST/amy.onnx"
+  mv -f "$DEST/amy.onnx.json.tmp" "$DEST/amy.onnx.json"
 fi
 
 if [ "${LAIN_VOICE_TEST:-1}" = "1" ]; then
   echo "[lain-voice] testing TTS ..."
-  out="$(mktemp /tmp/lain-voice-test-XXXXXX.wav)"
-  if PYTHONPATH="$RUNTIME${PYTHONPATH:+:$PYTHONPATH}" python3 -m piper \
-      -m "$DEST/amy.onnx" -f "$out" --length-scale 1.08 <<< "Navi is online." >/dev/null 2>&1 \
+  out="$(mktemp "${TMPDIR:-/tmp}/lain-voice-test-XXXXXX.wav")"
+  if "$PY" -m piper -m "$DEST/amy.onnx" -f "$out" --length-scale 1.08 <<< "Navi is online." >/dev/null 2>&1 \
       && [ -s "$out" ]; then
     echo "[lain-voice] TTS ready ($(stat -c%s "$out" 2>/dev/null || echo 0) bytes sample)"
   else
@@ -42,4 +84,4 @@ if [ "${LAIN_VOICE_TEST:-1}" = "1" ]; then
   rm -f "$out"
 fi
 
-echo "[lain-voice] done -> $DEST"
+echo "[lain-voice] done -> $DEST (venv: $VENV)"

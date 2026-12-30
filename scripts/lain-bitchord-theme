@@ -1,0 +1,476 @@
+#!/usr/bin/env python3
+"""lain-bitchord-theme — skin BitChord Desktop (Revived) with the active Lain LAYER.
+
+Usage:
+  lain-bitchord-theme apply [layer-NN] [--no-restart]
+  lain-bitchord-theme revert [--no-restart]
+  lain-bitchord-theme status
+  lain-bitchord-theme palette [layer-NN]
+
+How it works (no upstream files are redistributed or overwritten):
+  * builds ~/.local/opt/bitchord-desktop-revived/lib/app/lain-bitchord-override.jar
+    containing a color-remapped copy of BitChord's own DesktopThemeKt.class plus
+    Lain fonts (Departure Mono / Pixelify Sans / Silkscreen) under BitChord's
+    resource names;
+  * prepends that jar to BitChord.cfg's classpath (original backed up once);
+  * sets Java user preferences (dark theme, no system accent, simple player
+    theme) so the Lain palette is always the one on screen;
+  * restarts BitChord if it was running.
+Run `revert` to restore the original look.
+"""
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import time
+import zipfile
+
+HOME = os.path.expanduser("~")
+THEME_CANDIDATES = [
+    os.environ.get("LAIN_THEME_DIR", ""),
+    os.path.join(HOME, ".local/share/lain-themes"),
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "share", "lain-themes"),
+]
+FONT_CANDIDATES = [
+    os.environ.get("LAIN_FONTS_DIR", ""),
+    os.path.join(HOME, ".local/share/fonts/lain"),
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "share", "fonts", "lain"),
+]
+APP_CANDIDATES = [
+    os.environ.get("LAIN_BITCHORD_DIR", ""),
+    os.path.join(HOME, ".local/opt/bitchord-desktop-revived"),
+    os.path.join(HOME, ".local/opt/bitchord-desktop"),
+    "/opt/bitchord-desktop-revived",
+]
+BIN_CANDIDATES = [
+    os.path.join(HOME, ".local/bin/bitchord-desktop-revived"),
+    "/usr/bin/bitchord-desktop-revived",
+    "/usr/local/bin/bitchord-desktop-revived",
+]
+OVERRIDE_NAME = "lain-bitchord-override.jar"
+STATE_DIR = os.path.join(HOME, ".local/state/lain-bitchord")
+META_FILE = os.path.join(STATE_DIR, "state.json")
+PREFS_FILE = os.path.join(HOME, ".java/.userPrefs/com/music/bitchord/desktop/prefs.xml")
+
+DEFAULT_PALETTE = {
+    "crust": "#060909", "base": "#0e1414", "mantle": "#0a1010",
+    "surface0": "#182424", "surface1": "#243434", "surface2": "#324646",
+    "text": "#e4f0f0", "subtext0": "#acc8c6", "subtext1": "#c8dedd",
+    "blue": "#8bc8d6", "sapphire": "#9abed0", "green": "#98bea0",
+    "peach": "#c9b48a", "yellow": "#d4caa0", "red": "#b07870",
+    "mauve": "#a4bebe", "pink": "#c8a2a4", "maroon": "#745454",
+    "teal": "#6eaebf",
+}
+
+# BitChord DesktopThemeKt palette ARGB -> Lain palette key
+FIELD_MAP = {
+    0xFFFFFFFF: ("text", 1.0),
+    0xFF000000: ("crust", 1.0),
+    0xFF202020: ("base", 1.0),        # Background / LyricsSurface / ReplaySurface
+    0xFF0D0D0F: ("crust", 1.0),       # Surface / Sidebar / Chrome / GlassStrong
+    0xFF1C1C1E: ("surface0", 1.0),    # SurfaceRaised
+    0xFF222224: ("mantle", 1.0),      # BarGlass
+    0xFF27272B: ("surface1", 1.0),    # SearchSurface
+    0xFF323236: ("surface0", 1.0),    # TopPlayerSurface
+    0xFF202124: ("mantle", 1.0),      # FloatingPlayerSurface
+    0xFF2C2C2E: ("surface2", 1.0),    # Divider
+    0xFF2D2D2D: ("surface1", 1.0),    # NavSelectedSurface
+    0xFF8E8E93: ("subtext0", 1.0),    # Secondary
+    0xFFFA586A: ("blue", 1.0),        # NavAccent (brand accent)
+    0xFF30D158: ("green", 1.0),       # SwitchAccent
+    0xFFFF453A: ("red", 1.0),         # Destructive
+    # translucent layers keep their alpha, colour comes from the Lain palette
+    0x1AFFFFFF: ("yellow", 0x1A / 255.0),
+    0x1FFFFFFF: ("blue", 0x1F / 255.0),
+    0x14FFFFFF: ("blue", 0x14 / 255.0),
+    0x0AFFFFFF: ("yellow", 0x0A / 255.0),
+    0x661C1C1E: ("surface0", 0x66 / 255.0),
+    0xCC0D0D0F: ("crust", 0xCC / 255.0),
+    0x8C000000: ("crust", 0x8C / 255.0),
+}
+
+# BitChord parses its .otf resources as OpenType/CFF, so those slots must
+# receive a real CFF font (Departure Mono); the .ttf slot takes a TrueType
+# pixel font (Pixelify Sans). Mismatched tables crash the app at startup.
+FONT_MAP = {
+    "sf_pro_display_regular.otf": "DepartureMono-Regular.otf",
+    "sf_pro_display_medium.otf": "DepartureMono-Regular.otf",
+    "sf_pro_display_semibold.otf": "DepartureMono-Regular.otf",
+    "sf_pro_display_bold.otf": "DepartureMono-Regular.otf",
+    "sf_pro_display_heavy.otf": "DepartureMono-Regular.otf",
+    "bintang_music_black_about.ttf": "PixelifySans-Bold.ttf",
+}
+RES_FONT_DIR = "composeResources/bitchord.desktopapp.generated.resources/font/"
+
+
+def die(msg, code=1):
+    print(f"lain-bitchord-theme: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def first_existing(paths, kind="path"):
+    for p in paths:
+        if p and os.path.exists(p):
+            return os.path.normpath(p)
+    return None
+
+
+def theme_dir():
+    d = first_existing(THEME_CANDIDATES)
+    if not d:
+        die("lain-themes directory not found")
+    return d
+
+
+def font_dir():
+    d = first_existing(FONT_CANDIDATES)
+    if not d:
+        die("Lain fonts not found (run install.sh first)")
+    return d
+
+
+def app_dir():
+    d = first_existing(APP_CANDIDATES)
+    if not d or not os.path.isdir(os.path.join(d, "lib", "app")):
+        die("BitChord Desktop install not found (set LAIN_BITCHORD_DIR)")
+    return d
+
+
+def bin_path():
+    return first_existing(BIN_CANDIDATES)
+
+
+def current_layer():
+    for p in (os.path.join(HOME, ".local/state/serpantinum/lain-layer"),):
+        try:
+            t = open(p).read().strip()
+            if re.fullmatch(r"layer-\d{2}", t):
+                return t
+        except OSError:
+            pass
+    return "layer-12"
+
+
+def load_palette(layer):
+    f = os.path.join(theme_dir(), layer, "theme.json")
+    if not os.path.exists(f):
+        die(f"unknown layer: {layer}")
+    d = json.load(open(f))
+    p = dict(DEFAULT_PALETTE)
+    p.update(d.get("serpColors") or d.get("palette") or {})
+    return p, d.get("label", layer)
+
+
+def hex2rgb(h):
+    h = h.strip().lstrip("#")
+    if len(h) == 8:
+        h = h[2:]
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def make_color_map(palette):
+    cmap = {}
+    for old, (key, alpha) in FIELD_MAP.items():
+        r, g, b = hex2rgb(palette.get(key, DEFAULT_PALETTE.get(key, "#e4f0f0")))
+        a = round(alpha * 255)
+        cmap[old] = (a << 24) | (r << 16) | (g << 8) | b
+    return cmap
+
+
+# ---------------------------------------------------------------- class patcher
+def parse_and_patch_class(data, cmap):
+    """Remap ARGB constants in a JVM class constant pool. Returns (bytes, hits)."""
+    if data[:4] != b"\xca\xfe\xba\xbe":
+        die("DesktopThemeKt.class is not a valid class file")
+    out = bytearray(data)
+    pos = 8
+    cp_count = struct.unpack_from(">H", out, pos)[0]
+    pos += 2
+    i = 1
+    hits = 0
+    while i < cp_count:
+        tag = out[pos]
+        pos += 1
+        if tag == 1:  # Utf8
+            ln = struct.unpack_from(">H", out, pos)[0]
+            pos += 2 + ln
+        elif tag in (3, 4):  # Integer / Float
+            if tag == 3:
+                val = struct.unpack_from(">I", out, pos)[0]
+                if val in cmap:
+                    struct.pack_into(">I", out, pos, cmap[val])
+                    hits += 1
+            pos += 4
+        elif tag in (5, 6):  # Long / Double (takes two entries)
+            if tag == 5:
+                val = struct.unpack_from(">Q", out, pos)[0]
+                if val <= 0xFFFFFFFF and val in cmap:
+                    struct.pack_into(">Q", out, pos, cmap[val])
+                    hits += 1
+            pos += 8
+            i += 1
+        elif tag in (7, 8, 16, 19, 20):  # Class, String, MethodType, Module, Package
+            pos += 2
+        elif tag in (9, 10, 11, 12, 17, 18):  # refs, NameAndType, Dynamic
+            pos += 4
+        elif tag == 15:  # MethodHandle
+            pos += 3
+        else:
+            die(f"unsupported constant pool tag {tag} at #{i}")
+        i += 1
+    return bytes(out), hits
+
+
+def build_override_jar(palette, target_jar, app):
+    """Create the override jar: patched DesktopThemeKt.class + Lain font resources."""
+    app_lib = os.path.join(app, "lib", "app")
+    desktop_jars = [f for f in os.listdir(app_lib)
+                    if re.fullmatch(r"desktopApp-.*\.jar", f)]
+    if not desktop_jars:
+        die("desktopApp-*.jar not found inside BitChord lib/app")
+    src_jar = os.path.join(app_lib, sorted(desktop_jars)[-1])
+
+    cmap = make_color_map(palette)
+    with zipfile.ZipFile(src_jar) as zf:
+        try:
+            cls = zf.read("com/music/bitchord/desktop/DesktopThemeKt.class")
+        except KeyError:
+            die("DesktopThemeKt.class not found in desktopApp jar")
+    patched, hits = parse_and_patch_class(cls, cmap)
+    if hits < 10:
+        die(f"expected to patch palette constants, only {hits} matched — BitChord version unsupported")
+
+    fd = font_dir()
+    fonts = {}
+    for res_name, lain_name in FONT_MAP.items():
+        path = os.path.join(fd, lain_name)
+        if not os.path.exists(path):
+            die(f"missing Lain font: {path}")
+        fonts[res_name] = path
+
+    tmp = target_jar + ".tmp"
+    fixed_time = (2026, 1, 1, 0, 0, 0)
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+        zi = zipfile.ZipInfo("com/music/bitchord/desktop/DesktopThemeKt.class", fixed_time)
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.external_attr = 0o644 << 16
+        out.writestr(zi, patched)
+        for res_name, path in fonts.items():
+            zi = zipfile.ZipInfo(RES_FONT_DIR + res_name, fixed_time)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            out.writestr(zi, open(path, "rb").read())
+    os.replace(tmp, target_jar)
+    return len(fonts), hits
+
+
+# ---------------------------------------------------------------- cfg / prefs
+def cfg_path(app):
+    return os.path.join(app, "lib", "app", "BitChord.cfg")
+
+
+def patch_cfg(app, jar_name):
+    path = cfg_path(app)
+    orig = path + ".lain-orig"
+    if not os.path.exists(orig):
+        shutil.copy2(path, orig)
+    text = open(orig).read()
+    line = f"app.classpath=$APPDIR/{jar_name}"
+    lines = text.splitlines()
+    if line in lines:
+        return False
+    out = []
+    inserted = False
+    for ln in lines:
+        out.append(ln)
+        if not inserted and ln.strip() == "[Application]":
+            out.append(line)
+            inserted = True
+    if not inserted:
+        die("could not find [Application] in BitChord.cfg")
+    open(path, "w").write("\n".join(out) + "\n")
+    return True
+
+
+def restore_cfg(app):
+    path = cfg_path(app)
+    orig = path + ".lain-orig"
+    if os.path.exists(orig):
+        shutil.copy2(orig, path)
+        return True
+    return False
+
+
+def prefs_xml_path():
+    return PREFS_FILE
+
+
+def set_prefs(values):
+    """Set user prefs under com/music/bitchord/desktop using Java's XML format."""
+    path = prefs_xml_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    existing = {}
+    if os.path.exists(path):
+        try:
+            import xml.etree.ElementTree as ET
+            tree = ET.parse(path)
+            for e in tree.getroot().iter("entry"):
+                existing[e.get("key")] = e.get("value")
+        except Exception:
+            existing = {}
+    existing.update(values)
+    entries = "\n".join(
+        f'              <entry key="{k}" value="{v}" />'
+        for k, v in sorted(existing.items())
+    )
+    xml = f'''<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd">
+<preferences EXTERNAL_XML_VERSION="1.0">
+  <root type="user">
+    <map />
+    <node name="com">
+      <map />
+      <node name="music">
+        <map />
+        <node name="bitchord">
+          <map />
+          <node name="desktop">
+            <map>
+{entries}
+            </map>
+          </node>
+        </node>
+      </node>
+    </node>
+  </root>
+</preferences>
+'''
+    tmp = path + ".tmp"
+    open(tmp, "w").write(xml)
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- process ctrl
+def bit_running():
+    try:
+        out = subprocess.check_output(["pgrep", "-f", "bitchord-desktop-revived/bin/BitChord"],
+                                      stderr=subprocess.DEVNULL, text=True)
+        return bool(out.strip())
+    except Exception:
+        return False
+
+
+def restart_bit(force=False):
+    b = bin_path()
+    if not b:
+        return False
+    was_running = bit_running()
+    if was_running:
+        subprocess.run([b, "--quit"], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=10)
+        for _ in range(50):
+            if not bit_running():
+                break
+            time.sleep(0.1)
+    if not was_running and not force:
+        return False
+    subprocess.Popen([b, "--background"], stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(60):
+        if bit_running():
+            break
+        time.sleep(0.1)
+    return True
+
+
+# ---------------------------------------------------------------- commands
+def cmd_apply(args):
+    no_restart = "--no-restart" in args
+    args = [a for a in args if a != "--no-restart"]
+    layer = args[0] if args else current_layer()
+    app = app_dir()
+    jar_name = OVERRIDE_NAME
+    target = os.path.join(app, "lib", "app", jar_name)
+    palette, label = load_palette(layer)
+
+    os.makedirs(STATE_DIR, exist_ok=True)
+    nfonts, hits = build_override_jar(palette, target, app)
+    patch_cfg(app, jar_name)
+    set_prefs({
+        "desktop_theme_mode": "DARK",
+        "desktop_use_system_accent": "false",
+        "desktop_pitch_black": "false",
+        "player_theme": "SIMPLE",
+    })
+    json.dump({"layer": layer, "label": label, "palette": palette,
+               "jar": target, "fonts": nfonts},
+              open(META_FILE, "w"), indent=1)
+
+    restarted = False
+    if not no_restart:
+        restarted = restart_bit()
+    print(f"BitChord -> LAIN {label}  ({nfonts} fonts, {hits} palette constants"
+          f"{', restarted' if restarted else ''})")
+
+
+def cmd_revert(args):
+    no_restart = "--no-restart" in args
+    app = app_dir()
+    target = os.path.join(app, "lib", "app", OVERRIDE_NAME)
+    if os.path.exists(target):
+        os.remove(target)
+    restored = restore_cfg(app)
+    if os.path.exists(META_FILE):
+        os.remove(META_FILE)
+    restarted = False
+    if not no_restart:
+        restarted = restart_bit(force=True)
+    print(f"BitChord override removed (cfg restored={restored}"
+          f"{', restarted' if restarted else ''})")
+
+
+def cmd_status(args):
+    app = app_dir()
+    target = os.path.join(app, "lib", "app", OVERRIDE_NAME)
+    cfg = open(cfg_path(app)).read() if os.path.exists(cfg_path(app)) else ""
+    state = {}
+    if os.path.exists(META_FILE):
+        try:
+            state = json.load(open(META_FILE))
+        except Exception:
+            pass
+    print(f"app:        {app}")
+    print(f"override:   {'present' if os.path.exists(target) else 'missing'} ({target})")
+    print(f"cfg patched:{'yes' if OVERRIDE_NAME in cfg else 'no'}")
+    print(f"layer:      {state.get('label', '-')}")
+    print(f"running:    {'yes' if bit_running() else 'no'}")
+
+
+def cmd_palette(args):
+    layer = args[0] if args else current_layer()
+    palette, label = load_palette(layer)
+    print(f"{label}: " + " ".join(f"{k}={v}" for k, v in palette.items()))
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return
+    cmd, args = sys.argv[1], sys.argv[2:]
+    if cmd == "apply":
+        cmd_apply(args)
+    elif cmd == "revert":
+        cmd_revert(args)
+    elif cmd == "status":
+        cmd_status(args)
+    elif cmd == "palette":
+        cmd_palette(args)
+    else:
+        die(f"unknown command: {cmd}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,3 +1,31 @@
+lainymedo — Licensing
+
+This repository contains two categories of material:
+
+1. Original lainymedo work — MIT License
+   - scripts/ (except files copied from Serpantinum)
+   - config/
+   - distro/, install.sh, install-deps.sh
+   - share/lain-themes/ (the Lain layer themes, QML picker/splash, docs)
+   - share/fonts/lain/ (font files remain under the SIL Open Font License 1.1)
+   - README*.md, docs/, CREDITS.md, ASSETS.md, screenshots/
+   Licensed under the MIT License; the full text is in LICENSE-MIT and is
+   reproduced below.
+
+2. Serpantinum-derived shell — GNU AGPL-3.0-or-later
+   - everything under share/serpantinum/ (modified copy of
+     https://github.com/ilyamiro/serpantinum, upstream commit
+     1fc3d8456e888e6c2cb1bf02647c4e6905cfabec)
+   Licensed under the GNU Affero General Public License v3.0 or later.
+   The full license text is in LICENSE-AGPL-3.0 and
+   share/serpantinum/LICENSE.md. See share/serpantinum/UPSTREAM.md for the
+   modification notice (AGPL-3.0 §5).
+
+3. Third-party art, fonts and assets retain their own licenses and are
+   NOT covered by the MIT license. See CREDITS.md and ASSETS.md.
+
+---
+
 MIT License
 
 Copyright (c) 2026 lainymedo contributors
@@ -19,7 +47,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Note: this license applies to the scripts, configuration and original theme
-code in this repository. Third-party artwork, characters, fonts, upstream
-shell code and audio are covered by their own licenses/rights; see CREDITS.md.

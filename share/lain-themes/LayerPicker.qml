@@ -11,6 +11,13 @@ Scope {
     property bool applying: false
     property string currentId: ""
     readonly property bool ready: layers.length > 0 && selected >= 0 && selected < layers.length
+    function previewUrl(p) {
+        if (!p) return "";
+        if (p.indexOf("file:") === 0) return p;
+        if (p.charAt(0) === "/") return "file://" + p;
+        return "file://" + Quickshell.env("HOME") + "/.local/share/lain-themes/" + p;
+    }
+
     readonly property string accent: ready ? (layers[selected].accent || "#8bc8d6") : "#8bc8d6"
 
     function move(delta) {
@@ -36,7 +43,7 @@ Scope {
 
     Process {
         id: stateProc
-        command: ["cat", "/home/devilman/.local/state/serpantinum/lain-layer"]
+        command: ["cat", Quickshell.env("HOME") + "/.local/state/serpantinum/lain-layer"]
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
@@ -50,7 +57,7 @@ Scope {
     }
     FileView {
         id: layerData
-        path: "/home/devilman/.local/share/lain-themes/layers.json"
+        path: Quickshell.env("HOME") + "/.local/share/lain-themes/layers.json"
         onLoaded: {
             try {
                 let parsed = JSON.parse(text());
@@ -63,12 +70,12 @@ Scope {
     }
     Process {
         id: sfx
-        command: ["pw-play", "--volume=0.30", "/home/devilman/.local/share/serpantinum/src/assets/sounds/lain/click.wav"]
+        command: ["pw-play", "--volume=0.30", Quickshell.env("HOME") + "/.local/share/serpantinum/src/assets/sounds/lain/click.wav"]
         running: false
     }
     Process {
         id: applySfx
-        command: ["pw-play", "--volume=0.55", "/home/devilman/.local/share/serpantinum/src/assets/sounds/lain/notify.wav"]
+        command: ["pw-play", "--volume=0.55", Quickshell.env("HOME") + "/.local/share/serpantinum/src/assets/sounds/lain/notify.wav"]
         running: false
     }
     Timer {
@@ -78,7 +85,7 @@ Scope {
         property string idToApply: ""
         onTriggered: {
             if (idToApply !== "")
-                Quickshell.execDetached(["/home/devilman/.local/bin/lain-theme", "switch", idToApply]);
+                Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/lain-theme", "switch", idToApply]);
             Qt.quit();
         }
     }
@@ -123,7 +130,7 @@ Scope {
                 // ── ambient backdrop: selected layer art, darkened ─────────────
                 Image {
                     anchors.fill: parent
-                    source: picker.ready ? ("file://" + picker.layers[picker.selected].preview) : ""
+                    source: picker.ready ? picker.previewUrl(picker.layers[picker.selected].preview) : ""
                     fillMode: Image.PreserveAspectCrop
                     smooth: true
                     mipmap: true
@@ -372,7 +379,7 @@ Scope {
 
                                 Image {
                                     anchors.fill: parent
-                                    source: "file://" + outer.modelData.preview
+                                    source: picker.previewUrl(outer.modelData.preview)
                                     fillMode: Image.PreserveAspectCrop
                                     smooth: true
                                     mipmap: true

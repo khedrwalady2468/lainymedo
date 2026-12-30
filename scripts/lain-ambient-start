@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
 # Launch quiet background music selected by the active Lain LAYER.
+# Exits 0 cleanly when the playlist is empty or mpv is unavailable so a
+# systemd service does not restart-loop for users without optional OST files.
 set -euo pipefail
 layer="$(cat "$HOME/.local/state/serpantinum/lain-layer" 2>/dev/null || echo layer-07)"
+theme="$HOME/.local/share/lain-themes/$layer/theme.json"
+[ -f "$theme" ] || exit 0
+command -v jq >/dev/null 2>&1 || exit 0
+command -v mpv >/dev/null 2>&1 || { echo "lain-ambient-start: mpv not found — skipping ambient music" >&2; exit 0; }
+
 args=()
 while IFS= read -r track; do
-    [ -n "$track" ] || continue
+    [ -n "$track" ] && [ "$track" != "null" ] || continue
     if [[ "$track" == /* ]]; then
-        args+=("$track")
+        cand="$track"
     else
-        args+=("$HOME/.local/share/music/lain/$track")
+        cand="$HOME/.local/share/music/lain/$track"
     fi
-done < <(jq -r '.music[]' "$HOME/.local/share/lain-themes/$layer/theme.json")
+    [ -f "$cand" ] && args+=("$cand")
+done < <(jq -r '.music[]?' "$theme" 2>/dev/null || true)
 
-exec /usr/bin/mpv --no-video --loop-playlist --shuffle --volume=18 \
+if [ "${#args[@]}" -eq 0 ]; then
+    # No optional OST tracks installed: not an error, just stay silent.
+    exit 0
+fi
+
+exec mpv --no-video --loop-playlist --shuffle --volume=18 \
     --no-terminal --force-window=no "${args[@]}"

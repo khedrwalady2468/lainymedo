@@ -3,7 +3,7 @@
 > **Serial Experiments Lain × Niri + Serpantinum**
 > *Present day, present time.*
 
-ديسكتوب Wayland كامل بطابع **Serial Experiments Lain**: واجهة **Niri 26.04** مع شِل **Serpantinum (Quickshell)**، و**13 Layer** (لِير لكل حلقة) كل واحد فيهم بـ palette وخطوط وخلفيات وثيم SDDM وquote للقفل وموسيقى وSFX وثيمات تطبيقات مستقلة، مع طبقة CRT، أصوات NAVI، شاشة بداية (Splash)، منتقي Layers، وتخصيص كامل للتطبيقات والطرفيات.
+طبقة تخصيص (overlay) بطابع **Serial Experiments Lain** فوق واجهة **Niri 26.04** وشِل **Serpantinum (Quickshell)**: **13 Layer** (لِير لكل حلقة) كل واحد فيهم بـ palette وخطوط وخلفيات وثيم SDDM وquote للقفل وموسيقى وSFX وثيمات تطبيقات مستقلة، مع طبقة CRT، أصوات NAVI، شاشة بداية (Splash)، منتقي Layers، وتخصيص كامل للتطبيقات والطرفيات. الريبو بيحتوي نسخة معدّلة من شِل Serpantinum مع الـ assets المطلوبة (تحت AGPL-3.0).
 
 <p align="center">
   <img src="screenshots/desktop.png" alt="lainymedo desktop — Layer:12 LANDSCAPE" width="900">
@@ -41,9 +41,9 @@
   - `lain-voice say "أي كلام"` للنطق الفوري (Piper TTS محلي).
 - **منتقي Layers**: `Super+Alt+T` — نافذة stacked بأسلوب أنمي، تنقل بالكيبورد و`Esc` للإغلاق، مع معاينة الخلفية والألوان.
 - **خلفيات**: خلفيتان لكل Layer + **22 خلفية HQ** إضافية (مقاسين لكل واحدة) في حزمة `hq/`، مع تدوير تلقائي كل 15 دقيقة وأوامر `next/prev/set`.
-- **SDDM + GRUB**: ثيم SDDM جاهز لكل Layer (يتحدث مع `lain-theme switch`)، وثيم GRUB مجهز في `grub/lainymedo` مع سكربت تثبيت.
+- **SDDM + GRUB**: لكل Layer قالب SDDM مستقل في `layer-NN/sddm-Main.qml`؛ `lain-sddm-install` بينسخه لمجلد خاص `/usr/share/sddm/themes/lainymedo/` مع خطوط وخلفية خاصة (من غير لمس ثيم `ii-pixel`) ويدعم `--dry-run`/`--uninstall`. وثيم GRUB مجهز في `grub/lainymedo` مع `lain-grub-install` (backup + `--uninstall`).
 - **تخصيص التطبيقات لكل Layer**: Brave (extension manifest)، GTK 3/4، Qt5/Qt6، btop، Zathura، Rofi، Mako، Dunst، Yazi، Lazygit، Starship، Alacritty، Kitty، Foot، Vesktop/Vencord (QuickCSS)، Obsidian (snippet)، Fastfetch، fish، وكلها بخطوط **Departure Mono / Pixelify Sans / Silkscreen**.
-- **أوامر صيانة**: `lain-doctor` (فحص 66+ حاجة)، `lain-theme crt|voice|status|doctor`، `LAIN_THEME_QUIET=1` للاختبار بدون صوت.
+- **أوامر صيانة**: `lain-doctor` (فحص شامل يشمل سلامة الـ assets)، `lain-theme crt|voice|status|doctor`، `LAIN_THEME_QUIET=1` للاختبار بدون صوت.
 - **صوت اختياري للقفل**: `lock` / `unlock` cue مربوطين جوه `Lock.qml`.
 
 ---
@@ -100,7 +100,7 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `Super+Alt+Space` | تبديل لغة الكيبورد |
 | `Super+Shift+R` / `Super+Ctrl+R` | تدوير عرض الأعمدة |
 
-> بعض اختصارات Niri الأصلية (مثل `Mod+Alt+H/J/K/L` للتنقل) وأي أوامر شخصية زي `hypr-ocr` / `hypr-screen-record` / `study-mode` / `bitchord-desktop-revived` موجودة في `config/niri/config.kdl` لكنها مش جزء من هذا الريبو — عدّلها أو شيلها حسب جهازك.
+> بعض اختصارات Niri الأصلية (مثل `Mod+Alt+H/J/K/L` للتنقل). أوامر شخصية زي `hypr-ocr` / `hypr-screen-record` / `study-mode` موجودة كتعليقات اختيارية في `config/niri/config.kdl` ومش جزء من الريبو. `Mod+Alt+B` بيشتغل فقط لو `bitchord-desktop-revived` متثبت.
 
 ---
 
@@ -110,7 +110,7 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 |-------|---------|
 | `lain-theme status` | حالة الـ Layer الحالي، الألوان، الخلفية، الموسيقى، CRT/Voice |
 | `lain-theme list` | قائمة الـ 13 Layer |
-| `lain-theme switch layer-NN` | تبديل كامل: Niri + SDDM + التطبيقات + الأدوات + الإشعار + الصوت |
+| `lain-theme switch layer-NN` | تبديل كامل: Niri + التطبيقات + الأدوات + الإشعار + الصوت (مايلمسش SDDM) |
 | `lain-theme next` / `prev` / `random` | تبديل سريع |
 | `lain-theme crt [on\|off\|toggle]` | تشغيل/إيقاف CRT overlay |
 | `lain-theme voice [on\|off\|toggle]` | كتم/تشغيل أصوات NAVI |
@@ -120,7 +120,7 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-voice layer` / `random` | نطق Layer الحالي / عشوائي |
 | `lain-voice say "text"` | نطق أي جملة بصوت NAVI (Piper TTS) |
 | `lain-voice lock` / `unlock` | أصوات القفل/الفتح |
-| `lain-doctor` | فحص 66+ نقطة: الحالة، Niri، الـ shell، الخطوط، الأصوات، الخلفيات، التطبيقات، SDDM، GRUB |
+| `lain-doctor` | فحص شامل: الحالة، Niri، الـ shell، سلامة الـ assets، الخطوط، الأصوات، الخلفيات، التطبيقات، SDDM، GRUB، الإصدار |
 | `lain-splash` | تشغيل شاشة البداية مع الصوت المتزامن |
 | `lain-layers` | تشغيل منتقي الـ Layers مباشرةً |
 | `lain-wallpaper-rotate [list\|next\|prev\|set N]` | تدوير/اختيار الخلفيات (Layer + HQ) |
@@ -128,7 +128,8 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-music [start\|stop\|toggle\|status]` | التحكم في خدمة الموسيقى الخلفية |
 | `lain-welcome` | لوحة ترحيب NAVI في الطرفية |
 | `lainymedo [status\|validate\|version]` | هوية/تشغيل Niri |
-| `lain-grub-install` | تثبيت ثيم GRUB (يحتاج sudo) |
+| `lain-grub-install [--dry-run\|--uninstall]` | تثبيت/إزالة ثيم GRUB بأمان (backup، يحتاج sudo) |
+| `lain-sddm-install [--layer layer-NN\|--dry-run\|--uninstall]` | تثبيت/إزالة ثيم SDDM في مجلد مستقل (يحتاج sudo) |
 | `lain-voice-tts-install` | تثبيت Piper TTS + موديل amy لـ `lain-voice say` |
 | `lain-themes-build.py` | إعادة بناء كل الـ Layer suites من المصادر |
 | `lain-theme-apps.py <layer>` | إعادة توليد ثيمات التطبيقات فقط |
@@ -148,49 +149,56 @@ LAIN_THEME_QUIET=1 lain-theme switch layer-07
 
 - **Niri 26.04+** على Wayland.
 - **Serpantinum (Quickshell)** مثبت في `~/.local/share/serpantinum` (الريبو ده overlay + الشِل المعدّل فوقه؛ ملفات الـ assets الأساسية الكبيرة زي باقي الخطوط والأصوات مش معادة هنا).
-- حزم أساسية: `quickshell`, `pipewire`, `ffmpeg`, `jq`, `python3`, `python-pillow`, `python-yaml`, `grim`, `wtype`, `notify-send` (libnotify)، `fc-cache` (fontconfig).
+- حزم أساسية: `python3`, `jq`, `ffmpeg` (preflight إلزامي)، بالإضافة إلى `quickshell`, `niri`, `pipewire`, `python-pillow`, `python-yaml`, `grim`, `wtype`, `notify-send` (libnotify)، `fc-cache` (fontconfig), `matugen`, `mpv`, `playerctl`, `wl-clipboard`, `cliphist`, `imagemagick`, `socat`, `rofi`, `curl`.
 - تطبيقات (اختيارية لكن الثيمات متجهزة لها): `kitty`, `foot`, `alacritty`, `rofi`, `mako`, `btop`, `starship`, `yazi`, `lazygit`, `zathura`, `fastfetch`, `mpv`.
-- اختياري: SDDM بثيم `ii-pixel`، GRUB، Brave، Obsidian، Vesktop، Clipse.
+- اختياري: SDDM (يُثبّت ثيمه في مجلد `lainymedo` خاص)، GRUB، Brave، Obsidian، Vesktop، BitChord Desktop. سكربتات `distro/` و`install-deps.sh` بتثبت الحزم حسب التوزيعة.
 
 ### خطوات التثبيت
 
 ```bash
-git clone https://github.com/khedrwalady2468/lainymedo.git
+git clone --depth 1 https://github.com/khedrwalady2468/lainymedo.git
 cd lainymedo
-./install.sh --dry-run        # معاينة الأول
+./install.sh --dry-run        # معاينة الأول (أعداد الملفات اللي هتتغير)
+./install-deps.sh             # (اختياري) تثبيت حزم التوزيعة + التثبيت
 ./install.sh --with-tts       # تثبيت + Piper TTS (اختياري)
 ```
 
 `install.sh` بيعمل:
-1. نسخ احتياطي لأي ملف موجود إلى `~/.lainymedo-backup-<timestamp>/`.
-2. نسخ `share/lain-themes` → `~/.local/share/lain-themes`، و`share/serpantinum` فوق `~/.local/share/serpantinum`، والخطوط → `~/.local/share/fonts/lain`، وملف الجلسة.
-3. نسخ الـ scripts → `~/.local/bin` وعمل symlinks لـ `serpantinum` / `serpantinumd`.
-4. نسخ `config/*` → `~/.config/*` و `~/.dmrc` (`Session=niri`).
-5. إعادة كتابة أي مسار `/home/devilman` للمسار الحالي `$HOME`، ثم `fc-cache` وتفعيل `lain-wallpaper-rotate.timer` و`lain-ambient.service`.
+1. preflight للحزم الأساسية قبل لمس `$HOME` (مع `--force` للتجاوز و`--deps` لتثبيت الحزم).
+2. نسخ احتياطي لأي ملف متعارض إلى `~/.lainymedo-backup-<timestamp>/` وتسجيل كل ملف/مجلد أضافه في `~/.local/state/lainymedo/`.
+3. نسخ `share/lain-themes` → `~/.local/share/lain-themes`، و`share/serpantinum` → `~/.local/share/serpantinum`، والخطوط → `~/.local/share/fonts/lain`، وملف الجلسة.
+4. نسخ الـ scripts → `~/.local/bin` وعمل symlinks لـ `serpantinum` / `serpantinumd`.
+5. نسخ `config/*` → `~/.config/*` و `~/.dmrc` (`Session=niri`) حسب الاختيار؛ على TTY بيسأل قبل تعارض أي config (`--configs=ask|all|none`، `--only=...`، `--skip-configs=...`).
+6. إعادة كتابة أي مسار `/home/devilman` للمسار الحالي `$HOME`، `niri validate` قبل/بعد، و`fc-cache`.
+7. خدمات `lain-wallpaper-rotate.timer` و`lain-ambient.service` **مقفولة افتراضيًا** — فعّلها بـ `--with-wallpaper-rotation` / `--with-ambient`.
 
-خيارات: `--dry-run`، `--no-services`، `--with-tts`.
+خيارات: `--dry-run`، `--only=share,scripts,config`، `--configs=ask|all|none`، `--skip-configs=list`، `--yes`، `--force`، `--deps`، `--no-services`، `--with-tts`، `--with-ambient`، `--with-wallpaper-rotation`، `--uninstall`، وخيارات TUI `--plain`/`--mute`/`--kitty`.
+
+إلغاء التثبيت: `./install.sh --uninstall` (يرجع الملفات من الباك أب ويشيل اللي اتضاف). تفاصيل إضافية في [`docs/install.md`](docs/install.md).
 
 ### خطوات يدوية بعد التثبيت
 
 1. **تسجيل الخروج** واختيار جلسة **Niri / Lainymedo** من شاشة الدخول.
-2. **ثيم SDDM** (يحتاج sudo):
+2. **ثيم SDDM** (يحتاج sudo — مجلد خاص `/usr/share/sddm/themes/lainymedo/`، مش بيلمس `ii-pixel`):
    ```bash
-   sudo cp ~/.local/share/lain-themes/layer-12/sddm-Main.qml \
-     /usr/share/sddm/themes/ii-pixel/Main.qml
+   lain-sddm-install --dry-run
+   lain-sddm-install --layer layer-12
+   # إزالة: lain-sddm-install --uninstall
    ```
-   بعدها كل `lain-theme switch` بيحدّث النسخة المثبتة تلقائيًا (لو عندك صلاحية كتابة عليها).
-3. **ثيم GRUB** (يحتاج sudo):
+   بعد تبديل الـ Layer شغّل `lain-sddm-install` تاني لتحديث شاشة الدخول.
+3. **ثيم GRUB** (يحتاج sudo، مع backup و`--dry-run`/`--uninstall`):
    ```bash
+   lain-grub-install --dry-run
    lain-grub-install
    ```
 4. **ثيم Brave**: افتح `brave://extensions` → Developer mode → **Load unpacked** → `~/.local/share/lain-themes/brave-theme-current`.
-5. **Obsidian**: انسخ `~/.config/obsidian/lain-theme.css` إلى `<vault>/.obsidian/snippets/lain-theme.css` وفعّله من Appearance.
+5. **Obsidian** (اختياري/opt-in): `lain-theme switch layer-NN --with-obsidian` (بيعمل backup لـ `appearance.json` ويضيف snippet من غير ما يمسح إعداداتك).
 6. **الموسيقى الخلفية**: ضع الملفات دي في `~/.local/share/music/lain/` (مش مرفوعة للريبو بسبب حقوق النشر — القائمة في [`docs/music-tracks.txt`](docs/music-tracks.txt)):
    - `01. lain's Theme.mp3`
    - `04. Mist of a Different Dimension.mp3`
    - `12. lain's Theme (Reprise).mp3`
    - `lain-wired-loop.wav`
-7. **Piper TTS** (لو مشيت `--with-tts`): `lain-voice-tts-install` (بينزّل `piper-tts` من PyPI وموديل `en_US-amy-medium` من HuggingFace إلى `~/.local/share/lain-voice`).
+7. **Piper TTS** (لو مشيت `--with-tts`): `lain-voice-tts-install` (بيعمل venv في `~/.local/share/lain-voice/venv`، يثبّت `piper-tts==1.9.3` من PyPI وموديل `en_US-amy-medium` من HuggingFace).
 8. **الفحص**:
    ```bash
    lain-doctor
@@ -203,12 +211,15 @@ cd lainymedo
 
 ```text
 lainymedo/
-├── install.sh                  # مثبت آمن مع backup + dry-run
+├── install.sh / install-deps.sh # مثبت آمن (backup/dry-run/uninstall) + تثبيت الحزم
+├── distro/                     # سكربتات Arch/Debian/Fedora/openSUSE/Void/Alpine/Gentoo/NixOS
 ├── README.md / README.en.md
-├── LICENSE / CREDITS.md
+├── LICENSE + LICENSE-MIT + LICENSE-AGPL-3.0
+├── CREDITS.md / ASSETS.md
 ├── screenshots/                # لقطات من الديسكتوب الفعلي
 ├── docs/
 │   ├── layers.md               # جدول الـ 13 Layer والألوان
+│   ├── install.md              # دليل التثبيت/الإزالة/الترخيص
 │   └── music-tracks.txt        # أسماء ملفات الموسيقى المتوقعة
 ├── scripts/                    # كل أوامر lain-* + lainymedo
 ├── config/
@@ -228,16 +239,15 @@ lainymedo/
     │   ├── layer-01 … layer-13 # theme.json, wallpapers, sddm-Main.qml, apps/
     │   ├── hq/                 # 22 خلفية HQ × مقاسين
     │   ├── grub/lainymedo/     # ثيم GRUB مجهز
-    │   ├── anime-stills/ ref/  # مصادر إعادة البناء
     │   ├── brave-theme-current/
     │   ├── LayerPicker.qml / PresentDaySplash.qml / layers.json
     │   └── README.md
     └── serpantinum/            # overlay الشِل المعدّل
         ├── bin/                # serpantinum / serpantinumd
         └── src/
-            ├── quickshell/     # الشِل كامل مع تعديلات Lain
+            ├── quickshell/     # شِل Serpantinum معدّل (AGPL-3.0)
             ├── scripts/        # qs_manager.sh ... إلخ
-            └── assets/         # languages, themes/Lain*, lain/, sounds/lain/, fonts/
+            └── assets/         # shaders, fonts, widgets, matugen, themes, sounds, languages
 ```
 
 ---
@@ -248,12 +258,12 @@ lainymedo/
 - **الـ CRT**: بيتحكم فيه `lainTheme.crt` في `~/.config/serpantinum/settings.json` (أو `lain-theme crt toggle`).
 - **الأصوات**: `lainTheme.voice` (أو `lain-theme voice toggle`)؛ كل الأصوات بتشتغل بـ `pw-play`.
 - **القفل**: `Lock.qml` بيشغل `lain-voice lock` / `unlock`؛ هيئة القفل نفسها متعدلة بخطوط وألوان Lain لكن جرب القفل على شاشتك قبل الاعتماد عليه.
-- **SDDM/GRUB**: الكتابة في `/usr/share` و`/boot` محتاجة sudo، عشان كده `install.sh` مش بيلمسهم.
-- **الملفات غير المرفوعة**: الموسيقى (حقوق نشر)، Piper runtime/model (يتنزّلوا بـ `lain-voice-tts-install`)، backups، ملفاتك الشخصية الأخرى.
-- **المتطلبات غير المرفوعة**: تطبيق Serpantinum الأساسي (الريبو overlay فوقه) وبعض سكربتاتك الشخصية المذكورة في `config.kdl`.
+- **SDDM/GRUB**: الكتابة في `/usr/share` و`/boot` محتاجة sudo، عشان كده `install.sh` مش بيلمسهم؛ استخدم `lain-sddm-install` و`lain-grub-install` (بيدعموا `--dry-run` و`--uninstall`).
+- **الملفات غير المرفوعة**: الموسيقى (حقوق نشر)، Piper runtime/model (يتنزّلوا بـ `lain-voice-tts-install` في venv)، backups، ملفاتك الشخصية الأخرى.
+- **شِل Serpantinum**: `share/serpantinum/` نسخة معدّلة كاملة مع الـ assets تحت AGPL-3.0-or-later (upstream commit `1fc3d845`، version `2.8.3-lainymedo.1`، `package-managed` marker عشان الـ updater مايقترحش تحديثات incompatible).
 
 ---
 
 ## الحقوق
 
-المشروع fan-made وغير تجاري. حقوق **Serial Experiments Lain** ملك أصحابها، والخلفيات/الرسومات من مجتمع LainOS/Fauux ومصادرها الأصلية، والخطوط تحت ترخيص OFL. تفاصيل كاملة في [`CREDITS.md`](CREDITS.md).
+المشروع fan-made وغير تجاري. حقوق **Serial Experiments Lain** ملك أصحابها، والخلفيات/الرسومات من مجتمع LainOS/Fauux/OmniDisplay ومش تحت MIT، والخطوط تحت ترخيص OFL. الكود والسكربتات والإعدادات الأصلية تحت MIT، وشِل Serpantinum المعدّل تحت AGPL-3.0-or-later. التفاصيل الكاملة في [`LICENSE`](LICENSE)، [`CREDITS.md`](CREDITS.md)، و[`ASSETS.md`](ASSETS.md).

@@ -35,10 +35,33 @@ THEMES = [
 ]
 
 
+def _fallback_font(bold=False):
+    home = os.path.expanduser("~")
+    cands = []
+    if bold:
+        cands.append(os.path.join(home, ".local/share/fonts/lain/Silkscreen-Bold.ttf"))
+    cands += [os.path.join(home, ".local/share/fonts/lain/DepartureMono-Regular.otf"),
+              "/usr/share/fonts/TTF/DejaVuSansMono-Bold.ttf" if bold else "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
+              "/usr/share/fonts/dejavu/DejaVuSansMono-Bold.ttf" if bold else "/usr/share/fonts/dejavu/DejaVuSansMono.ttf"]
+    for p in cands:
+        if os.path.exists(p):
+            return p
+    try:
+        import subprocess
+        out = subprocess.run(["fc-match", "-f", "%{file}", "monospace:style=Bold" if bold else "monospace:style=Regular"],
+                             capture_output=True, text=True, timeout=10).stdout.strip()
+        if out and os.path.exists(out):
+            return out
+    except Exception:
+        pass
+    return ""
+
+
 def font(size, bold=False):
-    path = ("/usr/share/fonts/TTF/DejaVuSansMono-Bold.ttf" if bold
-            else "/usr/share/fonts/TTF/DejaVuSansMono.ttf")
-    return ImageFont.truetype(path, size)
+    path = _fallback_font(bold)
+    if path:
+        return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
 
 
 def base(w, h, seed):

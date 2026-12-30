@@ -1,7 +1,7 @@
 {
   "general": {
     "language": "en",
-    "avatarPath": "/home/devilman/.face",
+    "avatarPath": "",
     "muteSfx": false,
     "weatherInterval": 15,
     "weatherUnit": "metric",
@@ -215,100 +215,34 @@
     "editing": false,
     "apps": [
       {
-        "name": "Brave",
-        "comment": "الدخول إلى الإنترنت",
-        "desktop_id": "brave-browser",
-        "icon": "brave-desktop"
-      },
-      {
-        "name": "Claude",
-        "comment": "",
-        "desktop_id": "brave-fmpnliohjhemenmnlpbfagaolkdacoja-Default",
-        "icon": "brave-fmpnliohjhemenmnlpbfagaolkdacoja-Default"
-      },
-      {
-        "name": "GitHub",
-        "comment": "",
-        "desktop_id": "brave-mjoklplbddabcmpepnokjaffbmgbkkgg-Default",
-        "icon": "brave-mjoklplbddabcmpepnokjaffbmgbkkgg-Default"
-      },
-      {
-        "name": "Spotify (Launcher)",
-        "comment": "",
-        "desktop_id": "spotify-launcher",
-        "icon": "spotify-launcher"
-      },
-      {
-        "name": "مدير الملفات تونار",
-        "comment": "تصفح ملفات النظام بمدير الملفات",
-        "desktop_id": "thunar",
-        "icon": "org.xfce.thunar"
-      },
-      {
-        "name": "Xournal++‎",
-        "comment": "كتابة ملاحظات باليد",
-        "desktop_id": "com.github.xournalpp.xournalpp",
-        "icon": "com.github.xournalpp.xournalpp"
-      },
-      {
-        "name": "Obsidian",
-        "comment": "Obsidian",
-        "desktop_id": "obsidian",
-        "icon": "obsidian"
-      },
-      {
-        "name": "OBS Studio",
-        "comment": "Free and Open Source Streaming/Recording Software",
-        "desktop_id": "com.obsproject.Studio",
-        "icon": "com.obsproject.Studio"
-      },
-      {
-        "name": "LibreOffice Writer",
-        "comment": "Create and edit text and graphics in letters, reports, documents and Web pages.",
-        "desktop_id": "libreoffice-writer",
-        "icon": "libreoffice-writer"
-      },
-      {
         "name": "kitty",
-        "comment": "Fast, feature-rich, GPU based terminal",
+        "comment": "Terminal emulator",
         "desktop_id": "kitty",
         "icon": "kitty"
       },
       {
         "name": "Foot",
-        "comment": "A wayland native terminal emulator",
+        "comment": "Wayland terminal",
         "desktop_id": "foot",
         "icon": "foot"
       },
       {
-        "name": "Firefox Developer Edition",
-        "comment": "متصفح سريع وخاص",
-        "desktop_id": "firefox-developer-edition",
-        "icon": "firefox-developer-edition"
+        "name": "Files",
+        "comment": "Browse files",
+        "desktop_id": "org.gnome.Nautilus",
+        "icon": "org.gnome.Nautilus"
       },
       {
-        "name": "Discord",
-        "comment": "All-in-one voice and text chat for gamers that's free, secure, and works on both your desktop and phone.",
-        "desktop_id": "discord",
-        "icon": "discord"
+        "name": "Firefox",
+        "comment": "Web browser",
+        "desktop_id": "firefox",
+        "icon": "firefox"
       },
       {
         "name": "btop++",
-        "comment": "Resource monitor that shows usage and stats for processor, memory, disks, network and processes",
+        "comment": "System monitor",
         "desktop_id": "btop",
         "icon": "btop"
-      },
-      {
-        "name": "يومي",
-        "comment": "روتينك اليومي في صفحة واحدة",
-        "desktop_id": "yomak",
-        "icon": "yomak"
-      },
-      {
-        "name": "واتساب ويب",
-        "comment": "",
-        "desktop_id": "brave-hnpfjngllnobngcgfapefoaidbinmjnm-Default",
-        "icon": "brave-hnpfjngllnobngcgfapefoaidbinmjnm-Default"
       }
     ],
     "overrideBoundsCorrection": false,

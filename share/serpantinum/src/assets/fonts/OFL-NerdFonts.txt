@@ -1,0 +1,4 @@
+SymbolsNerdFontMono-Regular.ttf comes from Nerd Fonts
+(https://github.com/ryanoasis/nerd-fonts), licensed under the MIT License
+(glyph source fonts retain their own OFL/MIT licenses). See
+https://github.com/ryanoasis/nerd-fonts/blob/master/LICENSE for details.

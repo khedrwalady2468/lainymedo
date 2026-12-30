@@ -22,7 +22,8 @@
 
 - **Niri** — https://github.com/YaLTeR/niri (MIT / LGPL components)
 - **Quickshell** — https://quickshell.outfoxxed.me/
-- **Serpantinum shell** — overlay in this repo modifies an existing Serpantinum installation; the base shell and its original assets belong to their authors and are not redistributed in full here. Original Serpantinum assets remain under their own licenses.
+- **Serpantinum shell** — https://github.com/ilyamiro/serpantinum — **AGPL-3.0-or-later**. `share/serpantinum/` is a modified copy of the shell (upstream commit `1fc3d8456e888e6c2cb1bf02647c4e6905cfabec`, version `2.8.3`) including its base assets; see `share/serpantinum/UPSTREAM.md` and `share/serpantinum/LICENSE.md`. Modification notice under AGPL-3.0 §5 is recorded there.
+- **SDDM Lain-wired theme (`ii-pixel`)** — original design by Andrés "mixedCase" Rodríguez and Gagandeep "lll2yu" Singh, CC-BY-SA 4.0, v0.9.1: https://gitlab.com/mixedCase/sddm-lain-wired-theme and https://github.com/lll2yu/sddm-lain-wired-theme. The shipped `scripts/lain-sddm-template.qml` was inspired by its layout, rewritten and made self-contained (no `ii-pixel` code/assets/GIFs/audio are copied); installed separately into `/usr/share/sddm/themes/lainymedo/`.
 - **Piper TTS** — https://github.com/OHF-Voice/piper1-gpl ; `en_US-amy-medium` voice model from https://huggingface.co/rhasspy/piper-voices (not bundled; installed by `lain-voice-tts-install`).
 - **Kitty, Foot, Alacritty, Rofi, Mako, Dunst, btop, Starship, Yazi, Lazygit, Zathura, Fastfetch, Brave, Obsidian, Vesktop/Vencord** — configuration files only; the applications belong to their respective authors.
 
@@ -33,4 +34,7 @@
 
 ## License
 
-Original scripts, configuration and theme code: MIT (see `LICENSE`). Third-party assets retain their own licenses.
+- Original scripts, configuration, docs and theme definitions: **MIT** (`LICENSE`, `LICENSE-MIT`).
+- `share/serpantinum/` (Serpantinum-derived shell): **AGPL-3.0-or-later** (`LICENSE-AGPL-3.0`, `share/serpantinum/LICENSE.md`, `share/serpantinum/UPSTREAM.md`).
+- Fonts: SIL OFL 1.1 (license texts shipped next to the fonts).
+- Fan-collected art, quotes and screenshots: **not MIT**; see `ASSETS.md` for attribution and removal requests.
