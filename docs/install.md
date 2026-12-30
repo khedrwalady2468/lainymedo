@@ -1,4 +1,4 @@
-# Installation & Maintenance (English)
+# Installation & maintenance
 
 ## Requirements
 
