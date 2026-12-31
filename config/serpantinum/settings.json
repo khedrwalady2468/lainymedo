@@ -181,7 +181,7 @@
       }
     }
   },
-  "wallpaperDir": "/home/devilman/.local/share/lain-themes/layer-12/wallpapers",
+  "wallpaperDir": "/home/devilman/.local/share/lain-themes/lain-wallpapers",
   "launcher": {
     "position": "center",
     "width": 650,

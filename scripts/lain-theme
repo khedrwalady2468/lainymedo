@@ -209,7 +209,9 @@ def switch(tid, with_obsidian=False):
         "crt": False if quiet_flag else old_lain.get("crt", True),
         "voice": False if quiet_flag else old_lain.get("voice", True),
     }
-    cfg["wallpaperDir"] = f"{ROOT}/{tid}/wallpapers"
+    # Show every Lain wallpaper (HQ pack + all layers) in the Mod+W picker
+    all_wallpapers = f"{ROOT}/lain-wallpapers"
+    cfg["wallpaperDir"] = all_wallpapers if os.path.isdir(all_wallpapers) else f"{ROOT}/{tid}/wallpapers"
 
     # --- Map UI sounds to clean authentic anime/NAVI clips -------------------
     mapping = {
