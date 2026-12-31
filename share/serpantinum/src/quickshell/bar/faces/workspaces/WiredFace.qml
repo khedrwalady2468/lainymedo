@@ -78,7 +78,7 @@ Item {
                         color: wsCell.isActive
                             ? ThemeBackend.lainCrust
                             : (wsCell.isOccupied ? ThemeBackend.lainBlue : Qt.alpha(ThemeBackend.lainBlue, 0.55))
-                        font.family: ThemeBackend.fontFamily
+                        font.family: ThemeBackend.fontFamily || "Departure Mono"
                         font.weight: wsCell.isActive ? Font.Bold : Font.Normal
                         font.pixelSize: wiredFaceRoot.s(wiredFaceRoot.compact ? 8 : 9)
                         font.letterSpacing: 0.4

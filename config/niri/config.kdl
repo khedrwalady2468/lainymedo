@@ -260,11 +260,6 @@ animations {
 // ─────────────────────────────────────────────────────────────────────────────
 // Layer rules (Serpantinum / overview / CRT film)
 // ─────────────────────────────────────────────────────────────────────────────
-layer-rule {
-    match namespace="^wallpaper-bg$"
-    place-within-backdrop true
-}
-
 // Keep CRT scanline overlay cleanly ignored by shadows/screencast glitches.
 layer-rule {
     match namespace="^lain-crt$"
