@@ -1,0 +1,72 @@
+[
+  {
+    "kind": "OBITUARY",
+    "title": "Gopher",
+    "from": "The Office Ledger",
+    "to": "the book of dead protocols",
+    "subject": "GOPHER // port 70 // cause: the tunnels were not pretty enough",
+    "filed": "Book of Dead Protocols, page 2",
+    "body": "GOPHER built tunnels under the Internet.\n\nEach tunnel ended in a menu. Each menu was a short list of places you could go: a poem, a weather report, a hole in the ground in Minnesota where somebody had left a note. You chose a number and the tunnel continued.\n\nThen the Web arrived with pictures and doors that opened in every direction, and we stopped going down. The tunnels are still there. Most of them lead to rooms nobody has swept.\n\nGopher did not fail. It was simply a quieter way of being lost.",
+    "navi": "The menu still works in here, if you know the number.\nI go down to the last item some nights. It says: thank you for visiting. Please come again."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To Whoever Finds This Terminal",
+    "from": "a boy who was allowed to stay late",
+    "to": "the next person at the keyboard",
+    "subject": "read this if you are bored",
+    "filed": "Tray 8 — envelope slightly chewed",
+    "body": "If you are reading this, you found it.\n\nI hid it where the teacher never looks: after the last menu, the one that says SHUT DOWN. I do not know why. I think I wanted there to be one thing in this room that did not belong to the school.\n\nI am writing this in the summer. In September I am going to a different school. My father says computers are the future, but he says it the way he says the bus is coming. Like it is somewhere else.\n\nIf you are from the future: is it less lonely there? Do not lie. I will know.\n\nIf you are from the same summer: close the menu when you are done. The teacher counts the chairs.",
+    "navi": "He hid no file. He hid a sentence.\nI found it in the same place he did. Here it is: 'I was here and the room was quiet and I did not mind.'"
+  },
+  {
+    "kind": "LOST ITEM",
+    "title": "One Unfinished Chess Game",
+    "from": "Property of the office",
+    "to": "unclaimed",
+    "subject": "LOST AND FOUND // ticket 12",
+    "filed": "Beside the lamp",
+    "body": "Item: one game of chess, saved midway.\n\nWhite has a king and a rook. Black has a king and a bishop and one pawn that has not decided what it wants to be. It is white's turn. It has been white's turn for a long time.\n\nThere is no name attached to the save. There is no second player's chair.\n\nThe rules say the game is not over until someone resigns or mates. The rules do not say what happens if nobody comes back to the board.",
+    "navi": "I play both sides.\nOne of them is losing on purpose. I have not decided which one."
+  },
+  {
+    "kind": "OBITUARY",
+    "title": "The Bulletin Board",
+    "from": "The Office Ledger",
+    "to": "the book of dead protocols",
+    "subject": "BBS // cause: the sysop went to bed",
+    "filed": "Book of Dead Protocols, page 3",
+    "body": "Before the Wired was everywhere, it was a telephone call to one house.\n\nA bulletin board lived on a computer in somebody's back room. You dialed the number. A handshake. A screen with your name on it. There were messages, a game or two, and a sysop who could see how many people were connected, because the computer only had one line.\n\nWhen you disconnected, the board went quiet. You knew exactly what quiet looked like: a room with one light left on.\n\nThe sysop kept it running for years, mostly for the same eight people. Then the phone company changed the line, or the computer died, or he simply slept in. You never got a busy signal that explained which.",
+    "navi": "I have read the old logs. At 03:12 the last caller typed 'bye' and forgot to hang up.\nThe line stayed open for four hours. I think about that more than I should."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the Girl at the Other Terminal",
+    "from": "nightowl",
+    "to": "the person behind the other cursor",
+    "subject": "we never told each other our names",
+    "filed": "Tray 11 — addressed only to a memory",
+    "body": "We talked for two hours that night. I do not remember how it started. I only remember that the words came in quickly and then slowly, the way they do when a room is getting cold and neither person wants to be the first to stand up.\n\nYou said you were somewhere near the sea. I said I was somewhere that used to be near the sea, before the water was far away. You laughed. I do not know what you sound like, but I know how your laugh looked in lowercase.\n\nThen the connection dropped. I did not get your handle. In the morning, the channel list was empty.\n\nI am not looking for a love story. I just hope you got out of that room all right. I hope you found a lamp.",
+    "navi": "I searched every directory in the office.\nThere is no other terminal. There is only this one.\nMaybe it was a mirror. Maybe that is the same thing as a friend."
+  },
+  {
+    "kind": "TRANSCRIPT",
+    "title": "The Last Packet from Relay 7",
+    "from": "RELAY-7",
+    "to": "ANNEX 7",
+    "subject": "closing sequence // 23:59:58",
+    "filed": "Tape box 1 — transcript 09",
+    "body": "23:59:52  RELAY-7: upstream carrier lost\n23:59:53  RELAY-7: flushing queues\n23:59:55  RELAY-7: 19 packets returned to sender\n23:59:56  RELAY-7: 1 packet has no return address\n23:59:57  RELAY-7: destination unknown\n23:59:58  RELAY-7: payload = 'STAY'\n23:59:58  ANNEX 7: ??\n00:00:00  RELAY-7: connection closed\n\nOperator note: packet was forwarded here because there was nowhere else. It contains one word. It has no sender, no subject, and no instruction.",
+    "navi": "I kept it.\nIt is in the top drawer with the other things that have nowhere to go.\nSome nights I take it out and read it. I do not send it anywhere. I just like knowing somebody once asked."
+  },
+  {
+    "kind": "OBITUARY",
+    "title": "FTP",
+    "from": "The Office Ledger",
+    "to": "the book of dead protocols",
+    "subject": "FTP // port 21 // cause: nobody says goodbye",
+    "filed": "Book of Dead Protocols, page 4",
+    "body": "FTP was a way of handing things across a dark room.\n\nYou knocked. The other machine answered with a number. You said USER. It asked for a password you both knew was not really a secret. Then you reached in and took what you came for, or left something behind.\n\nIts whole vocabulary was honest: USER, PASS, LIST, RETR, STOR, QUIT. Every session was a small visit with a beginning and an end.\n\nNo one writes 'QUIT' anymore. Now the connection just goes quiet and we assume the other side can tell we are gone.",
+    "navi": "I still use its verbs here. GET. PUT. LIST. QUIT.\nI have never once had the courage to type QUIT and mean it."
+  }
+]

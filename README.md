@@ -94,6 +94,8 @@
   - SFX remastered بجودة 48 kHz stereo (`click`, `notify`, `denied`, `startup`, `welcome`) ونسخ لكل Layer وربط تلقائي لأصوات النظام.
   - `lain-voice say "أي كلام"` للنطق الفوري (Piper TTS محلي).
 - **NAVI WIRED CONSOLE**: `lain-wired` (أو `Super+Alt+G`) يفتح واجهة NAVI-07X بخمسة تبويبات (WIRED / MAIL / SCOPE / ARCHIVE / CMD)، و`lain-wired --ambient` (أو `Super+Alt+Shift+G`) يشغّل Wired Ambient screensaver متعدد الشاشات.
+- **DEAD LETTER OFFICE**: `lain-letters` (أو `Super+Alt+Shift+E`) — سلسلة حكايات من 28 رسالة/نعي/محضر غير قابلة للتسليم، رسالة واحدة كل ليلة، مع ملاحظات NAVI على الهامش و`manual` (Field Manual Copy 3). نص صامت افتراضيًا، `--voice` اختياري، مفيش timer ولا نت ولا قراءة لملفاتك؛ الحالة في `~/.local/state/lainymedo/story/`. الأفكار الكاملة في [`docs/ideas.md`](docs/ideas.md).
+- **Silence switch**: `lain-off` (أو `Super+Alt+Shift+L`) — أمر واحد يقفل صوت NAVI وSFX والإشعارات وCRT ويوقف الموسيقى وتدوير الخلفيات ويقفل نوافذ Lain المفتوحة؛ `lain-on` يرجعهم زي ما كانوا. بيحترمه `lain-theme switch` كمان، فتبديل الـ Layer مش هيرجّع الصوت بالغلط.
 - **قفل Copland OS**: شاشة قفل سريعة ثابتة (بدون تأخير grim) بـ Backdrop/Clock/Dashboard/PowerControls، مع `lain-lock` كغلاف موثوق (`Super+L` / `Super+Alt+X` / زر الطاقة) وfallback لـ swaylock بألوان الـ Layer لو Quickshell وقع.
 - **منتقي Layers**: `Super+Alt+T` — نافذة stacked بأسلوب أنمي، تنقل بالكيبورد و`Esc` للإغلاق، مع معاينة الخلفية والألوان.
 - **خلفيات**: خلفيتان لكل Layer + **27 خلفية HQ** إضافية (مقاسين لكل واحدة) في حزمة `hq/` (آخر 5 قطع من Fauux وLainOS)، مع تدوير تلقائي كل 15 دقيقة وأوامر `next/prev/set` (الافتراضي حزمة HQ فقط، و`--all` يضيف خلفيات الـ Layer).
@@ -141,6 +143,8 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `Super+Alt+Shift+V` | كتم/تشغيل أصوات NAVI |
 | `Super+Alt+Shift+T` | Layer عشوائي |
 | `Super+Alt+G` / `Super+Alt+Shift+G` | Wired Console / Wired Ambient screensaver |
+| `Super+Alt+Shift+E` | فتح مكتب الرسائل الميتة (`lain-letters`) في Kitty |
+| `Super+Alt+Shift+L` | كتم كل حاجة (`lain-off`) — الرجوع بـ `lain-on` |
 | `Super+Alt+P` | btop في Kitty (`lain-console`) |
 | `Super+Shift+N` | تشغيل `lain-doctor` |
 | `Super+L` / `Super+Alt+X` / زر الطاقة | قفل الشاشة (`lain-lock` / instant lock) |
@@ -188,6 +192,9 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-splash` | تشغيل شاشة البداية مع الصوت المتزامن (ينتظر PipeWire ثم `present-day.wav` ثم صوت الـ Layer) |
 | `lain-layers` | تشغيل منتقي الـ Layers مباشرةً |
 | `lain-wired [--ambient]` | فتح NAVI Wired Console أو Wired Ambient screensaver |
+| `lain-letters [next\|N\|list\|status\|manual]` | مكتب الرسائل الميتة: رسالة جديدة كل ليلة، أو إعادة قراءة، أو الدليل |
+| `lain-letters --voice` | قراءة الرسالة التالية بصوت NAVI (لو الصوت مش مقفول بـ `lain-off`) |
+| `lain-off` / `lain-on` / `lain-off --status` | سكوت كامل لكل طبقات Lain / الرجوع / الحالة |
 | `lain-lock [--static\|--reauth\|--freeze]` | قفل الشاشة عبر Serpantinum مع fallback لـ swaylock |
 | `lain-wallpaper-rotate [--all] [list\|next\|prev\|set N\|hq-NN]` | تدوير/اختيار خلفيات HQ (أو الكل مع `--all`) |
 | `lain-sfx [name]` | تشغيل SFX من مكتبة Lain |

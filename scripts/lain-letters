@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""lain-letters — the Dead Letter Office, a quiet serial from Annex 7.
+
+One undeliverable letter arrives per night after the office is first opened.
+Nothing runs in the background, nothing is fetched, no files outside the
+office are read, and the office never asks you to come back.
+
+Usage:
+  lain-letters              open the next letter that has arrived
+  lain-letters 12           re-read letter 12 (if it has arrived)
+  lain-letters list         trays, without opening sealed letters
+  lain-letters status       how many nights have passed
+  lain-letters manual       the office field manual (copy 3)
+  lain-letters --voice      read the letter aloud through lain-voice (optional)
+"""
+from __future__ import annotations
+
+import datetime as dt
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+
+HOME = os.path.expanduser("~")
+ROOT = os.path.join(HOME, ".local/share/lain-themes")
+STORY_DIR = os.path.join(ROOT, "story")
+STATE_DIR = os.path.join(HOME, ".local/state/lainymedo/story")
+STATE_FILE = os.path.join(STATE_DIR, "dead-letters.json")
+QUIET_FLAG = os.path.join(HOME, ".local/state/lainymedo/quiet")
+MANUAL = os.path.join(STORY_DIR, "manual.md")
+VOICE_BIN = os.path.join(HOME, ".local/bin/lain-voice")
+
+DEFAULT_PALETTE = {
+    "blue": "#8cc4e0", "pink": "#be96aa", "yellow": "#d0c8a4",
+    "green": "#8ebca8", "text": "#e2ecf4", "subtext0": "#a8c0d8",
+    "overlay0": "#587090", "base": "#0c131a", "crust": "#05080b",
+}
+
+USE_COLOR = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def rgb(hex_color: str):
+    h = (hex_color or "").lstrip("#")
+    if len(h) != 6:
+        h = "8cc4e0"
+    try:
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError:
+        return (140, 196, 224)
+
+
+def paint(text: str, color: str, bold: bool = False, dim: bool = False) -> str:
+    if not USE_COLOR:
+        return text
+    r, g, b = rgb(color)
+    codes = []
+    if bold:
+        codes.append("1")
+    if dim:
+        codes.append("2")
+    codes.append(f"38;2;{r};{g};{b}")
+    return f"\x1b[{';'.join(codes)}m{text}\x1b[0m"
+
+
+def load_palette() -> dict:
+    """Read only lainymedo's own active-layer palette (for terminal ink)."""
+    pal = dict(DEFAULT_PALETTE)
+    try:
+        with open(os.path.join(HOME, ".local/state/serpantinum/lain-layer")) as f:
+            tid = f.read().strip()
+        if tid.startswith("layer-") and len(tid) == 8 and tid[6:].isdigit():
+            with open(os.path.join(ROOT, tid, "theme.json")) as f:
+                t = json.load(f)
+            for k in pal:
+                if isinstance(t.get("palette", {}).get(k), str):
+                    pal[k] = t["palette"][k]
+    except Exception:
+        pass
+    return pal
+
+
+PAL = load_palette()
+
+
+def cols() -> int:
+    try:
+        return max(60, min(96, shutil.get_terminal_size((88, 24)).columns))
+    except Exception:
+        return 88
+
+
+def load_entries():
+    entries = []
+    for path in sorted(glob.glob(os.path.join(STORY_DIR, "week-*.json"))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception as e:
+            print(f"lain-letters: cannot read {os.path.basename(path)}: {e}", file=sys.stderr)
+            continue
+        if isinstance(data, list):
+            entries.extend(data)
+    for i, e in enumerate(entries, 1):
+        e["_id"] = i
+    return entries
+
+
+def load_state():
+    today = dt.date.today()
+    started = today
+    read = set()
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            raw = json.load(f)
+        started = dt.date.fromisoformat(str(raw.get("started", "")))
+        read = {int(x) for x in raw.get("read", []) if str(x).isdigit()}
+    except Exception:
+        pass
+    return started, read
+
+
+def save_state(started, read):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    data = {"started": started.isoformat(), "read": sorted(read)}
+    fd, tmp = tempfile.mkstemp(prefix=".dead-letters-", dir=STATE_DIR)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, STATE_FILE)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def nights_elapsed(started):
+    return max(0, (dt.date.today() - started).days)
+
+
+def quiet_active():
+    return os.path.exists(QUIET_FLAG)
+
+
+def border(char="═"):
+    return paint("╔" + char * (cols() - 2) + "╗", PAL["overlay0"])
+
+
+def rule(char="─"):
+    return paint("  " + char * (cols() - 4), PAL["overlay0"], dim=True)
+
+
+def wrap_block(text: str, width: int, indent: str = "  ") -> list[str]:
+    out = []
+    for raw in str(text).splitlines():
+        if not raw.strip():
+            out.append("")
+            continue
+        # Keep short log lines and transcript columns intact.
+        if raw.startswith((" ", "\t")) or (len(raw) <= width - len(indent) and "  " in raw):
+            out.extend(indent + raw[i:i + width - len(indent)] for i in range(0, max(1, len(raw)), width - len(indent)))
+            continue
+        for line in textwrap.wrap(raw, width=max(20, width - len(indent)),
+                                  break_long_words=False, break_on_hyphens=False) or [""]:
+            out.append(indent + line)
+    return out
+
+
+def header(entries, idx, state_line):
+    width = cols()
+    inner = width - 4
+    left = "DEAD LETTER OFFICE // ANNEX 7"
+    right = f"[ {idx:02d} / {len(entries):02d} ]"
+    top = "╔" + "═" * (width - 2) + "╗"
+    mid = "║ " + left + " " * max(1, inner - len(left) - len(right)) + right + " ║"
+    bot = "╚" + "═" * (width - 2) + "╝"
+    print(paint(top, PAL["overlay0"]))
+    print(paint("║ ", PAL["overlay0"]) + paint(left, PAL["blue"], bold=True) +
+          " " * max(1, inner - len(left) - len(right)) + paint(right, PAL["yellow"]) + paint(" ║", PAL["overlay0"]))
+    print(paint(bot, PAL["overlay0"]))
+    if state_line:
+        print(paint("  " + state_line, PAL["overlay0"], dim=True))
+
+
+def render_entry(e, entries, unlocked):
+    width = cols()
+    kind = str(e.get("kind", "LETTER")).upper()
+    kind_color = {
+        "LETTER": PAL["blue"], "OBITUARY": PAL["yellow"], "LOST ITEM": PAL["green"],
+        "TRANSCRIPT": PAL["subtext0"], "NOTICE": PAL["pink"], "INTAKE NOTICE": PAL["pink"],
+        "DELIVERY REPORT": PAL["pink"],
+    }.get(kind, PAL["blue"])
+    header(entries, e["_id"], None)
+    print()
+    print(paint(f"  {kind}", kind_color, bold=True) + paint("  //  ", PAL["overlay0"]) +
+          paint(str(e.get("title", "")), PAL["text"], bold=True))
+    if e.get("filed"):
+        print(paint(f"  filed: {e['filed']}", PAL["overlay0"], dim=True))
+    print(rule())
+    meta = []
+    if e.get("from"):
+        meta.append(("from", e["from"], PAL["text"]))
+    if e.get("to"):
+        meta.append(("to", e["to"], PAL["subtext0"]))
+    if e.get("subject"):
+        meta.append(("subj", e["subject"], PAL["blue"]))
+    for key, val, color in meta:
+        prefix = f"  {key:<5}: "
+        wrapped = wrap_block(str(val), width - 10, indent="")
+        for j, line in enumerate(wrapped):
+            if j == 0:
+                print(paint(prefix, PAL["overlay0"]) + paint(line, color))
+            else:
+                print(" " * len(prefix) + paint(line, color))
+    print(rule())
+    for line in wrap_block(str(e.get("body", "")), width - 4):
+        if line == "":
+            print()
+        elif line.startswith("  ") and ("  " in line[2:] or line[:3] == "   "):
+            print(paint("  " + line.strip(), PAL["subtext0"]))
+        else:
+            print(paint(line, PAL["text"]))
+    if e.get("navi"):
+        print()
+        note_w = max(40, min(width - 8, 84))
+        print("  " + paint("┌─ NAVI // margin " + "─" * max(1, note_w - 17), PAL["pink"], dim=True))
+        for line in wrap_block(str(e["navi"]), note_w - 4, indent=""):
+            if line == "":
+                print("  " + paint("│", PAL["pink"], dim=True))
+            else:
+                print("  " + paint("│ ", PAL["pink"], dim=True) + paint(line, PAL["pink"]))
+        print("  " + paint("└" + "─" * max(1, note_w - 2), PAL["pink"], dim=True))
+    print()
+    print(paint(f"  — filed. [{e['_id']} of {len(entries)}]", PAL["overlay0"], dim=True))
+
+
+def hint_footer():
+    print(paint("  lain-letters list  ·  lain-letters N  ·  lain-letters manual  ·  lain-letters --voice",
+                PAL["overlay0"], dim=True))
+    print()
+
+
+def cmd_manual():
+    if not os.path.exists(MANUAL):
+        print("lain-letters: manual missing from the office", file=sys.stderr)
+        return 1
+    text = open(MANUAL, encoding="utf-8").read()
+    width = cols()
+    in_code = False
+    for raw in text.splitlines():
+        line = raw.replace("**", "")
+        if raw.startswith("```"):
+            in_code = not in_code
+            print(paint("  " + "─" * min(width - 4, 60), PAL["overlay0"], dim=True))
+            continue
+        if in_code:
+            print(paint("  " + line, PAL["yellow"]))
+            continue
+        if not line.strip():
+            print()
+        elif line.startswith("# "):
+            print(paint(line[2:].upper(), PAL["blue"], bold=True))
+        elif line.startswith("## "):
+            print(paint("  " + line[3:], PAL["blue"], bold=True))
+        elif line.startswith("> "):
+            for x in textwrap.wrap(line[2:], width=max(30, width - 8)):
+                print(paint("  │ " + x, PAL["pink"]))
+        elif line.startswith("---"):
+            print(paint("  " + "─" * (width - 4), PAL["overlay0"], dim=True))
+        elif line.startswith("*") and line.endswith("*") and len(line) > 2:
+            print(paint("  " + line.strip("*"), PAL["overlay0"], dim=True))
+        else:
+            for x in textwrap.wrap(line, width=max(30, width - 4), break_long_words=False, break_on_hyphens=False) or [""]:
+                print("  " + paint(x, PAL["text"]))
+    print()
+    return 0
+
+
+def cmd_list(entries, unlocked, read):
+    print()
+    print(paint("  DEAD LETTER OFFICE // TRAYS", PAL["blue"], bold=True))
+    print(paint(f"  arrived: {unlocked}/{len(entries)}   read: {len(read & set(range(1, len(entries) + 1)))}   the office keeps no streak.",
+                PAL["overlay0"], dim=True))
+    print()
+    for e in entries:
+        i = e["_id"]
+        kind = str(e.get("kind", "LETTER")).upper()
+        if i > unlocked:
+            print(paint(f"  {i:02d}  sealed   {'—':<14}  —", PAL["overlay0"], dim=True))
+        else:
+            status = "read  " if i in read else "unread"
+            color = PAL["overlay0"] if i in read else PAL["green"]
+            print(paint(f"  {i:02d}  ", PAL["overlay0"]) + paint(status, color) +
+                  paint(f" {kind:<14}  {e.get('title', '')}", PAL["text"] if i not in read else PAL["subtext0"]))
+    print()
+    return 0
+
+
+def cmd_status(entries, started, unlocked, read):
+    total = len(entries)
+    nights = nights_elapsed(started)
+    read_count = len(read & set(range(1, total + 1)))
+    next_due = ""
+    if unlocked < total:
+        due = started + dt.timedelta(days=nights + 1)
+        next_due = f"  next letter due: {due.isoformat()}"
+    print()
+    print(paint("  DEAD LETTER OFFICE // STATUS", PAL["blue"], bold=True))
+    print(f"  opened first: {started.isoformat()}   nights elapsed: {nights}")
+    print(f"  letters arrived: {unlocked}/{total}   read: {read_count}/{total}{next_due}")
+    print("  the office keeps no attendance record.")
+    print()
+    return 0
+
+
+def speak(text: str):
+    if quiet_active():
+        print(paint("  (voice is off: lain-off is active)", PAL["overlay0"], dim=True))
+        return
+    voice = VOICE_BIN if os.path.exists(VOICE_BIN) else shutil.which("lain-voice")
+    if not voice:
+        print(paint("  (lain-voice not found; the office stays text-only)", PAL["overlay0"], dim=True))
+        return
+    clean = text.replace("\x1b", "")
+    try:
+        sys.stdout.flush()
+        subprocess.run([voice, "say", clean], check=False, timeout=240)
+    except Exception:
+        print(paint("  (voice could not finish; the letter is still filed)", PAL["overlay0"], dim=True))
+
+
+def main(argv):
+    entries = load_entries()
+    if not entries:
+        print("lain-letters: the office is empty (story data missing)", file=sys.stderr)
+        return 1
+
+    args = list(argv)
+    voice = False
+    for flag in ("--voice", "--read-aloud", "--read"):
+        if flag in args:
+            voice = True
+            args.remove(flag)
+    if "--help" in args or "-h" in args:
+        print(__doc__.strip())
+        return 0
+
+    started, read = load_state()
+    state_existed = os.path.exists(STATE_FILE)
+    nights = nights_elapsed(started)
+    total = len(entries)
+    unlocked = min(total, nights + 1)
+    if not state_existed:
+        save_state(started, read)
+
+    cmd = args[0] if args else "next"
+
+    if cmd in ("manual", "field-manual", "fieldmanual"):
+        return cmd_manual()
+
+    if cmd in ("list", "trays", "ls"):
+        return cmd_list(entries, unlocked, read)
+
+    if cmd in ("status", "info"):
+        return cmd_status(entries, started, unlocked, read)
+
+    if cmd in ("help",):
+        print(__doc__.strip())
+        return 0
+
+    if cmd in ("next", "open", "read"):
+        unread = [e for e in entries if e["_id"] <= unlocked and e["_id"] not in read]
+        if not unread:
+            print()
+            if unlocked < total:
+                due = started + dt.timedelta(days=nights + 1)
+                print(paint(f"  The tray is empty tonight. The next letter is due on {due.isoformat()}.", PAL["yellow"]))
+                print(paint("  Nothing is lost if you miss a night; the letters simply wait.", PAL["overlay0"], dim=True))
+            else:
+                print(paint("  The tray is empty. You have read the whole record.", PAL["yellow"]))
+                print(paint("  Earlier letters are still in the archive: lain-letters 1 … lain-letters 28", PAL["overlay0"], dim=True))
+            print()
+            return 0
+        entry = unread[0]
+    else:
+        token = cmd
+        if token.startswith("#"):
+            token = token[1:]
+        if not token.isdigit():
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
+        wanted = int(token)
+        entry = next((e for e in entries if e["_id"] == wanted), None)
+        if entry is None:
+            print(f"lain-letters: no letter numbered {wanted}", file=sys.stderr)
+            return 1
+        if wanted > unlocked:
+            due = started + dt.timedelta(days=wanted - 1)
+            print(paint(f"  Letter {wanted:02d} is sealed until {due.isoformat()}.", PAL["yellow"]))
+            print(paint("  The office does not open letters early. It will wait.", PAL["overlay0"], dim=True))
+            return 1
+
+    render_entry(entry, entries, unlocked)
+    hint_footer()
+
+    if entry["_id"] not in read:
+        read.add(entry["_id"])
+        save_state(started, read)
+
+    if voice:
+        speak(f"{entry.get('title', '')}. {entry.get('body', '')}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

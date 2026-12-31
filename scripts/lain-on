@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# lain-on — lift the silence switch and reopen the office (see lain-off --on).
+exec lain-off --on "$@"

@@ -24,6 +24,10 @@ grant rights to third-party art, fonts, or the Serpantinum-derived shell.
 - Layer themes 02–06 and 08 use the curated HQ pixel-art pack as fallback where
   no episode-specific still was available.
 
+## Original fiction (lainymedo)
+
+`share/lain-themes/story/` (Dead Letter Office `week-01.json` … `week-04.json` and `manual.md`) is original text written for lainymedo on 2026-12-31. It is not copied from Serial Experiments Lain, its scripts, or any other work; NAVI-07X, Annex 7, S. and the letters are original characters. The single Arabic verse quoted in `docs/ideas.md` is from Elia Abu Madi's public-domain poem «جئت لا أعلم من أين».
+
 ## Fonts
 
 All bundled fonts remain under the **SIL Open Font License 1.1**; the OFL text

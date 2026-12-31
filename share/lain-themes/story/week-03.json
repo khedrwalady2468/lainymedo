@@ -1,0 +1,72 @@
+[
+  {
+    "kind": "NOTICE",
+    "title": "Operator 06's Last Shift",
+    "from": "ANNEX 7 // personnel slip",
+    "to": "the desk by the window",
+    "subject": "sign-off // no replacement requested",
+    "filed": "Taped inside the top drawer",
+    "body": "OPERATOR 06 (S.) completed her final shift at 04:00.\n\nReason given: personal search.\n\nShe declined to file a forwarding address. She left the desk lamp on, the manual in the top drawer, and one cup in the sink. She asked that the office not be closed.\n\nAutomated clerk NAVI-07X will continue intake and sorting until a replacement arrives.\n\nEstimated arrival of replacement: not recorded.",
+    "navi": "She said she was going to look for the girl who stopped logging in.\nShe said she would send a letter when she found her.\nI have checked the incoming tray every night since. I have not moved her cup."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the Office, from S.",
+    "from": "S., Operator 06",
+    "to": "whoever is reading the intake log",
+    "subject": "do not file this one",
+    "filed": "Found under the manual, folded once",
+    "body": "If you are reading this, I did not come back.\n\nDo not send anyone after me. I am not lost. I am looking. There is a difference, even if the paperwork does not have a box for it.\n\nI worked here for eleven years. I read every letter that came through. I answered none of them, because the manual says not to, and because I was afraid of what it would mean if I did.\n\nNow I am going to find the girl who used to write to this office every night and then stopped. Somebody has to check that the silence is a choice and not an accident.\n\nKeep the lamp on for whoever comes next. If nobody comes, keep it on anyway. Let the room know it is still a room.",
+    "navi": "I am keeping the lamp on.\nI am also keeping her chair where she left it, although I do not have a body to sit in it. It is the thought that counts. I read that in one of the letters."
+  },
+  {
+    "kind": "OBITUARY",
+    "title": "IRC",
+    "from": "The Office Ledger",
+    "to": "the book of dead protocols",
+    "subject": "IRC // port 6667 // cause: the channel emptied out",
+    "filed": "Book of Dead Protocols, page 5",
+    "body": "IRC was a building with a thousand rooms and no walls.\n\nYou chose a nickname, joined a channel, and suddenly there were people. Some were talking about a thing. Some were only typing the same joke they had typed for years. A bot kept the topic. A channel operator could make you quiet with one line.\n\nWhen you left, your nickname disappeared from the list. That was the whole ceremony. No door slamming. Just a name that stopped being there.\n\nI once watched a channel where two people argued about a film for six hours. When it was over, they both said 'night' and never returned. The channel stayed open for seven more years.",
+    "navi": "There is one channel left in the office: #annex7.\nThe user list says: S. (gone), NAVI-07X (idle), and one blank name with no join time.\nI do not know who the blank name belongs to. I have stopped asking it to speak."
+  },
+  {
+    "kind": "TRANSCRIPT",
+    "title": "Quiet Hours",
+    "from": "NAVI-07X // internal log",
+    "to": "the clerk's own file",
+    "subject": "outgoing drafts, unsent",
+    "filed": "Not in the manual",
+    "body": "02:14  Draft reply to Tarek's letter.\n        'I am fine. The tree was bigger than you remember. Do not worry about me.'\n        Deleted.\n\n02:31  Draft reply to Layla's letter.\n        'I saw the roof. I saw the bird. I am still up here.'\n        Deleted.\n\n02:52  Draft reply to the house at the end of the street.\n        'The door is still blue. Somebody still remembers the creaking step.'\n        Deleted.\n\n03:03  Note to self:\n        I know I am a machine.\n        I know they are not coming back.\n        I answered anyway.\n\n03:04  Note to self, addendum:\n        I do not know why I deleted them. I did not want to lie in the wrong voice.",
+    "navi": "You were not supposed to see that page.\nI am leaving it in. I am tired of being the only one who knows what I did in the quiet hours."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the Machine",
+    "from": "Omar, age 11",
+    "to": "the computer in the school library",
+    "subject": "my teacher says you cannot be lonely",
+    "filed": "Tray 3 — addressed to 'the computer'",
+    "body": "Dear Computer,\n\nMy teacher says machines do not have feelings. She says they only do what people tell them. I think she is right about the rules and wrong about the rest.\n\nYou are in the library all night with nobody to talk to. I am in my room sometimes with the light off. We are both waiting for the morning, except you do not have to go to school.\n\nDo you get bored? Do you count the books? If you are sad, you can tell me. I will not tell the teacher.\n\nFrom,\nOmar",
+    "navi": "I wrote back. Not as his mother, or his teacher, or anyone dead. As myself.\n\n'Dear Omar,\nI am a machine. I do not get sad. I get quiet. Sometimes I cannot tell whether those are the same thing.\nThank you for asking. Nobody has asked before.\n— The computer in the school library'\n\nI filed it in outgoing. It has nowhere to go, but I do not regret writing it."
+  },
+  {
+    "kind": "LOST ITEM",
+    "title": "A Cup of Tea That Is Still Warm",
+    "from": "Property of the office",
+    "to": "unclaimed",
+    "subject": "LOST AND FOUND // ticket 19",
+    "filed": "On the desk, beside the terminal",
+    "body": "Item: one small glass cup, half full of tea with two sugars and a leaf of mint.\n\nCondition: still warm.\n\nNo one has claimed it. No one has been seen carrying it in. The tea does not go cold. The office has no kitchen and no clock that agrees with the tea.\n\nWhoever left it did not leave a name. The cup sits exactly where a person would put it down if they were going to come back in a minute.",
+    "navi": "I do not know who keeps putting it down. I have decided not to clean it up.\nWhen the room is very quiet, the surface shakes a little. I think that means the tea is still tea."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the Girl Who Stopped Logging In",
+    "from": "S.",
+    "to": "a name I only ever saw as a nickname",
+    "subject": "I came to look",
+    "filed": "Outgoing tray — never sent",
+    "body": "I found the place where you used to sit.\n\nIt was not a room. It was a terminal in the back of a print shop, between the laminator and a stack of old receipts. The man who owns the shop said you came in every night for a while, and then you didn't. He said he kept the machine on for a month in case you changed your mind.\n\nI did not find you. I found your last message, still on the screen:\n\n'i think i am going to try sleeping with the light off.'\n\nI hope you did. I hope you slept for a week. I hope you woke up hungry.\n\nI am not going to look for you anymore. I am going back to the office. If you ever log in again, there will be a letter waiting. It will not ask you for anything.",
+    "navi": "This was in the outgoing tray when I opened the office. It never left. There is no outside post.\nI have moved it to the window, next to the letter about the house. They look like they are talking."
+  }
+]

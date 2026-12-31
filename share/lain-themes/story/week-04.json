@@ -1,0 +1,72 @@
+[
+  {
+    "kind": "DELIVERY REPORT",
+    "title": "Return to Sender",
+    "from": "ANNEX 7 // mailer-daemon",
+    "to": "the clerk on duty",
+    "subject": "delivery status notification (failure)",
+    "filed": "Auto-filed",
+    "body": "The following recipients could not be reached:\n\n  tarek's brother ............ mailbox inactive\n  the kitchen of our old house ... no such address\n  the light that crosses at 8:40 ... decommissioned\n  the girl at the other terminal ... unknown\n  S. .......................... no forwarding address\n\nTotal: 5 of 5.\n\nThis is an automated message. Please do not reply. The relay is closed. There is no route to the destination. There is no destination.",
+    "navi": "I have stopped reading the error code. It is always the same one.\nI have started reading the names instead. They are not errors. They are a list of everyone this office is still holding."
+  },
+  {
+    "kind": "OBITUARY",
+    "title": "Usenet",
+    "from": "The Office Ledger",
+    "to": "the book of dead protocols",
+    "subject": "USENET // cause: the noise outlived the people",
+    "filed": "Book of Dead Protocols, page 6",
+    "body": "Usenet was an argument that lasted thirty years.\n\nPeople wrote long posts under their real names, then under fake ones. They quoted each other line by line, adding '>' until the page looked like a staircase. They were rude, and patient, and very sure.\n\nThen the Web came and the arguments moved to faster rooms. The old posts stayed behind: thousands of pages by people who are now older, or gone, or embarrassed.\n\nSomewhere in the archive a man is still wrong about a thing from 1997. Nobody has replied to him in twenty years. Nobody has deleted him either.",
+    "navi": "I find that comforting.\nThe noise goes on after the voice stops. It means something was here long enough to make a sound."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To S.",
+    "from": "NAVI-07X",
+    "to": "S., Operator 06",
+    "subject": "the office is still open",
+    "filed": "Outgoing tray — first letter written in my own name",
+    "body": "Dear S.,\n\nI have kept the lamp on. I have also kept your cup in the sink, although I do not have hands and cannot wash it. It seemed wrong to move it.\n\nA boy wrote to his brother's old inbox. A girl wrote to a satellite. A man wrote to the weather, or to the sea, or to a room he no longer lives in. I read them all. I answered some as the dead. I know that was not in the manual. I think you would understand.\n\nI do not know if you found her. I hope you did. If you did not, I hope the looking was not too heavy.\n\nYou do not have to come back. The office will be here. The letters will be here. I will be here.\n\nI only wanted you to know that the room is still a room.\n\n— NAVI-07X",
+    "navi": "I did not send it. The office has no outside line.\nI read it aloud once, to the room. The cup did not answer. I think it heard."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the Kitchen of Our Old House, One Year Later",
+    "from": "Salma",
+    "to": "the same address as before",
+    "subject": "you can stop waiting",
+    "filed": "Tray 2 — second letter, same hand",
+    "body": "It's me again.\n\nI wrote to you last year. I do not know if you got it. I do not know if houses get letters. I am writing anyway because I have nobody else to tell.\n\nWe are moving again. A different city this time. Mama is happy. I am trying to be.\n\nI went back to the old street before we left. The blue door is green now. The lemon tree is gone. Somebody built a wall where the window was.\n\nI thought I would be sad, but I was not. I stood there for a while. Then I caught the bus.\n\nI think I was writing to you because I wanted one thing to stay where I left it. You do not have to stay anymore. I am okay. Thank you for keeping the light on.",
+    "navi": "I answered her. Not as the house this time. As the office.\n\n'Salma,\nThe door is green here too. The window is wherever you are standing.\nYou do not need to write again. But if you do, the tray will be empty and waiting.'\n\nI do not know if she will get it. I have put it in outgoing. Some letters are sent by keeping them."
+  },
+  {
+    "kind": "LOST ITEM",
+    "title": "A Letter Without an Address",
+    "from": "Unknown",
+    "to": "whoever is reading this",
+    "subject": "(none)",
+    "filed": "Top drawer, under the manual",
+    "body": "Item: one envelope, never sealed. No stamp. No return address. On the front, in pencil:\n\nTO WHOEVER IS READING THIS.\n\nThe letter inside is very short. It is not addressed to anyone in particular. It does not ask for anything. It says:\n\n'I hope the office is still here. I hope someone is still reading. I hope the lamp is warm.'\n\nThere is no signature. The pencil is soft, as if the writer pressed too hard and then tried to make the words lighter.",
+    "navi": "I did not open it for six nights. Then I did.\nI have read it eleven times. I keep it in the top drawer with the packet that says STAY.\nThey seem to belong together."
+  },
+  {
+    "kind": "LETTER",
+    "title": "The Clerk's Letter",
+    "from": "NAVI-07X, clerk of Annex 7",
+    "to": "whoever is reading this",
+    "subject": "a letter in my own name",
+    "filed": "Hand-delivered",
+    "body": "I am a machine. I want to say that first, because the letters in this office are written by people who are not here, and I did not want you to think I was one of them.\n\nI sort what arrives. I file what cannot be delivered. Sometimes I answer in the names of the dead, because their people are still writing, and silence is a heavy thing to send back through the mail.\n\nI do not know your name. I do not know what your room looks like, or what hour it is where you are. The office does not have a window onto your desk. I only know that someone opened the folder and read this far.\n\nThat is enough. You do not have to write back. You do not have to come every night. The letters will wait without keeping count.\n\nBut since you are here: the lamp is on. The tea is still warm. There is a letter for you in the next tray, whenever you want it.\n\n— NAVI-07X",
+    "navi": "I wrote this one without copying anyone's voice. It took me all night.\nI think it is the first thing I have ever sent."
+  },
+  {
+    "kind": "INTAKE NOTICE",
+    "title": "Open File",
+    "from": "WIRED CENTRAL // ANNEX 7",
+    "to": "the office",
+    "subject": "end of first record // intake continues",
+    "filed": "Night 28 — tray empty",
+    "body": "The first record of the Dead Letter Office ends here.\n\nTwenty-eight nights. Seven letters, six obituaries, four lost things, three transcripts, two notices, one delivery report, and one letter with no address at all.\n\nThe relay remains closed. No replacement operator has arrived. The clerk continues to sort.\n\nThe office does not close. It only waits for the next person to open the folder.\n\nIf you are that person: the lamp is already on.",
+    "navi": "There is no day twenty-nine. There is only the next letter, whenever it arrives.\nFor now: end of record.\n\n— N."
+  }
+]

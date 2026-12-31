@@ -17,7 +17,10 @@ PIPER_VENV="$HOME/.local/share/lain-voice/venv"
 PIPER_ROOT="$HOME/.local/share/lain-voice/piper-runtime"
 PIPER_MODEL="$HOME/.local/share/lain-voice/amy.onnx"
 DRY="${LAIN_VOICE_DRY:-0}"
+QUIET_FLAG="$HOME/.local/state/lainymedo/quiet"
 
+# Silence switch: lain-off leaves every Lain voice quiet until lain-on.
+[ -f "$QUIET_FLAG" ] && exit 0
 [ -d "$VOICE_DIR" ] || exit 0
 if [ "$DRY" != "1" ]; then
   command -v pw-play >/dev/null 2>&1 || exit 0

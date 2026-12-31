@@ -17,6 +17,7 @@ STATE = f"{HOME}/.local/state/serpantinum"
 SPLASH_JSON = f"{STATE}/lain-splash.json"
 GREETING_FILE = f"{STATE}/lain-greeting"
 SETTINGS = f"{HOME}/.config/serpantinum/settings.json"
+QUIET_FLAG = f"{HOME}/.local/state/lainymedo/quiet"
 NIRI_CFG = f"{HOME}/.config/niri/config.kdl"
 SERP_ROOT = f"{HOME}/.local/share/serpantinum"
 SERP_ASSETS = f"{SERP_ROOT}/src/assets/sounds/lain"
@@ -157,7 +158,8 @@ def switch(tid, with_obsidian=False):
     data = json.load(open(f"{ROOT}/{tid}/theme.json"))
     p = data["palette"]
     sfx_dir = layer_sfx(tid, data["num"])
-    quiet = os.environ.get("LAIN_THEME_QUIET", "") not in ("", "0", "false")
+    quiet_flag = os.path.exists(QUIET_FLAG)
+    quiet = os.environ.get("LAIN_THEME_QUIET", "") not in ("", "0", "false") or quiet_flag
 
     # --- Serpantinum settings (staged in memory; written at the end) ---------
     try:
@@ -174,18 +176,19 @@ def switch(tid, with_obsidian=False):
         "elementOpacity": 90, "blurBackground": True, "blurStyle": "blur",
         "colors": data["serpColors"],
     })
-    cfg["general"]["muteSfx"] = False
+    # lain-off owns silence: a layer switch must not undo it.
+    cfg["general"]["muteSfx"] = bool(quiet_flag)
     cfg["general"]["sfxVolume"] = 55
     cfg["notifications"].update({
-        "sound": True, "soundFile": f"{sfx_dir}/notify.wav",
+        "sound": not quiet_flag, "soundFile": f"{sfx_dir}/notify.wav",
     })
     cfg["lainTheme"] = {
         "layer": data["label"], "quote": data["lockQuote"],
         "lockQuote": data["lockQuote"], "lockSub": data["lockSub"],
         "lockAccent": p["pink"], "lockInk": p["blue"],
         "lockScan": p["blue"], "lockBeige": p["yellow"],
-        "crt": old_lain.get("crt", True),
-        "voice": old_lain.get("voice", True),
+        "crt": False if quiet_flag else old_lain.get("crt", True),
+        "voice": False if quiet_flag else old_lain.get("voice", True),
     }
     cfg["wallpaperDir"] = f"{ROOT}/{tid}/wallpapers"
 
@@ -596,6 +599,9 @@ def main():
             nxt = not cur
         else:
             print(f"usage: lain-theme {cmd} [on|off|toggle]", file=sys.stderr)
+            sys.exit(1)
+        if os.path.exists(QUIET_FLAG) and nxt:
+            print(f"lain-off is active — run lain-on first (cannot turn lain {cmd} on while silent)", file=sys.stderr)
             sys.exit(1)
         lt[cmd] = nxt
         write_json(SETTINGS, cfg)

@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""lain-off — one command silences every lainymedo layer.
+
+    lain-off            close the office: stop music, mute voices/SFX, CRT off,
+                        stop wallpaper rotation, close Lain overlays. Nothing is deleted.
+    lain-off --on       lift silence and restore the settings/services saved by lain-off
+    lain-off --status   show whether the quiet flag is active
+    lain-off --dry-run  print what would happen; change nothing
+
+The quiet flag is also read by lain-voice, lain-sfx, lain-splash,
+lain-ambient-start, lain-wallpaper-rotate, lain-theme and lain-letters, so
+nothing queued or timed can make a sound while silence is on.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+
+HOME = os.path.expanduser("~")
+STATE_DIR = os.path.join(HOME, ".local/state/lainymedo")
+QUIET_FLAG = os.path.join(STATE_DIR, "quiet")
+SNAPSHOT = os.path.join(STATE_DIR, "pre-silence.json")
+SETTINGS = os.path.join(HOME, ".config/serpantinum/settings.json")
+SERPANTINUM = shutil.which("serpantinum")
+SYSTEMCTL = shutil.which("systemctl")
+UNITS = ("lain-ambient.service", "lain-wallpaper-rotate.timer")
+SERVICE_NAMES = {
+    "lain-ambient.service": "ambient music",
+    "lain-wallpaper-rotate.timer": "wallpaper rotation",
+}
+DEFAULT_OFF = {
+    "lainTheme.crt": False,
+    "lainTheme.voice": False,
+    "general.muteSfx": True,
+    "notifications.sound": False,
+}
+DEFAULT_ON = {
+    "lainTheme.crt": True,
+    "lainTheme.voice": True,
+    "general.muteSfx": False,
+    "notifications.sound": True,
+}
+OVERLAY_QLMS = ("NaviWired.qml", "WiredAmbient.qml", "PresentDaySplash.qml", "LayerPicker.qml")
+AUDIO_MARKERS = (
+    "/.local/share/serpantinum/src/assets/sounds/lain/",
+    "/lain-voice-",
+    "/.local/share/music/lain/",
+)
+
+DRY = False
+
+
+def log(msg: str):
+    print(("  [dry-run] " if DRY else "  ") + msg)
+
+
+def atomic_write(path: str, text: str):
+    parent = os.path.dirname(path) or "."
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".lain-off-", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def run(cmd, quiet=True):
+    if DRY:
+        log("would run: " + " ".join(cmd))
+        return 0
+    try:
+        r = subprocess.run(cmd, stdout=subprocess.DEVNULL if quiet else None,
+                           stderr=subprocess.DEVNULL if quiet else None, timeout=8)
+        return r.returncode
+    except Exception:
+        return 127
+
+
+def systemd_active(unit: str) -> bool:
+    if not SYSTEMCTL:
+        return False
+    try:
+        return subprocess.run([SYSTEMCTL, "--user", "is-active", "--quiet", unit],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              timeout=4).returncode == 0
+    except Exception:
+        return False
+
+
+def load_settings():
+    try:
+        with open(SETTINGS, encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            return d
+    except Exception:
+        pass
+    return {}
+
+
+def get_field(cfg, dotted):
+    cur = cfg
+    for part in dotted.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(part)
+    return cur
+
+
+def set_field(cfg, dotted, value):
+    parts = dotted.split(".")
+    cur = cfg
+    for part in parts[:-1]:
+        if not isinstance(cur.get(part), dict):
+            cur[part] = {}
+        cur = cur[part]
+    cur[parts[-1]] = value
+
+
+def apply_fields(cfg, values, keys):
+    for key in keys:
+        set_field(cfg, key, values.get(key))
+
+
+def write_settings(cfg):
+    if DRY:
+        log("would update Serpantinum settings (lainTheme.crt/voice, general.muteSfx, notifications.sound)")
+        return
+    atomic_write(SETTINGS, json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
+
+
+def reload_shell():
+    if not SERPANTINUM:
+        return
+    if DRY:
+        log("would ask Serpantinum to reload (new settings take effect)")
+        return
+    try:
+        subprocess.Popen([SERPANTINUM, "reload"], stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except Exception:
+        pass
+
+
+def proc_cmdline(pid: str):
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            raw = f.read()
+        if not raw:
+            return []
+        return [x.decode("utf-8", "replace") for x in raw.split(b"\0") if x]
+    except Exception:
+        return []
+
+
+def close_lain_processes():
+    """Terminate only Lain overlays and Lain-owned audio. Never the shell or other apps."""
+    killed = []
+    me = os.getpid()
+    for name in os.listdir("/proc"):
+        if not name.isdigit() or int(name) == me:
+            continue
+        args = proc_cmdline(name)
+        if not args:
+            continue
+        joined = " ".join(args)
+        base = os.path.basename(args[0])
+        hit = False
+        if base == "quickshell" and any(q in joined for q in OVERLAY_QLMS):
+            hit = True
+        elif base in ("pw-play", "ffplay", "mpv") and any(m in joined for m in AUDIO_MARKERS):
+            hit = True
+        if not hit:
+            continue
+        killed.append(f"{base}[{name}]")
+        if not DRY:
+            try:
+                os.kill(int(name), signal.SIGTERM)
+            except Exception:
+                pass
+    if killed:
+        log(("would close: " if DRY else "closed: ") + ", ".join(killed))
+    return killed
+
+
+def save_snapshot(snapshot):
+    if DRY:
+        return
+    atomic_write(SNAPSHOT, json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n")
+
+
+def read_snapshot():
+    try:
+        with open(SNAPSHOT, encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            return d
+    except Exception:
+        pass
+    return None
+
+
+def write_quiet_flag():
+    if DRY:
+        return
+    os.makedirs(STATE_DIR, exist_ok=True)
+    atomic_write(QUIET_FLAG, dt.datetime.now().isoformat(timespec="seconds") + "\n")
+
+
+def remove_quiet_flag():
+    if DRY:
+        return
+    try:
+        os.unlink(QUIET_FLAG)
+    except FileNotFoundError:
+        pass
+
+
+def do_off():
+    global DRY
+    was_quiet = os.path.exists(QUIET_FLAG)
+    cfg = load_settings()
+    previous = {k: get_field(cfg, k) for k in DEFAULT_OFF}
+
+    if not was_quiet:
+        active = {u: systemd_active(u) for u in UNITS}
+        save_snapshot({"saved_at": dt.datetime.now().isoformat(timespec="seconds"),
+                       "settings": previous, "active": active})
+        write_quiet_flag()
+        log("quiet flag set: " + QUIET_FLAG)
+    else:
+        log("quiet flag was already set")
+
+    apply_fields(cfg, DEFAULT_OFF, list(DEFAULT_OFF))
+    write_settings(cfg)
+    log("voices off · SFX muted · notification sound off · CRT off")
+
+    for unit in UNITS:
+        if systemd_active(unit):
+            rc = run([SYSTEMCTL, "--user", "stop", unit])
+            log(f"stopped {SERVICE_NAMES.get(unit, unit)} ({unit})" + ("" if rc == 0 else f" [rc={rc}]"))
+        else:
+            log(f"{SERVICE_NAMES.get(unit, unit)} already stopped")
+
+    killed = close_lain_processes()
+    if not killed:
+        log("no Lain overlays or Lain audio were running")
+
+    reload_shell()
+    if SERPANTINUM:
+        log("Serpantinum reload requested")
+
+    if DRY:
+        print("\n[dry-run] silence would now be active; nothing was changed.")
+    else:
+        print("\nsilence.  (lain-on brings the office back; nothing was deleted.)")
+    return 0
+
+
+def do_on():
+    global DRY
+    snap = read_snapshot()
+    values = dict(DEFAULT_ON)
+    active = {u: False for u in UNITS}
+    if snap:
+        for k in values:
+            if k in snap.get("settings", {}):
+                values[k] = snap["settings"][k]
+        active.update({u: bool(v) for u, v in snap.get("active", {}).items() if u in UNITS})
+    else:
+        log("no pre-silence snapshot found; restoring standard defaults, services left as they are")
+
+    cfg = load_settings()
+    apply_fields(cfg, values, list(values))
+    write_settings(cfg)
+    remove_quiet_flag()
+    log("quiet flag cleared · voices/SFX/CRT restored to their pre-silence state")
+
+    for unit in UNITS:
+        if active.get(unit):
+            rc = run([SYSTEMCTL, "--user", "start", unit])
+            log(f"restarted {SERVICE_NAMES.get(unit, unit)} ({unit})" + ("" if rc == 0 else f" [rc={rc}]"))
+
+    reload_shell()
+    if SERPANTINUM:
+        log("Serpantinum reload requested")
+
+    if not DRY:
+        try:
+            os.unlink(SNAPSHOT)
+        except FileNotFoundError:
+            pass
+    print("\nthe office is open again.")
+    return 0
+
+
+def do_status():
+    quiet = os.path.exists(QUIET_FLAG)
+    print("lain-off: " + ("SILENT (quiet flag active)" if quiet else "not silent"))
+    if quiet:
+        try:
+            since = open(QUIET_FLAG, encoding="utf-8").read().strip()
+            if since:
+                print("  since: " + since)
+        except OSError:
+            pass
+        print("  lift it with: lain-on")
+    for unit in UNITS:
+        print(f"  {SERVICE_NAMES.get(unit, unit)}: {'active' if systemd_active(unit) else 'stopped'}")
+    return 0
+
+
+def main(argv):
+    global DRY
+    args = list(argv)
+    if "--dry-run" in args:
+        DRY = True
+        args.remove("--dry-run")
+    cmd = args[0] if args else "--off"
+    if cmd in ("--off", "off"):
+        return do_off()
+    if cmd in ("--on", "on"):
+        return do_on()
+    if cmd in ("--status", "status"):
+        return do_status()
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    print("usage: lain-off [--on|--status|--dry-run]", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

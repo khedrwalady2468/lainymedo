@@ -89,6 +89,8 @@ All screenshots are from the live desktop (1920×1080 and 1600×900) after insta
 - **CRT overlay**: per-output scanlines + vignette (`LainCrt.qml`), toggle live.
 - **NAVI voices & SFX**: real 4.32s `present-day.wav` clip cut from the anime, synced with the splash text (`present time` fades in at 0.63 of the timeline), waits up to 2s for the PipeWire default sink, then chains the active layer cue; 19 Piper-generated voice cues (13 layer names + `os-ready`, `process-start`, `process-ready`, `lock`, `unlock`, `layer-changed`); 48 kHz stereo remastered SFX masters (`click`, `notify`, `denied`, `startup`, `welcome`) with per-layer and system-slot mappings; `lain-voice say "any text"` local TTS.
 - **NAVI WIRED CONSOLE**: `lain-wired` (`Super+Alt+G`) opens the 5-tab NAVI-07X console (WIRED / MAIL / SCOPE / ARCHIVE / CMD); `lain-wired --ambient` (`Super+Alt+Shift+G`) opens the multi-monitor Wired Ambient screensaver. The Lain Face bar badge exposes both on right/middle click.
+- **DEAD LETTER OFFICE**: `lain-letters` (`Super+Alt+Shift+E`) — a 28-night serial of undeliverable letters, notices, obituaries and transcripts, one per night, with NAVI's margin notes and `manual` (Field Manual Copy 3). Silent text by default, optional `--voice`; no timer, no network, no reading your files; state in `~/.local/state/lainymedo/story/`. Full design notes: [`docs/ideas.md`](docs/ideas.md) (Arabic).
+- **Silence switch**: `lain-off` (`Super+Alt+Shift+L`) silences every Lain layer in one command — voices, SFX, notification sound, CRT, ambient music, wallpaper rotation and open Lain overlays; `lain-on` restores exactly what was on. `lain-theme switch` respects the quiet flag too, so switching layers cannot undo silence.
 - **Copland OS lock screen**: redesigned fast static lock (Backdrop / Clock / Dashboard / PowerControls, no slow grim capture) with `lain-lock` as a reliable wrapper (`Super+L` / `Super+Alt+X` / power key) and a layered-color swaylock fallback if Quickshell is down.
 - **Layer picker** (`Super+Alt+T`): stacked anime-style selector, keyboard driven, `Esc` to close.
 - **Wallpapers**: 2 per layer + 27 curated HQ wallpapers in `hq/` (each in both resolutions; the latest 5 are from Fauux and LainOS); optional 15-minute rotation via `lain-wallpaper-rotate.timer` (opt-in with `--with-wallpaper-rotation`); rotation defaults to HQ only (`--all` adds the generated layer wallpapers).
@@ -140,6 +142,8 @@ Full table with second quotes and palette hex values: [`docs/layers.md`](docs/la
 | `Super+Ctrl+Alt+C` | Reload Niri config |
 | `Alt+Tab` / `Alt+Shift+Tab` | Recent-windows preview switcher |
 | `Super+Alt+L` | Night light toggle |
+| `Super+Alt+Shift+E` | Open the Dead Letter Office (`lain-letters`) in Kitty |
+| `Super+Alt+Shift+L` | Silence everything (`lain-off`; reopen with `lain-on`) |
 | `Super+Alt+B` | BitChord toggle |
 | `Super+D` / `Super+H` | Launcher / Guide & Settings |
 | `Super+Return` / `Super+F` / `Super+E` | Kitty / Firefox / Files |
@@ -166,6 +170,9 @@ Hyprland muscle memory (`Super = Mod`) is preserved. Personal helper keybinds (`
 | `lain-splash` | Startup splash + synced voice (waits for PipeWire, then `present-day.wav`, then layer cue) |
 | `lain-layers` | Launch layer picker directly |
 | `lain-wired [--ambient]` | Open NAVI Wired Console or Wired Ambient screensaver |
+| `lain-letters [next\|N\|list\|status\|manual]` | Dead Letter Office: one new letter per night, re-read, or the field manual |
+| `lain-letters --voice` | Read the next letter aloud through NAVI (unless silenced by `lain-off`) |
+| `lain-off` / `lain-on` / `lain-off --status` | Silence all Lain layers / restore / status |
 | `lain-lock [--static\|--reauth\|--freeze]` | Lock via Serpantinum IPC with swaylock fallback |
 | `lain-wallpaper-rotate [--all] [list\|next\|prev\|set N\|hq-NN]` | Rotate/select HQ wallpapers (or all with `--all`) |
 | `lain-sfx [name]` / `lain-music [toggle\|status]` | SFX library / ambient music service |
@@ -253,7 +260,7 @@ lainymedo/
 ├── LICENSE + LICENSE-MIT + LICENSE-AGPL-3.0
 ├── CREDITS.md / ASSETS.md
 ├── screenshots/
-├── docs/                       # layers.md, install.md, music-tracks.txt
+├── docs/                       # layers.md, ideas.md, install.md, music-tracks.txt
 ├── scripts/                    # lain-* commands + lainymedo
 ├── config/                     # niri, kitty, foot, alacritty, rofi, mako, dunst,
 │                               # btop, yazi, lazygit, zathura, fish, gtk/qt,

@@ -128,7 +128,8 @@ else:
 if os.path.exists(NIRI_CFG):
     niri = open(NIRI_CFG).read()
     check("LAIN_DESKTOP" in niri and "lainymedo" in niri, "niri", "lainymedo identity + environment present", "lainymedo environment missing", "WARN")
-    for b in ("Mod+Alt+T", "Mod+Alt+C", "Mod+Alt+V", "Mod+Alt+P", "Mod+Shift+N"):
+    for b in ("Mod+Alt+T", "Mod+Alt+C", "Mod+Alt+V", "Mod+Alt+P", "Mod+Shift+N",
+              "Mod+Alt+Shift+E", "Mod+Alt+Shift+L"):
         check(b in niri, "niri", f"bind {b} present", f"bind {b} missing", "WARN")
 
 # --- shell ------------------------------------------------------------------
@@ -242,6 +243,34 @@ for d in layer_dirs:
             missing_wall.append(f"{tid}{suffix}")
 check(not missing_wall, "wallpapers", "every layer has 1920x1080 + 1600x900 wallpapers", f"missing: {missing_wall[:4]}")
 
+# --- Dead Letter Office + silence switch (lain-off) --------------------------
+story_dir = f"{ROOT}/story"
+story_entries = []
+story_bad = []
+for wf in sorted(glob.glob(f"{story_dir}/week-*.json")):
+    try:
+        data = json.load(open(wf, encoding="utf-8"))
+        assert isinstance(data, list)
+        for e in data:
+            for k in ("kind", "title", "body", "navi"):
+                assert isinstance(e.get(k), str) and e[k].strip()
+            story_entries.append(e)
+    except Exception as e:
+        story_bad.append(f"{os.path.basename(wf)}: {str(e)[:60]}")
+check(len(story_entries) == 28 and not story_bad, "story",
+      f"Dead Letter Office: {len(story_entries)} letters across 4 weeks",
+      f"story data incomplete/broken: {len(story_entries)} entries; {story_bad[:3]}", "WARN")
+manual_ok = os.path.exists(f"{story_dir}/manual.md") and os.path.getsize(f"{story_dir}/manual.md") > 1500
+check(manual_ok, "story", "Field Manual copy 3 present", "story/manual.md missing or too short")
+quiet_flag = f"{HOME}/.local/state/lainymedo/quiet"
+check(not os.path.exists(quiet_flag), "silence", "lain-off is not active (desktop audible/visible)",
+      "lain-off silence flag is active (run: lain-on to reopen)", "WARN")
+quiet_ok = False
+if os.path.exists(f"{HOME}/.local/bin/lain-off"):
+    rc, out = sh([f"{HOME}/.local/bin/lain-off", "--status"], timeout=10)
+    quiet_ok = rc == 0 and "lain-off:" in out
+check(quiet_ok, "silence", "lain-off --status responds", "lain-off --status failed", "WARN")
+
 # --- app configs ------------------------------------------------------------
 def parse_check(label, fn, level="FAIL"):
     try:
@@ -327,7 +356,7 @@ else:
 # --- scripts / identity -----------------------------------------------------
 for exe in ("lain-theme", "lain-theme-apps.py", "lain-themes-build.py", "lain-splash", "lain-voice", "lain-voice-tts-install",
             "lain-layers", "lain-wallpaper-rotate", "lainymedo", "lain-grub-install", "lain-sddm-install", "lain-sfx", "lain-music",
-            "lain-lock", "lain-wired"):
+            "lain-lock", "lain-wired", "lain-letters", "lain-off", "lain-on"):
     p = f"{HOME}/.local/bin/{exe}"
     check(os.path.exists(p) and os.access(p, os.X_OK), "scripts", f"{exe} executable", f"{exe} missing/not executable")
 

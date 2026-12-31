@@ -634,6 +634,8 @@ binds {
     Mod+Alt+Shift+V hotkey-overlay-title="LAIN: Toggle NAVI voice" { spawn "lain-theme" "voice" "toggle"; }
     Mod+Alt+G hotkey-overlay-title="NAVI: Open Wired Console" { spawn "lain-wired"; }
     Mod+Alt+Shift+G hotkey-overlay-title="NAVI: Wired Ambient screensaver" { spawn "lain-wired" "--ambient"; }
+    Mod+Alt+Shift+E hotkey-overlay-title="NAVI: Open the Dead Letter Office" { spawn "kitty" "--class" "lain-console" "-e" "lain-letters"; }
+    Mod+Alt+Shift+L hotkey-overlay-title="LAIN: Silence everything (lain-off)" { spawn "lain-off"; }
     Mod+Alt+P hotkey-overlay-title="NAVI: System monitor (btop)" { spawn "kitty" "--class" "lain-console" "-e" "btop"; }
     Mod+Shift+N hotkey-overlay-title="NAVI: Run lain-doctor" { spawn "kitty" "--class" "lain-console" "-e" "bash" "-c" "lain-doctor; echo; read -n 1 -s -p 'PRESS ANY KEY TO CLOSE...'"; }
 

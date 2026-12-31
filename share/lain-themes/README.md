@@ -29,6 +29,8 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 | `lain-sddm-install [--layer layer-NN\|--dry-run\|--uninstall]` | تثبيت ثيم SDDM في مجلد مستقل `/usr/share/sddm/themes/lainymedo/` (مايلمسش `ii-pixel`) — يحتاج sudo |
 | `lain-doctor` أو `lain-theme doctor` | فحص شامل: الحالة، النيري، Serpantinum، الخطوط، الأصوات (صحة `present-day.wav` والـ 48 kHz)، الخلفيات، التطبيقات، SDDM، GRUB |
 | `lain-wired [--ambient]` | فتح NAVI-07X Wired Console أو Wired Ambient screensaver |
+| `lain-letters [next\|N\|list\|status\|manual]` | DEAD LETTER OFFICE: 28 رسالة/نعي/محضر غير قابلة للتسليم، رسالة كل ليلة + NAVI margin notes؛ `--voice` للقراءة بصوت NAVI |
+| `lain-off` / `lain-on` | سكوت كامل لكل طبقات Lain (صوت/CRT/موسيقى/تدوير/overlays) والرجوع زي ما كانوا |
 | `lain-lock [--static\|--reauth\|--freeze]` | قفل الشاشة عبر Serpantinum مع fallback لـ swaylock |
 | `lain-theme crt on/off/toggle` | تشغيل/إيقاف فلتر CRT العام فوراً |
 | `lain-theme voice on/off/toggle` | كتم/تشغيل أصوات NAVI فوراً |
@@ -46,6 +48,8 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 - `Super+Alt+Shift+V` — كتم/تشغيل أصوات NAVI
 - `Super+Alt+Shift+T` — Layer عشوائي
 - `Super+Alt+G` / `Super+Alt+Shift+G` — Wired Console / Wired Ambient
+- `Super+Alt+Shift+E` — مكتب الرسائل الميتة (`lain-letters`) في Kitty
+- `Super+Alt+Shift+L` — `lain-off` (سكوت كامل؛ الرجوع `lain-on`)
 - `Super+Alt+P` — btop (`lain-console`)، و`Super+Shift+N` — `lain-doctor`
 - `Super+L` / `Super+Alt+X` / زر الطاقة — قفل الشاشة (`lain-lock`)
 
@@ -71,6 +75,7 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 ├── PresentDaySplash.qml     # شاشة البداية (Quickshell)
 ├── NaviWired.qml            # NAVI-07X Wired Console (Quickshell)
 ├── WiredAmbient.qml         # Wired Ambient screensaver (Quickshell)
+├── story/                   # DEAD LETTER OFFICE: week-01..04.json + manual.md
 ├── layer-01 … layer-13/
 │   ├── theme.json           # label/palette/niri/sddm/music/quotes...
 │   ├── sddm-Main.qml        # قالب SDDM مستقل للِير (يُثبّت عبر lain-sddm-install)

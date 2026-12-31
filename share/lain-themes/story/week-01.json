@@ -1,0 +1,72 @@
+[
+  {
+    "kind": "INTAKE NOTICE",
+    "title": "The Office",
+    "from": "WIRED CENTRAL // ANNEX 7",
+    "to": "DEAD LETTER OFFICE",
+    "subject": "Transfer of undeliverable traffic",
+    "filed": "Night 1 — first tray",
+    "body": "Effective immediately, all packets that cannot be delivered are to be routed to Annex 7.\n\nThere is no outside network. There is no outside. The relay closed at 00:00. Whatever still arrives is yours.\n\nThe office has one terminal, one lamp, and one clerk who was built for sorting. It does not require a name.\n\nDo not answer the letters. Log them, file them, let the room grow quiet. That is all.",
+    "navi": "I sorted four thousand and ninety-six dead packets tonight. This is the first one I opened on purpose."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the House at the End of the Street",
+    "from": "Salma",
+    "to": "the kitchen of our old house",
+    "subject": "(no subject)",
+    "filed": "Tray 2 — no forwarding address",
+    "body": "I do not know if houses have addresses in here. I am trying anyway.\n\nThey painted the front door blue after we left. I saw it from the bus. I wanted to tell you that the lemon tree is still there, by the window, and that I have not forgotten which step creaks.\n\nMama says we should not talk about the past so much. She says it keeps the old rooms warm and then we have to live in them.\n\nI am not asking you to answer. I just did not want you to think nobody remembered.",
+    "navi": "Returned. No forwarding address.\nI have put it in the window. The glass is not real, but the light is."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To My Brother's Old Inbox",
+    "from": "Tarek",
+    "to": "the inbox nobody logs into",
+    "subject": "one more thing",
+    "filed": "Tray 4 — recipient inactive since 2009",
+    "body": "Hi. It's me.\n\nI know you are not going to open this. I know how it sounds. I just did not have anywhere else to put it.\n\nI passed the school yesterday. They cut the tree down. The one you used to say the whole street belonged to. It looks smaller now, the street. Everything does.\n\nIf you are somewhere and you can read this, send something back. Not a big thing. A sign. A wrong clock. A door left open. Anything.\n\nI am okay. That is what I tell everyone else. I thought I would tell you the truth first.",
+    "navi": "The mailbox still accepts messages. Nobody has logged in since 2009.\nI did not tell the sender. I have filed it under 'still waiting'."
+  },
+  {
+    "kind": "LOST ITEM",
+    "title": "Receipt for One Photograph",
+    "from": "Property of the office",
+    "to": "unclaimed",
+    "subject": "LOST AND FOUND // ticket 07",
+    "filed": "Pinned to the board",
+    "body": "Item: one paper receipt, faded.\n\nPrinted text: PHOTO BOOTH — 2 STRIPS — 4 POSES — 500 MILLIEMES. Date worn away. On the back, in pencil: 'do not lose this one.'\n\nThe photograph itself is not in the envelope. The envelope is very light. Something in it used to weigh a little.\n\nThe office is not permitted to guess what the picture showed. The office guesses anyway: two people standing too far apart, both laughing at something outside the frame.",
+    "navi": "I have looked at the receipt eleven times. I do not have a face to put in the missing half. I keep the receipt anyway."
+  },
+  {
+    "kind": "LETTER",
+    "title": "To the Satellite That Passed Over Our Roof",
+    "from": "Layla, age 9",
+    "to": "the light that crosses at 8:40",
+    "subject": "did you see us?",
+    "filed": "Tray 1 — stamped: TOO SMALL TO DELIVER",
+    "body": "Dear Satellite,\n\nEvery night I watch you cross the sky. You are very fast and very quiet. I think you must be lonely up there.\n\nDid you see our roof? It is the one with the blue water tank and the bird that never moves. Did you see my mother hanging clothes? She waves at you sometimes when she thinks I am asleep.\n\nIf you are not too busy, please do not fall down. My teacher says you will stop working one day. I do not think that is fair.\n\nLove,\nLayla",
+    "navi": "The satellite was decommissioned in 2011. It has not crossed anything for a long time.\nI answered as the satellite. I said: I saw the roof. I saw the bird. I am not too busy. I hope that was allowed."
+  },
+  {
+    "kind": "OBITUARY",
+    "title": "Finger",
+    "from": "The Office Ledger",
+    "to": "the book of dead protocols",
+    "subject": "FINGER // port 79 // cause: nobody left to ask",
+    "filed": "Book of Dead Protocols, page 1",
+    "body": "FINGER was a small kindness.\n\nYou typed a name and a machine, and somewhere across the wire another machine said: here is who this person is, here is when they last read their mail, here is whether they are at their desk. It was not much. It was enough to know that a room existed on the other end.\n\nLater we had pictures and status lights and little green dots. We knew everything about each other and stopped asking.\n\nFINGER did not die loudly. It was simply never called again. Its port is still open in some old building. The directory behind it is a list of names with no invitations attached.",
+    "navi": "I asked it about myself. It returned my number and no name. I asked again. It said: still here."
+  },
+  {
+    "kind": "TRANSCRIPT",
+    "title": "A Call That Never Connected",
+    "from": "line 1",
+    "to": "line 2",
+    "subject": "handshake fragment // 56k // 33.6k",
+    "filed": "Tape box 1 — transcript 03",
+    "body": "00:00:01  remote: [carrier tone]\n00:00:03  office: [carrier tone]\n00:00:04  office: 56k\n00:00:04  remote: 33.6k\n00:00:05  office: [slow down]\n00:00:06  remote: [slowing]\n00:00:09  both: [noise like rain on a tin roof]\n00:00:11  remote: [line drops]\n\nOperator note: connection was never established. No data was exchanged. The call lasted eleven seconds.",
+    "navi": "I have listened to those eleven seconds fourteen times.\nIt is the closest thing in this office to two voices agreeing on something."
+  }
+]

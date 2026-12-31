@@ -6,6 +6,8 @@
 if ! command -v quickshell >/dev/null 2>&1; then
   exit 0
 fi
+# Silence switch: no splash, no brightness change, no voice while lain-off is active.
+[ -f "$HOME/.local/state/lainymedo/quiet" ] && exit 0
 
 VOICE="$HOME/.local/share/serpantinum/src/assets/sounds/lain/present-day.wav"
 SPLASH_QML="$HOME/.local/share/lain-themes/PresentDaySplash.qml"

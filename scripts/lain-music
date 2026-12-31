@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Control the Lain ambient background music service.
 action="${1:-toggle}"
+QUIET_FLAG="$HOME/.local/state/lainymedo/quiet"
+if [ -f "$QUIET_FLAG" ] && { [ "$action" = "start" ] || [ "$action" = "toggle" ]; }; then
+    echo "lain-off is active — run lain-on first (or: lain-music status)" >&2
+    exit 1
+fi
 case "$action" in
     start)  systemctl --user start lain-ambient.service ;;
     stop)   systemctl --user stop lain-ambient.service ;;

@@ -4,6 +4,8 @@
 # short ambient WAV loops so playback stays authentic and uninterrupted.
 set -euo pipefail
 
+# Silence switch: never start music while lain-off is active.
+[ -f "$HOME/.local/state/lainymedo/quiet" ] && exit 0
 MUSIC_DIR="$HOME/.local/share/music/lain"
 [ -d "$MUSIC_DIR" ] || exit 0
 command -v mpv >/dev/null 2>&1 || { echo "lain-ambient-start: mpv not found — skipping ambient music" >&2; exit 0; }

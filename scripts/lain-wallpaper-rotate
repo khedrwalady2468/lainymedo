@@ -4,6 +4,9 @@
 # Pass --all to include generated per-layer wallpapers too.
 set -euo pipefail
 
+# Silence switch: lain-off freezes automatic/asked wallpaper changes until lain-on.
+[ -f "$HOME/.local/state/lainymedo/quiet" ] && exit 0
+
 HOME_DIR="$HOME"
 STATE_DIR="$HOME_DIR/.local/state/serpantinum"
 CURRENT="$STATE_DIR/lain-layer"
