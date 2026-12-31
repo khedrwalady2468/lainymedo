@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""lain-copybook — NAVI copies an Arabic verse, one page per week.
+
+    lain-copybook             open the page that has arrived
+    lain-copybook N           re-read page N
+    lain-copybook list        list the pages without opening them
+    lain-copybook status      how many weeks have passed
+    lain-copybook --voice     read the English parts aloud (never the Arabic; no fake Arabic TTS)
+
+The verse is Elia Abu Madi's «جئت لا أعلم من أين» (public domain). Pages are
+written in advance; nothing is generated, fetched, or read from your files.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import (PAL, box_header, cols, load_data, load_state, paint, save_state,  # noqa: E402
+                        speak, state_path, unlocked_count, wrap_block)
+
+
+def render(page, total, idx, data):
+    width = cols()
+    box_header(data["header"], f"[ PAGE {idx:02d} / {total:02d} ]")
+    print()
+    print(paint(f"  WEEK {page.get('week', idx)}", PAL["pink"], bold=True) + paint("  //  ", PAL["overlay0"]) +
+          paint(str(page.get("heading", "")), PAL["text"], bold=True))
+    print(paint("  source: " + data.get("source", ""), PAL["overlay0"], dim=True))
+    print(paint("  " + "─" * max(10, width - 4), PAL["overlay0"], dim=True))
+    print()
+    for line in str(page.get("arabic", "")).splitlines():
+        print("  " + paint(line, PAL["blue"], bold=True))
+    print()
+    print(paint("  " + str(page.get("translit", "")), PAL["yellow"]))
+    print(paint("  " + str(page.get("meaning", "")), PAL["subtext0"]))
+    print()
+    print("  " + paint("┌─ NAVI // margin " + "─" * max(1, min(width - 8, 86) - 19), PAL["pink"], dim=True))
+    for line in wrap_block(str(page.get("note", "")), max(42, min(width - 8, 86)) - 4, indent=""):
+        print("  " + paint("│ ", PAL["pink"], dim=True) + paint(line, PAL["pink"]))
+    print("  " + paint("└" + "─" * max(1, max(42, min(width - 8, 86)) - 2), PAL["pink"], dim=True))
+    print()
+    print(paint("  lain-copybook list  ·  lain-copybook N  ·  lain-copybook status", PAL["overlay0"], dim=True))
+    print()
+
+
+def main(argv):
+    data = load_data("copybook")
+    pages = data["pages"]
+    total = len(pages)
+    key = "copybook"
+    started, read, _ = load_state(key)
+    existed = os.path.exists(state_path(key))
+    unlocked = unlocked_count(started, total)
+    if not existed:
+        save_state(key, started, read)
+    args = [a for a in argv if a not in ("--voice", "--read-aloud", "--read")]
+    voice = len(args) != len(argv)
+    cmd = args[0] if args else "next"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd in ("list", "ls"):
+        print()
+        print(paint("  THE BORROWED LINE // PAGES", PAL["blue"], bold=True))
+        print(paint(f"  arrived: {unlocked}/{total}   read: {len(read)}   no streak is kept.", PAL["overlay0"], dim=True))
+        print()
+        for i, p in enumerate(pages, 1):
+            if i > unlocked:
+                print(paint(f"  {i:02d}  not copied yet   —", PAL["overlay0"], dim=True))
+            else:
+                st = "read  " if i in read else "unread"
+                print(paint(f"  {i:02d}  ", PAL["overlay0"]) + paint(st, PAL["overlay0"] if i in read else PAL["green"]) +
+                      paint(f"  Week {p.get('week', i)} — {p.get('heading', '')}", PAL["text"] if i not in read else PAL["subtext0"]))
+        print()
+        return 0
+    if cmd in ("status", "info"):
+        nights = (dt.date.today() - started).days
+        due = ""
+        if unlocked < total:
+            due = f"   next page: {(started + dt.timedelta(days=nights + 1)).isoformat()}"
+        print(f"\n  opened first: {started.isoformat()}   nights elapsed: {nights}")
+        print(f"  pages arrived: {unlocked}/{total}   read: {len(read)}/{total}{due}\n")
+        return 0
+    if cmd in ("next", "open", "read"):
+        unread = [(i, p) for i, p in enumerate(pages, 1) if i <= unlocked and i not in read]
+        if not unread:
+            print()
+            if unlocked < total:
+                due = (started + dt.timedelta(days=(dt.date.today() - started).days + 1)).isoformat()
+                print(paint(f"  No new page tonight. The next one is due on {due}.", PAL["yellow"]))
+            else:
+                print(paint("  The copybook is full. Earlier pages are still here.", PAL["yellow"]))
+            print()
+            return 0
+        idx, page = unread[0]
+    else:
+        token = cmd[1:] if cmd.startswith("#") else cmd
+        if not token.isdigit():
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
+        idx = int(token)
+        if not 1 <= idx <= total:
+            print(f"lain-copybook: there is no page {idx}", file=sys.stderr)
+            return 1
+        page = pages[idx - 1]
+        if idx > unlocked:
+            due = (started + dt.timedelta(days=idx - 1)).isoformat()
+            print(paint(f"  Page {idx} has not been copied yet. It is due on {due}.", PAL["yellow"]))
+            return 1
+    render(page, total, idx, data)
+    if idx not in read:
+        read.add(idx)
+        save_state(key, started, read)
+    if voice:
+        speak(f"Week {page.get('week', idx)}. {page.get('heading', '')}. {page.get('meaning', '')} {page.get('note', '')}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

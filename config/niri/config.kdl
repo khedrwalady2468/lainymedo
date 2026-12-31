@@ -194,6 +194,8 @@ blur {
 
 spawn-at-startup "lain-splash"
 spawn-at-startup "serpantinumd" "start"
+// Portals and tray apps are systemd user services; give them the graphical session env.
+spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP >/dev/null 2>&1 || true"
 
 // BitChord in background (guarded against missing binary & duplicate launch).
 spawn-sh-at-startup "if [ -x \"$HOME/.local/bin/bitchord-desktop-revived\" ] && ! pgrep -f '[b]itchord-desktop-revived/bin/BitChord' >/dev/null 2>&1; then \"$HOME/.local/bin/bitchord-desktop-revived\" --background; fi"

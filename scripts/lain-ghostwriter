@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""lain-ghostwriter — NAVI writes a letter for you, from three fixed subjects.
+
+    lain-ghostwriter                 choose a subject, then a letter
+    lain-ghostwriter list            show the three subjects
+    lain-ghostwriter topic [N|id]    show the three letters for a subject
+    lain-ghostwriter --name NAME     keep a pseudonym for the signature (optional)
+    lain-ghostwriter status          what has been written so far
+
+All letters are pre-written in story/ideas/ghostwriter.json. Nothing is
+generated at runtime, nothing is sent, no files of yours are read. Use a
+pseudonym if you sign one; never your real name.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import (PAL, box_header, cols, load_data, load_state, paint, save_state,  # noqa: E402
+                        state_path, wrap_block)
+
+KEY = "ghostwriter"
+
+
+def show_letter(topic, letter, name, total_letters):
+    box_header("ANNEX 7 // THE GHOSTWRITER", f"[ {topic['name']} ]")
+    print()
+    print(paint("  " + str(letter.get("title", "")), PAL["blue"], bold=True))
+    print(paint("  " + "─" * max(10, cols() - 4), PAL["overlay0"], dim=True))
+    paras = [p for p in str(letter.get("body", "")).split("\n\n") if p.strip()]
+    paras.append("\nSigned, " + (name or "someone who was here") + ".")
+    for para in paras:
+        for line in wrap_block(para, cols() - 4):
+            print(paint(line or "", PAL["text"]))
+        print()
+    if letter.get("navi"):
+        print("  " + paint("┌─ NAVI // margin " + "─" * max(1, min(cols() - 8, 86) - 19), PAL["pink"], dim=True))
+        for line in wrap_block(str(letter["navi"]), max(42, min(cols() - 8, 86)) - 4, indent=""):
+            print("  " + paint("│ ", PAL["pink"], dim=True) + paint(line, PAL["pink"]))
+        print("  " + paint("└" + "─" * max(1, max(42, min(cols() - 8, 86)) - 2), PAL["pink"], dim=True))
+        print()
+    print(paint("  not sent. kept in the outbox for you.  (no name needed; a pseudonym is enough)", PAL["overlay0"], dim=True))
+    print()
+
+
+def pick_topic(topics):
+    print()
+    box_header("ANNEX 7 // THE GHOSTWRITER", "[ THREE SUBJECTS ]")
+    print()
+    for i, t in enumerate(topics, 1):
+        print(paint(f"  {i}. ", PAL["yellow"]) + paint(t["name"], PAL["text"], bold=True))
+        print(paint(f"     {t.get('prompt', '')}", PAL["overlay0"], dim=True))
+    print()
+    while True:
+        try:
+            raw = input(paint("  choose 1-3 (or q to leave the desk) > ", PAL["blue"], bold=True)).strip().lower()
+        except EOFError:
+            print()
+            return None
+        if raw in ("q", "quit", "exit", ""):
+            print(paint("  You leave the pen where it is.", PAL["overlay0"], dim=True))
+            return None
+        if raw.isdigit() and 1 <= int(raw) <= len(topics):
+            return topics[int(raw) - 1]
+        for t in topics:
+            if raw in (t["id"], t["name"].lower()):
+                return t
+        print(paint("  (type 1, 2, 3 or q)", PAL["overlay0"], dim=True))
+
+
+def pick_letter(topic):
+    letters = topic.get("letters", [])
+    print()
+    print(paint("  " + topic["name"], PAL["blue"], bold=True))
+    for i, l in enumerate(letters, 1):
+        print(paint(f"  {i}. ", PAL["yellow"]) + paint(str(l.get("title", "")), PAL["text"]))
+    print()
+    while True:
+        try:
+            raw = input(paint("  choose a letter (1-3, q) > ", PAL["blue"], bold=True)).strip().lower()
+        except EOFError:
+            print()
+            return None
+        if raw in ("q", "quit", "exit", ""):
+            return None
+        if raw.isdigit() and 1 <= int(raw) <= len(letters):
+            return letters[int(raw) - 1]
+        print(paint("  (type 1, 2, 3 or q)", PAL["overlay0"], dim=True))
+
+
+def main(argv):
+    data = load_data_raw()
+    topics = data.get("topics", [])
+    if not topics:
+        print("lain-ghostwriter: the folder is empty", file=sys.stderr)
+        return 1
+    args = list(argv)
+    name = None
+    if "--name" in args:
+        i = args.index("--name")
+        if i + 1 < len(args):
+            name = args[i + 1]
+            args = args[:i] + args[i + 2:]
+        else:
+            args = args[:i]
+    started, read, extra = load_state(KEY, {"pseudonym": "", "written": []})
+    existed = os.path.exists(state_path(KEY))
+    pseudo = extra.get("pseudonym", "")
+    written = set(str(x) for x in extra.get("written", []))
+    if name is not None:
+        pseudo = name.strip()[:40]
+        save_state(KEY, started, set(), {"pseudonym": pseudo, "written": sorted(written)})
+        print(paint(f"  The office will sign as: {pseudo or '(no name)'}", PAL["green"]))
+    cmd = args[0] if args else "open"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd in ("list", "ls"):
+        print()
+        for i, t in enumerate(topics, 1):
+            print(f"  {i}. {t['name']}  ({len(t.get('letters', []))} letters)")
+        print()
+        return 0
+    if cmd in ("status", "info"):
+        total = sum(len(t.get("letters", [])) for t in topics)
+        print(f"\n  written and kept: {len(written)}/{total}   signed as: {pseudo or '(no name yet)'}")
+        print("  these letters are not sent. they are yours to read.\n")
+        return 0
+    if cmd == "topic" or cmd in [t["id"] for t in topics] or (cmd.isdigit() and 1 <= int(cmd) <= len(topics)):
+        if cmd == "topic":
+            sel = args[1] if len(args) > 1 else ""
+            topic = next((t for i, t in enumerate(topics, 1) if str(i) == sel or t["id"] == sel.lower()), None)
+        elif cmd.isdigit():
+            topic = topics[int(cmd) - 1]
+        else:
+            topic = next((t for t in topics if t["id"] == cmd.lower()), None)
+        if topic is None:
+            print(f"lain-ghostwriter: no subject '{cmd}'", file=sys.stderr)
+            return 1
+        letter = pick_letter(topic)
+        if letter is None:
+            return 0
+        show_letter(topic, letter, pseudo, len(topic.get("letters", [])))
+        key = f"{topic['id']}:{letter.get('title', '')}"
+        written.add(key)
+        save_state(KEY, started, set(), {"pseudonym": pseudo, "written": sorted(written)})
+        return 0
+    if cmd != "open":
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    topic = pick_topic(topics)
+    if topic is None:
+        return 0
+    letter = pick_letter(topic)
+    if letter is None:
+        return 0
+    show_letter(topic, letter, pseudo, len(topic.get("letters", [])))
+    key = f"{topic['id']}:{letter.get('title', '')}"
+    written.add(key)
+    save_state(KEY, started, set(), {"pseudonym": pseudo, "written": sorted(written)})
+    return 0
+
+
+def load_data_raw():
+    from lain_story import IDEAS_DIR
+    import json
+    with open(os.path.join(IDEAS_DIR, "ghostwriter.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

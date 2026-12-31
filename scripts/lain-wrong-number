@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""lain-wrong-number — a payphone in Annex 7 with no outside line.
+
+    lain-wrong-number            open the dial, type three digits
+    lain-wrong-number 519        dial a number directly
+    lain-wrong-number list       numbers already dialed
+    lain-wrong-number --voice    read the call aloud through lain-voice (optional)
+
+Every call is local fiction. No network, no real telephone, no microphone.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import (PAL, box_header, cols, load_data, load_state, paint, save_state,  # noqa: E402
+                        speak, wrap_block)
+
+KEY = "wrong-number"
+
+
+def find(entries, code):
+    return next((e for e in entries if str(e.get("code")) == code), None)
+
+
+def render(entry, entries, voice=False):
+    width = cols()
+    box_header("ANNEX 7 // WRONG NUMBER", f"[ {entry['code']} ]")
+    print()
+    print(paint("  " + str(entry.get("kind", "CALL")).upper(), PAL["green"], bold=True) +
+          paint("  //  ", PAL["overlay0"]) + paint(str(entry.get("title", "")), PAL["text"], bold=True))
+    print(paint("  " + "─" * max(10, width - 4), PAL["overlay0"], dim=True))
+    for para in str(entry.get("body", "")).split("\n\n"):
+        for line in wrap_block(para, width - 4):
+            print(paint(line or "", PAL["text"] if not line.startswith("  ") else PAL["subtext0"]))
+        print()
+    print(paint("  — click. —", PAL["overlay0"], dim=True))
+    print(paint("  dial again  ·  list  ·  quit", PAL["overlay0"], dim=True))
+    print()
+    if voice:
+        speak(f"{entry.get('title', '')}. {entry.get('body', '')}")
+
+
+def dial(entries, code, read, voice=False):
+    entry = find(entries, code)
+    print()
+    if entry is None:
+        print(paint(f"  {code}  ·  the line is dead.", PAL["yellow"]))
+        print(paint("  Somewhere in the receiver, a phone rings in a room with no one in it.", PAL["overlay0"], dim=True))
+        print()
+        return read
+    print(paint(f"  dialing {code} …", PAL["overlay0"], dim=True))
+    render(entry, entries, voice)
+    read.add(code)
+    save_state(KEY, STATE[0], set(), {"dialed": sorted(read)})
+    return read
+
+
+def main(argv):
+    global STATE
+    data = load_data("wrong-number")
+    entries = data["entries"]
+    started, _, extra = load_state(KEY, {"dialed": []})
+    read = {str(c).zfill(3) for c in extra.get("dialed", []) if str(c).strip().isdigit()}
+    STATE = (started, read)
+    voice = any(a in argv for a in ("--voice", "--read-aloud", "--read"))
+    args = [a for a in argv if a not in ("--voice", "--read-aloud", "--read")]
+    cmd = args[0] if args else "dial"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd in ("list", "ls"):
+        print()
+        print(paint("  WRONG NUMBER // DIALED", PAL["blue"], bold=True))
+        print(paint("  the phone keeps no record of wrong numbers; it only remembers the ones that answered.", PAL["overlay0"], dim=True))
+        print()
+        for e in entries:
+            code = str(e["code"])
+            if code in read:
+                print(paint(f"  {code}  ", PAL["overlay0"]) + paint("answered", PAL["green"]) + paint(f"  {e.get('title', '')}", PAL["text"]))
+            else:
+                print(paint(f"  {code}  ", PAL["overlay0"]) + paint("unheard ", PAL["overlay0"], dim=True) + paint("  ???", PAL["overlay0"], dim=True))
+        print()
+        return 0
+    if cmd in ("status", "info"):
+        print(f"\n  numbers answered: {len(read & {str(e['code']) for e in entries})}/{len(entries)}")
+        print("  there is no wrong number. only numbers you have not tried yet.\n")
+        return 0
+    if cmd != "dial" and cmd.isdigit():
+        return 0 if dial(entries, cmd, read, voice) is not None else 0
+    if cmd != "dial":
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    # Interactive dial.
+    print()
+    box_header("ANNEX 7 // WRONG NUMBER", "[ NO OUTSIDE LINE ]")
+    print(paint("  Pick up the handset. Dial three digits. Type 'list' or 'quit'.\n", PAL["subtext0"]))
+    while True:
+        try:
+            raw = input(paint("  dial > ", PAL["blue"], bold=True)).strip()
+        except EOFError:
+            print()
+            return 0
+        if raw in ("q", "quit", "exit"):
+            print(paint("  handset returned to the cradle.", PAL["overlay0"], dim=True))
+            return 0
+        if raw in ("l", "list", "ls"):
+            for e in entries:
+                code = str(e["code"])
+                tag = "answered" if code in read else "unheard"
+                print(paint(f"    {code}  {tag}", PAL["green"] if code in read else PAL["overlay0"]) +
+                      (paint(f"  {e.get('title', '')}", PAL["subtext0"]) if code in read else ""))
+            print()
+            continue
+        if raw in ("h", "help", "?"):
+            print(paint("    type three digits (000–999) and press Enter. 'list' shows what you have heard. 'quit' hangs up.", PAL["subtext0"]))
+            print()
+            continue
+        code = raw[-3:] if len(raw) >= 3 else raw
+        if not code.isdigit() or len(code) != 3:
+            print(paint("  the dial only takes three digits.", PAL["yellow"]))
+            continue
+        read = dial(entries, code, read, voice)
+
+
+STATE = None
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

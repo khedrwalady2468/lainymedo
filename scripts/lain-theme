@@ -71,7 +71,10 @@ def write_owned(path, content, comment="#"):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     backup_if_unowned(path)
     if MARKER not in content[:256]:
-        content = f"{comment} {MARKER} — do not edit; rewritten on layer switch\n" + content
+        if comment == "/*":
+            content = f"/* {MARKER} — do not edit; rewritten on layer switch */\n" + content
+        else:
+            content = f"{comment} {MARKER} — do not edit; rewritten on layer switch\n" + content
     atomic_write(path, content)
 
 

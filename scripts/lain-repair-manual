@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""lain-repair-manual — THE REPAIR MANUAL, a quiet daily serial from Annex 7.
+
+    lain-repair-manual [next|N|list|status]
+
+One entry arrives per night from first open. No sound by default, no network,
+no reading of your files, no streak, no request to come back.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import run_linear  # noqa: E402
+
+if __name__ == "__main__":
+    try:
+        sys.exit(run_linear('repair-manual', sys.argv[1:], 'lain-repair-manual'))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

@@ -113,28 +113,108 @@ def load_state():
     today = dt.date.today()
     started = today
     read = set()
+    replies = {}
     try:
         with open(STATE_FILE, encoding="utf-8") as f:
             raw = json.load(f)
         started = dt.date.fromisoformat(str(raw.get("started", "")))
         read = {int(x) for x in raw.get("read", []) if str(x).isdigit()}
+        if isinstance(raw.get("replies"), dict):
+            replies = {str(k): str(v) for k, v in raw["replies"].items()}
     except Exception:
         pass
-    return started, read
+    return started, read, replies
 
 
-def save_state(started, read):
+def save_state(started, read, replies=None):
     os.makedirs(STATE_DIR, exist_ok=True)
     data = {"started": started.isoformat(), "read": sorted(read)}
+    if replies:
+        data["replies"] = replies
     fd, tmp = tempfile.mkstemp(prefix=".dead-letters-", dir=STATE_DIR)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+            json.dump(data, f, indent=2, ensure_ascii=False)
             f.write("\n")
         os.replace(tmp, STATE_FILE)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
+
+
+REPLY_QUESTIONS = [
+    ("What is something you miss that is not a person?", "I wrote your line in the ledger. I did not add a name. Some things arrive without one and are still complete."),
+    ("If you wrote to an old house, what would you say?", "I will keep that sentence in the top drawer with the others. It will stay dry."),
+    ("What do you do with letters you cannot bring yourself to send?", "I do not know what to do with them either. I have put your answer beside the outbox. They can keep each other company."),
+    ("What is one thing you wish someone had kept?", "I have kept it. Not the thing. The sentence about the thing. I think that is how the office keeps most things."),
+    ("What would you want the office to remember about tonight?", "I will remember the line you wrote. I will not repeat it to anyone. It is yours."),
+]
+BLANK_BRANCH = "The notebook is empty. That is also a reply. I have turned the page so the blank has somewhere to sit."
+
+
+def cmd_reply(started, read, replies):
+    read_count = len(read & set(range(1, 1000)))
+    unlocked = min(len(REPLY_QUESTIONS), read_count // 4)
+    print()
+    print(paint("  THE CORRESPONDENCE // THE OFFICE NOTEBOOK", PAL["blue"], bold=True))
+    print(paint("  a line is optional. an empty line is also an answer. nothing is analyzed or sent.", PAL["overlay0"], dim=True))
+    print()
+    if replies:
+        for qid in sorted(replies, key=lambda x: int(x) if str(x).isdigit() else 0):
+            qi = int(qid) - 1
+            if not 0 <= qi < len(REPLY_QUESTIONS):
+                continue
+            q, _ = REPLY_QUESTIONS[qi]
+            ans = replies[qid].strip()
+            print(paint(f"  Q{qi + 1}: {q}", PAL["subtext0"]))
+            if ans:
+                print(paint(f"  you wrote: {ans}", PAL["yellow"]))
+            else:
+                print(paint("  you left it blank. " + BLANK_BRANCH, PAL["pink"]))
+            print()
+    next_q = None
+    for i in range(1, unlocked + 1):
+        if str(i) not in replies:
+            next_q = i
+            break
+    if unlocked == 0:
+        print(paint("  The notebook is still sealed. Four letters have to arrive before the office leaves a question in the tray.", PAL["yellow"]))
+        print()
+        return 0
+    if next_q is None:
+        if unlocked < len(REPLY_QUESTIONS):
+            need = unlocked * 4 + 4
+            print(paint(f"  No new question yet. {need - read_count} more letter(s) before the next one is left in the tray.", PAL["overlay0"], dim=True))
+            print()
+            return 0
+        print(paint("  All five questions have been answered or left blank. The notebook is full, and it does not mind.", PAL["overlay0"], dim=True))
+        print()
+        return 0
+    q, note = REPLY_QUESTIONS[next_q - 1]
+    print(paint(f"  Q{next_q}: {q}", PAL["blue"], bold=True))
+    print(paint("  (write one line, or press Enter to leave it blank — both are kept)", PAL["overlay0"], dim=True))
+    try:
+        ans = input(paint("  > ", PAL["yellow"], bold=True)).strip()[:240]
+    except EOFError:
+        print()
+        print(paint("  The line stays open. The question will wait.", PAL["overlay0"], dim=True))
+        print()
+        return 0
+    replies[str(next_q)] = ans
+    save_state(started, read, replies)
+    print()
+    if ans:
+        for line in wrap_block(ans, cols() - 8):
+            print(paint("  wrote: " + line.strip(), PAL["yellow"]))
+    else:
+        print(paint("  " + BLANK_BRANCH, PAL["pink"]))
+    print()
+    print("  " + paint("┌─ NAVI // margin " + "─" * max(1, min(cols() - 8, 86) - 19), PAL["pink"], dim=True))
+    for line in wrap_block(note, max(42, min(cols() - 8, 86)) - 4, indent=""):
+        print("  " + paint("│ ", PAL["pink"], dim=True) + paint(line, PAL["pink"]))
+    print("  " + paint("└" + "─" * max(1, max(42, min(cols() - 8, 86)) - 2), PAL["pink"], dim=True))
+    print()
+    return 0
 
 
 def nights_elapsed(started):
@@ -348,18 +428,23 @@ def main(argv):
         print(__doc__.strip())
         return 0
 
-    started, read = load_state()
+    started, read, replies = load_state()
     state_existed = os.path.exists(STATE_FILE)
     nights = nights_elapsed(started)
     total = len(entries)
     unlocked = min(total, nights + 1)
     if not state_existed:
-        save_state(started, read)
+        save_state(started, read, replies)
 
     cmd = args[0] if args else "next"
 
     if cmd in ("manual", "field-manual", "fieldmanual"):
+        if "--blank" in args:
+            return run_blank_pages()
         return cmd_manual()
+
+    if cmd in ("reply", "replies", "correspondence"):
+        return cmd_reply(started, read, replies)
 
     if cmd in ("list", "trays", "ls"):
         return cmd_list(entries, unlocked, read)
@@ -408,12 +493,32 @@ def main(argv):
 
     if entry["_id"] not in read:
         read.add(entry["_id"])
-        save_state(started, read)
+        save_state(started, read, replies)
+
+    if replies and entry["_id"] % 4 == 0:
+        last = replies.get(str(entry["_id"] // 4))
+        if last is not None:
+            print()
+            if last.strip():
+                for line in wrap_block(f"NAVI's note: you wrote once, \"{last.strip()}\". I do not know what to reply to it. But I still keep it.", cols() - 8):
+                    print(paint("  " + line.strip(), PAL["pink"]))
+            else:
+                print(paint("  NAVI's note: the notebook page you left blank is still blank. I think that is a kind of answer too.", PAL["pink"]))
+            print()
 
     if voice:
         speak(f"{entry.get('title', '')}. {entry.get('body', '')}")
 
     return 0
+
+
+def run_blank_pages():
+    import subprocess
+    helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lain-blank-pages")
+    if os.path.exists(helper):
+        return subprocess.run([helper] + [a for a in sys.argv[2:] if a != "--blank"]).returncode
+    print("lain-letters: blank pages helper missing", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

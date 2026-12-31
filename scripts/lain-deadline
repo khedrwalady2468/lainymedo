@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""lain-deadline — A Voice on the Dead Line. Audio only; nothing on screen.
+
+    lain-deadline          play the next message from the dead line
+    lain-deadline list     list the messages without playing
+    lain-deadline status   how many have been heard
+    lain-deadline N        replay message N
+
+Eight short original voice messages recorded through a simulated old phone
+line (mono OGG, low fixed level). They live locally in
+share/lain-themes/story/deadline/. Nothing runs at boot, no timer, no
+notification, no network. If lain-off is active, the office stays silent.
+Ctrl+C stops immediately. Missing a night costs nothing.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import PAL, paint, quiet_active, speak  # noqa: E402
+
+HOME = os.path.expanduser("~")
+AUDIO_DIR = os.path.join(HOME, ".local/share/lain-themes/story/deadline")
+STATE_DIR = os.path.join(HOME, ".local/state/lainymedo")
+STATE_FILE = os.path.join(STATE_DIR, "deadline.json")
+TEXTS_FILE = os.path.join(AUDIO_DIR, "messages.json")
+
+
+def load_messages():
+    try:
+        with open(TEXTS_FILE, encoding="utf-8") as f:
+            msgs = json.load(f)
+        if isinstance(msgs, list):
+            return msgs
+    except Exception:
+        pass
+    return []
+
+
+def load_state():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return int(d.get("heard", 0)), [int(x) for x in d.get("played", [])]
+    except Exception:
+        pass
+    return 0, []
+
+
+def save_state(heard, played):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    tmp = STATE_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"heard": heard, "played": sorted(set(played))}, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, STATE_FILE)
+
+
+def play_file(path):
+    player = shutil.which("pw-play")
+    cmd = [player, "--volume=0.55", path] if player else ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", path]
+    try:
+        subprocess.run(cmd, check=False)
+        return 0
+    except KeyboardInterrupt:
+        return 130
+    except Exception:
+        print("lain-deadline: no audio player (pw-play/ffplay) available", file=sys.stderr)
+        return 1
+
+
+def main(argv):
+    msgs = load_messages()
+    if not msgs:
+        print("lain-deadline: no messages found (story/deadline/messages.json missing)", file=sys.stderr)
+        return 1
+    total = len(msgs)
+    args = list(argv)
+    cmd = args[0] if args else "next"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    heard, played = load_state()
+    if cmd in ("list", "ls"):
+        print()
+        print(paint("  A VOICE ON THE DEAD LINE", PAL["blue"], bold=True))
+        print(paint("  audio only. nothing on screen when it plays.", PAL["overlay0"], dim=True))
+        for i, m in enumerate(msgs, 1):
+            tag = "heard" if i <= heard else "unheard"
+            print(paint(f"  {i:02d}  {tag}  {m.get('seconds', '')} sec", PAL["overlay0"] if i > heard else PAL["subtext0"]))
+        print()
+        return 0
+    if cmd in ("status", "info"):
+        print(f"\n  messages heard in order: {heard}/{total}")
+        print("  nothing runs at boot. the line only speaks when you call it.\n")
+        return 0
+    if cmd == "next" or cmd == "play" or cmd == "open":
+        idx = min(heard, total - 1)
+        if heard >= total and cmd == "next":
+            print(paint("\n  You have heard all eight messages. Use 'lain-deadline N' to play one again.\n", PAL["yellow"]))
+            return 0
+    elif cmd.isdigit():
+        idx = int(cmd) - 1
+        if not 0 <= idx < total:
+            print(f"lain-deadline: no message {cmd}", file=sys.stderr)
+            return 1
+    else:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    msg = msgs[idx]
+    path = os.path.join(AUDIO_DIR, str(msg.get("file", "")))
+    if quiet_active():
+        print(paint("  The office is silent (lain-off is active). The line holds its message.", PAL["yellow"]))
+        return 0
+    if not os.path.exists(path):
+        print(f"lain-deadline: audio file missing: {os.path.basename(path)}", file=sys.stderr)
+        return 1
+    print(paint(f"  the line picks up…  [{idx + 1}/{total}]  (Ctrl+C stops)", PAL["overlay0"], dim=True))
+    rc = play_file(path)
+    if rc == 130:
+        print(paint("\n  handset returned to the cradle.", PAL["overlay0"], dim=True))
+        return 0
+    if rc == 0:
+        played.append(idx + 1)
+        if cmd == "next" or cmd == "play" or cmd == "open":
+            heard = max(heard, idx + 1)
+        save_state(heard, played)
+    return rc
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(0)

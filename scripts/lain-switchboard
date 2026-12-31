@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""lain-switchboard — one incoming call per night from Annex 7's dead line.
+
+    lain-switchboard             receive tonight's call
+    lain-switchboard list        calls that have arrived
+    lain-switchboard status      nights and how many calls were answered or left
+    lain-switchboard --voice     read the chosen branch aloud (if voice is on)
+
+Silent by default. No network, no microphone, no recording. Nothing is owed:
+letting a call ring is a real choice and the room keeps no score.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import (PAL, box_header, cols, load_data, load_state, paint, quiet_active,  # noqa: E402
+                        save_state, speak, unlocked_count, wrap_block)
+
+
+def show(entries, unlocked, read, data):
+    total = len(entries)
+    unread = [e for e in entries if e["_id"] <= unlocked and e["_id"] not in read]
+    if not unread:
+        print()
+        if unlocked < total:
+            print(paint("  The line is quiet tonight. Another call will arrive tomorrow.", PAL["yellow"]))
+        else:
+            print(paint("  The switchboard has no more calls in this record.", PAL["yellow"]))
+        print(paint("  You can still listen to earlier calls: lain-switchboard N", PAL["overlay0"], dim=True))
+        print()
+        return 0
+    entry = unread[0]
+    i = entry["_id"]
+    box_header("ANNEX 7 // THE SWITCHBOARD", f"[ {i:02d} / {total:02d} ]")
+    print()
+    print(paint("  INCOMING CALL", PAL["green"], bold=True) + paint("  //  ", PAL["overlay0"]) +
+          paint(str(entry.get("title", "")), PAL["text"], bold=True))
+    if entry.get("caller"):
+        print(paint(f"  caller: {entry['caller']}", PAL["overlay0"], dim=True))
+    print(paint("  " + "─" * max(10, cols() - 4), PAL["overlay0"], dim=True))
+    for line in wrap_block(str(entry.get("ring", "")), cols() - 4):
+        print(paint(line or "", PAL["subtext0"]))
+    print()
+    choice = None
+    while choice not in ("a", "l", "q"):
+        try:
+            raw = input(paint("  [a]nswer  /  [l]et it ring  /  [q]uit  > ", PAL["blue"], bold=True))
+        except EOFError:
+            print()
+            print(paint("  The call holds. Nothing was chosen; nothing was lost.", PAL["overlay0"], dim=True))
+            return 0
+        choice = raw.strip().lower()[:1]
+        if choice == "":
+            choice = "l" if False else None
+        if choice == "q":
+            print(paint("  You leave the handset off the hook. The call will be here when you return.", PAL["overlay0"], dim=True))
+            return 0
+        if choice not in ("a", "l"):
+            print(paint("  (a to answer, l to let it ring, q to come back later)", PAL["overlay0"], dim=True))
+    branch = entry.get("answer" if choice == "a" else "ignore", [])
+    print()
+    print(paint("  ── " + ("ANSWERED" if choice == "a" else "LET IT RING") + " ──", PAL["green"] if choice == "a" else PAL["subtext0"], bold=True))
+    for para in branch:
+        for line in wrap_block(str(para), cols() - 4):
+            print(paint(line or "", PAL["text"] if choice == "a" else PAL["subtext0"]))
+        print()
+    if entry.get("navi"):
+        note_w = max(42, min(cols() - 8, 86))
+        print("  " + paint("┌─ NAVI // margin " + "─" * max(1, note_w - 19), PAL["pink"], dim=True))
+        for line in wrap_block(str(entry["navi"]), note_w - 4, indent=""):
+            print("  " + paint("│ ", PAL["pink"], dim=True) + paint(line, PAL["pink"]))
+        print("  " + paint("└" + "─" * max(1, note_w - 2), PAL["pink"], dim=True))
+        print()
+    print(paint(f"  — call closed. [{i} of {total}]", PAL["overlay0"], dim=True))
+    print(paint("  lain-switchboard list  ·  lain-switchboard N  ·  lain-switchboard status", PAL["overlay0"], dim=True))
+    print()
+    read.add(i)
+    save_state("switchboard", *STATE)
+    if os.environ.get("LAIN_SWITCHBOARD_VOICE") == "1" or "--voice" in sys.argv[1:]:
+        speak(f"{entry.get('title', '')}. " + " ".join(str(x) for x in branch))
+    return 0
+
+
+def index(entries, unlocked, read, data):
+    print()
+    print(paint("  THE SWITCHBOARD // CALLS", PAL["blue"], bold=True))
+    print(paint(f"  arrived: {unlocked}/{len(entries)}   closed: {len(read)}   no score is kept.", PAL["overlay0"], dim=True))
+    print()
+    for e in entries:
+        i = e["_id"]
+        if i > unlocked:
+            print(paint(f"  {i:02d}  ringing later   —", PAL["overlay0"], dim=True))
+        else:
+            st = "closed" if i in read else "waiting"
+            col = PAL["overlay0"] if i in read else PAL["green"]
+            print(paint(f"  {i:02d}  ", PAL["overlay0"]) + paint(st, col) + paint(f"   {e.get('title', '')}", PAL["text"]))
+    print()
+    return 0
+
+
+def main(argv):
+    global STATE
+    data = load_data("switchboard")
+    entries = data["entries"]
+    started, read, _ = load_state("switchboard")
+    from lain_story import state_path
+    existed = os.path.exists(state_path("switchboard"))
+    total = len(entries)
+    unlocked = unlocked_count(started, total)
+    STATE = (started, read)
+    if not existed:
+        save_state("switchboard", started, read)
+    args = [a for a in argv if a not in ("--voice", "--read-aloud", "--read")]
+    cmd = args[0] if args else "next"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd in ("list", "ls"):
+        return index(entries, unlocked, read, data)
+    if cmd in ("status", "info"):
+        nights = (dt.date.today() - started).days
+        due = ""
+        if unlocked < total:
+            due = f"   next call: {(started + dt.timedelta(days=nights + 1)).isoformat()}"
+        print(f"\n  opened first: {started.isoformat()}   nights elapsed: {nights}")
+        print(f"  calls arrived: {unlocked}/{total}   closed: {len(read)}/{total}{due}")
+        print("  no score is kept.\n")
+        return 0
+    if cmd in ("next", "open", "read"):
+        return show(entries, unlocked, read, data)
+    token = cmd[1:] if cmd.startswith("#") else cmd
+    if not token.isdigit():
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    wanted = int(token)
+    entry = next((e for e in entries if e["_id"] == wanted), None)
+    if entry is None:
+        print(f"lain-switchboard: no call numbered {wanted}", file=sys.stderr)
+        return 1
+    if wanted > unlocked:
+        due = (started + dt.timedelta(days=wanted - 1)).isoformat()
+        print(paint(f"  Call {wanted:02d} has not arrived yet. It is due on {due}.", PAL["yellow"]))
+        return 1
+    # Re-read a closed call: show both branches and its margin note.
+    box_header("ANNEX 7 // THE SWITCHBOARD", f"[ {wanted:02d} / {total:02d} ]")
+    print()
+    print(paint("  CALL RECORD", PAL["blue"], bold=True) + paint("  //  ", PAL["overlay0"]) + paint(str(entry.get("title", "")), PAL["text"], bold=True))
+    print(paint(f"  caller: {entry.get('caller', 'unknown')}", PAL["overlay0"], dim=True))
+    print()
+    for label, key in (("IF ANSWERED", "answer"), ("IF LEFT TO RING", "ignore")):
+        print(paint("  ── " + label + " ──", PAL["subtext0"], bold=True))
+        for para in entry.get(key, []):
+            for line in wrap_block(str(para), cols() - 4):
+                print(paint(line or "", PAL["subtext0"]))
+            print()
+    if entry.get("navi"):
+        for line in wrap_block(str(entry["navi"]), cols() - 8):
+            print(paint("  │ " + line, PAL["pink"]))
+    print()
+    return 0
+
+
+STATE = None
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

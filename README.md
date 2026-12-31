@@ -195,6 +195,19 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-letters [next\|N\|list\|status\|manual]` | مكتب الرسائل الميتة: رسالة جديدة كل ليلة، أو إعادة قراءة، أو الدليل |
 | `lain-letters --voice` | قراءة الرسالة التالية بصوت NAVI (لو الصوت مش مقفول بـ `lain-off`) |
 | `lain-off` / `lain-on` / `lain-off --status` | سكوت كامل لكل طبقات Lain / الرجوع / الحالة |
+| `lain-letters reply` | دفتر الردود: سؤال اختياري بعد كل 4 رسايل؛ سطر واحد أو تركه فاضي |
+| `lain-letters manual --blank` / `lain-blank-pages` | الصفحات الفاضية من الدليل، صفحة كل أسبوع |
+| `lain-lexicon` · `lain-errors` · `lain-second-desk` · `lain-house-rules` | حكايات يومية قصيرة: قاموس NAVI، كتاب الأخطاء، المكتب التاني، قواعد البيت |
+| `lain-unread` · `lain-repair-manual` · `lain-guestbook` · `lain-late-reply` | اللي اتقراش · دليل الإصلاح (20 خطوة) · دفتر الزوار · الرد المتأخر |
+| `lain-unplugged` · `lain-field-guide` · `lain-checklist` · `lain-quiet-hours` | اللي فصلوا · دليل الحشرات الآلية · قائمة الحارس · مقالات الانتظار |
+| `lain-switchboard` | لوحة التوصيل: مكالمة كل ليلة، ترد أو تسيبها ترن |
+| `lain-wrong-number [3 digits]` | تليفون قديم من غير خط خارجي: 10 أرقام |
+| `lain-copies [copy\|N\|reset]` | قصيدة بتتنسخ 15 مرة، كل نسخة بتفقد شوية |
+| `lain-annex` | طرفية 1998 بشجرة ملفات خيالية (أوامر محدودة، مفيش shell حقيقي) |
+| `lain-ghostwriter [--name NAME]` | NAVI يكتب رسالة بالنيابة عنك (9 رسايل متكتبة؛ اسم مستعار اختياري) |
+| `lain-copybook` | الدفتر المستعار: NAVI بينسخ سطر شعر عربي، صفحة كل أسبوع |
+| `lain-night-watch [tick\|tail N]` | دفتر ليل المكتب: سطر صامت الساعة 03:17 لو الجهاز صاحي (timer؛ `lain-off` بيوقفه) |
+| `lain-deadline [N\|list\|status]` | صوت على الخط الميت: 8 رسايل صوتية محلية، صوت بس (Ctrl+C يوقف؛ `lain-off` بيسكّته) |
 | `lain-lock [--static\|--reauth\|--freeze]` | قفل الشاشة عبر Serpantinum مع fallback لـ swaylock |
 | `lain-wallpaper-rotate [--all] [list\|next\|prev\|set N\|hq-NN]` | تدوير/اختيار خلفيات HQ (أو الكل مع `--all`) |
 | `lain-sfx [name]` | تشغيل SFX من مكتبة Lain |

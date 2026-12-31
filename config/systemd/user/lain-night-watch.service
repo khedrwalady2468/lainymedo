@@ -1,0 +1,12 @@
+[Unit]
+Description=Write one silent line in Annex 7's night diary
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/lain-night-watch tick
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target

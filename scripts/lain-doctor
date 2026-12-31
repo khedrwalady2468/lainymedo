@@ -262,6 +262,30 @@ check(len(story_entries) == 28 and not story_bad, "story",
       f"story data incomplete/broken: {len(story_entries)} entries; {story_bad[:3]}", "WARN")
 manual_ok = os.path.exists(f"{story_dir}/manual.md") and os.path.getsize(f"{story_dir}/manual.md") > 1500
 check(manual_ok, "story", "Field Manual copy 3 present", "story/manual.md missing or too short")
+idea_files = sorted(glob.glob(f"{story_dir}/ideas/*.json"))
+idea_bad = []
+for jf in idea_files:
+    try:
+        d = json.load(open(jf, encoding="utf-8"))
+        if not isinstance(d, (dict, list)):
+            raise ValueError("not an object")
+        name = os.path.basename(jf)[:-5]
+        if name not in ("copies", "copybook", "ghostwriter", "annex"):
+            n = len(d.get("entries", d.get("pages", []))) if isinstance(d, dict) else len(d)
+            if n < 6:
+                raise ValueError(f"too few entries: {n}")
+    except Exception as e:
+        idea_bad.append(f"{os.path.basename(jf)}: {str(e)[:50]}")
+check(len(idea_files) >= 18 and not idea_bad, "story",
+      f"Annex 7 idea stories: {len(idea_files)} JSON collections",
+      f"idea story data missing/broken: {len(idea_files)} files; {idea_bad[:3]}", "WARN")
+deadline_dir = f"{story_dir}/deadline"
+deadline_ok = os.path.exists(f"{deadline_dir}/messages.json") and len(glob.glob(f"{deadline_dir}/msg-*.ogg")) == 8
+check(deadline_ok, "story", "A Voice on the Dead Line: 8 local OGG messages present",
+      "story/deadline audio missing or incomplete", "WARN")
+nw_timer = f"{HOME}/.config/systemd/user/lain-night-watch.timer"
+check(os.path.exists(nw_timer), "story", "Night Watch timer unit installed (03:17, silent)",
+      "Night Watch timer unit missing (lain-night-watch.timer)", "WARN")
 quiet_flag = f"{HOME}/.local/state/lainymedo/quiet"
 check(not os.path.exists(quiet_flag), "silence", "lain-off is not active (desktop audible/visible)",
       "lain-off silence flag is active (run: lain-on to reopen)", "WARN")
@@ -356,7 +380,12 @@ else:
 # --- scripts / identity -----------------------------------------------------
 for exe in ("lain-theme", "lain-theme-apps.py", "lain-themes-build.py", "lain-splash", "lain-voice", "lain-voice-tts-install",
             "lain-layers", "lain-wallpaper-rotate", "lainymedo", "lain-grub-install", "lain-sddm-install", "lain-sfx", "lain-music",
-            "lain-lock", "lain-wired", "lain-letters", "lain-off", "lain-on"):
+            "lain-lock", "lain-wired", "lain-letters", "lain-off", "lain-on", "lain_story.py",
+            "lain-annex", "lain-copies", "lain-copybook", "lain-switchboard", "lain-wrong-number",
+            "lain-lexicon", "lain-errors", "lain-second-desk", "lain-house-rules", "lain-unread",
+            "lain-repair-manual", "lain-guestbook", "lain-late-reply", "lain-unplugged", "lain-field-guide",
+            "lain-checklist", "lain-quiet-hours", "lain-ghostwriter", "lain-blank-pages",
+            "lain-deadline", "lain-night-watch"):
     p = f"{HOME}/.local/bin/{exe}"
     check(os.path.exists(p) and os.access(p, os.X_OK), "scripts", f"{exe} executable", f"{exe} missing/not executable")
 

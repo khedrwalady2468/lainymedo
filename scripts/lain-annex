@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""lain-annex — a made-up 1998 terminal with its own file tree.
+
+    lain-annex            open the terminal (ls, cd, cat, look, help, quit)
+    lain-annex --tree     print the tree without opening files
+
+Everything lives in story/ideas/annex.json. The commands only know that file:
+there is no shell, no path escape, and no access to the real filesystem. A
+back room appears after seven nights.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import (IDEAS_DIR, PAL, box_header, cols, load_state, paint, save_state,  # noqa: E402
+                        wrap_block)
+
+KEY = "annex"
+
+
+def load_annex():
+    with open(os.path.join(IDEAS_DIR, "annex.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build_parents(nodes):
+    parent = {}
+    for pid, node in nodes.items():
+        for ch in node.get("children", []):
+            parent[ch] = pid
+    return parent
+
+
+def visible_children(nodes, pid, days):
+    out = []
+    for ch in nodes[pid].get("children", []):
+        node = nodes.get(ch)
+        if node is None:
+            continue
+        if days < int(node.get("unlock_day", 0)):
+            continue
+        out.append(ch)
+    return out
+
+
+def prompt_for(cwd):
+    return "annex7:~" + ("" if cwd == "~" else "/" + cwd) + "$ "
+
+
+def do_ls(nodes, cwd, days):
+    kids = visible_children(nodes, cwd, days)
+    if not kids:
+        print(paint("  (empty)", PAL["overlay0"], dim=True))
+        return
+    for ch in kids:
+        node = nodes[ch]
+        if node.get("type") == "dir":
+            print("  " + paint(ch + "/", PAL["blue"], bold=True))
+        else:
+            print("  " + paint(ch, PAL["text"]))
+    locked = [ch for ch in nodes[cwd].get("children", []) if ch not in kids]
+    if locked:
+        print(paint(f"  ({len(locked)} more will appear later)", PAL["overlay0"], dim=True))
+
+
+def do_cat(nodes, cwd, name, days):
+    kids = visible_children(nodes, cwd, days)
+    if name not in kids:
+        print(paint(f"  {name}: no such file here.", PAL["yellow"]))
+        return
+    node = nodes[name]
+    if node.get("type") == "dir":
+        print(paint(f"  {name} is a directory. try: cd {name}", PAL["yellow"]))
+        return
+    print()
+    print(paint("  ┌─ " + str(node.get("title", name)) + " " + "─" * max(2, cols() - len(str(node.get("title", name))) - 8), PAL["overlay0"], dim=True))
+    for para in str(node.get("body", "")).split("\n\n"):
+        for line in wrap_block(para, cols() - 8):
+            print("  " + paint(line or "", PAL["text"]))
+        print()
+    print(paint("  └" + "─" * max(10, cols() - 6), PAL["overlay0"], dim=True))
+    print()
+
+
+def do_cd(nodes, parent, cwd, name, days):
+    if name in ("", "~", "/", "home"):
+        return "~"
+    if name == "..":
+        return parent.get(cwd, "~")
+    kids = visible_children(nodes, cwd, days)
+    if name in kids and nodes[name].get("type") == "dir":
+        return name
+    if name.endswith("/") and name[:-1] in kids and nodes[name[:-1]].get("type") == "dir":
+        return name[:-1]
+    print(paint(f"  cd: no such room: {name}", PAL["yellow"]))
+    return cwd
+
+
+def tree_lines(nodes, pid, days, prefix="", is_root=True):
+    lines = []
+    if is_root:
+        lines.append("~")
+    kids = visible_children(nodes, pid, days)
+    for i, ch in enumerate(kids):
+        last = i == len(kids) - 1
+        branch = "└── " if last else "├── "
+        suffix = "/" if nodes[ch].get("type") == "dir" else ""
+        lines.append(prefix + branch + ch + suffix)
+        if nodes[ch].get("type") == "dir":
+            ext = "    " if last else "│   "
+            lines.extend(tree_lines(nodes, ch, days, prefix + ext, is_root=False))
+    return lines
+
+
+def one_shot(nodes, parent, days, cmd):
+    parts = cmd.split()
+    if not parts:
+        return None
+    c, rest = parts[0], parts[1:]
+    if c == "ls":
+        do_ls(nodes, "~", days)
+    elif c == "tree":
+        for line in tree_lines(nodes, "~", days):
+            print("  " + paint(line, PAL["subtext0"] if line.endswith("/") else PAL["text"]))
+    elif c == "cat" and rest:
+        do_cat(nodes, "~", rest[0], days)
+    elif c == "help":
+        print(paint("  commands: ls · cd <room> · cd .. · cat <file> · look · tree · help · quit", PAL["subtext0"]))
+    elif c == "quit":
+        return 0
+    else:
+        print(paint("  this terminal only knows rooms from the story. type: help", PAL["yellow"]))
+    return None
+
+
+def main(argv):
+    data = load_annex()
+    nodes = data["nodes"]
+    parent = build_parents(nodes)
+    started, _, extra = load_state(KEY, {"cwd": "~"})
+    days = max(0, (dt.date.today() - started).days)
+    from lain_story import state_path
+    if not os.path.exists(state_path(KEY)):
+        save_state(KEY, started, set(), {"cwd": "~"})
+    args = list(argv)
+    if args and args[0] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if args and args[0] == "--tree":
+        box_header(data["header"], f"[ NIGHT {days + 1} ]")
+        print()
+        for line in tree_lines(nodes, "~", days):
+            print("  " + paint(line, PAL["blue"] if line.endswith("/") else PAL["text"]))
+        if days < 7:
+            print(paint(f"  (a back room will appear in {7 - days} night(s))", PAL["overlay0"], dim=True))
+        print()
+        return 0
+    cwd = extra.get("cwd", "~")
+    if cwd not in nodes or nodes[cwd].get("type") != "dir" or days < int(nodes[cwd].get("unlock_day", 0)):
+        cwd = "~"
+    if args:
+        for cmd in args:
+            if cmd.startswith("cd "):
+                cwd = do_cd(nodes, parent, cwd, cmd[3:].strip(), days)
+            else:
+                try:
+                    rc = one_shot(nodes, parent, days, cmd)
+                except Exception:
+                    rc = None
+                if rc == 0:
+                    return 0
+        return 0
+    print()
+    box_header(data["header"], f"[ NIGHT {days + 1} ]")
+    print(paint("  " + data.get("subtitle", ""), PAL["overlay0"], dim=True))
+    print(paint("  type 'help' for the few commands this terminal knows; 'quit' to leave.\n", PAL["overlay0"], dim=True))
+    while True:
+        try:
+            raw = input(prompt_for(cwd)).strip()
+        except EOFError:
+            print()
+            return 0
+        if not raw:
+            continue
+        parts = raw.split()
+        c, rest = parts[0], parts[1:]
+        if c in ("q", "quit", "exit"):
+            save_state(KEY, started, set(), {"cwd": cwd})
+            print(paint("  terminal sleeps. the lamp stays on.", PAL["overlay0"], dim=True))
+            return 0
+        if c == "ls":
+            do_ls(nodes, cwd, days)
+        elif c == "look":
+            print("  " + paint(nodes[cwd].get("desc", "A room."), PAL["subtext0"]))
+        elif c == "pwd":
+            print("  annex7:~" + ("" if cwd == "~" else "/" + cwd))
+        elif c == "cd":
+            cwd = do_cd(nodes, parent, cwd, rest[0] if rest else "~", days)
+        elif c in ("cat", "open", "read"):
+            if not rest:
+                print(paint("  usage: cat <file>", PAL["yellow"]))
+            else:
+                do_cat(nodes, cwd, rest[0], days)
+        elif c in ("tree", "map"):
+            for line in tree_lines(nodes, cwd, days):
+                print("  " + paint(line, PAL["subtext0"] if line.endswith("/") else PAL["text"]))
+        elif c in ("h", "help", "?"):
+            print(paint("  ls              list this room\n  cd <room>       go into a room (cd .. to go back)\n  cat <file>      read a file\n  look            describe the room\n  tree            show the whole map\n  quit            leave the terminal", PAL["subtext0"]))
+        else:
+            print(paint(f"  {c}: the terminal does not know that command. this is not a real shell. type: help", PAL["yellow"]))
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

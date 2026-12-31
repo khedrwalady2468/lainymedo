@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""lain-copies — one poem copied thirteen times; each copy loses a little.
+
+    lain-copies             show the current copy beside the original
+    lain-copies copy        make the next copy (advance one generation)
+    lain-copies N           view generation N (0 = original, 12 = the last copy)
+    lain-copies status      where the copying has reached
+    lain-copies reset       start again from the original (the original is never lost)
+
+The original and every missing word are kept in story/ideas/copies.json. Nothing
+is generated at runtime, nothing is fetched, and no file of yours is touched.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import (PAL, box_header, cols, load_data, load_state, paint, save_state,  # noqa: E402
+                        wrap_block)
+
+KEY = "copies"
+
+
+def two_columns(left_title, left, right_title, right):
+    width = cols()
+    gap = 3
+    colw = max(20, (width - gap - 4) // 2)
+    print("  " + paint(left_title.ljust(colw), PAL["blue"], bold=True) + " " * gap +
+          paint(right_title, PAL["yellow"], bold=True))
+    print("  " + paint("─" * colw, PAL["overlay0"], dim=True) + " " * gap + paint("─" * colw, PAL["overlay0"], dim=True))
+    n = max(len(left), len(right))
+    for i in range(n):
+        lw = wrap_block(left[i] if i < len(left) else "", colw, indent="")
+        rw = wrap_block(right[i] if i < len(right) else "", colw, indent="")
+        for j in range(max(len(lw), len(rw))):
+            lt = lw[j] if j < len(lw) else ""
+            rt = rw[j] if j < len(rw) else ""
+            print("  " + paint(lt.ljust(colw), PAL["subtext0"] if i < len(left) else PAL["overlay0"]) +
+                  " " * gap + paint(rt, PAL["text"] if i < len(right) else PAL["overlay0"]))
+        print()
+
+
+def render(data, gen):
+    gens = data["generations"]
+    gen = max(0, min(gen, len(gens) - 1))
+    box_header(data.get("header", "ANNEX 7 // COPY OF A COPY"), f"[ COPY {gen:02d} / {len(gens) - 1:02d} ]")
+    print()
+    print(paint(f"  {data.get('subtitle', '')}", PAL["overlay0"], dim=True))
+    print()
+    two_columns("ORIGINAL (in the drawer)", data["original"], f"COPY {gen:02d}", gens[gen])
+    missing = sum(str(x).count("____") for x in gens[gen])
+    print(paint(f"  words gone from this copy: {missing}   ·   words lost in total: "
+                f"{sum(str(x).count('____') for g in gens for x in g) - sum(str(x).count('____') for x in gens[gen])}",
+                PAL["overlay0"], dim=True))
+    print(paint("  the original is kept. the copy is only what is left of it tonight.", PAL["overlay0"], dim=True))
+    print()
+
+
+def main(argv):
+    data = load_data("copies")
+    gens = data["generations"]
+    last = len(gens) - 1
+    started, _, extra = load_state(KEY, {"gen": 0})
+    try:
+        gen = max(0, min(last, int(extra.get("gen", 0))))
+    except Exception:
+        gen = 0
+    cmd = argv[0] if argv else "show"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd in ("status", "info"):
+        print(f"\n  copying has reached generation {gen} of {last}.")
+        print("  the original is still in the drawer. nothing is owed.\n")
+        return 0
+    if cmd in ("reset",):
+        save_state(KEY, started, set(), {"gen": 0})
+        print(paint("\n  The copying starts again from the original. The original was never gone.\n", PAL["yellow"]))
+        return 0
+    if cmd in ("copy", "next"):
+        if gen >= last:
+            print(paint("\n  There is nothing left to copy. The last copy is seven words and a room.\n", PAL["yellow"]))
+            return 0
+        gen += 1
+        save_state(KEY, started, set(), {"gen": gen})
+        render(data, gen)
+        return 0
+    if cmd in ("show", "view"):
+        render(data, gen)
+        return 0
+    if cmd.isdigit():
+        n = int(cmd)
+        if n > last:
+            print(f"lain-copies: there are only {last} copies plus the original", file=sys.stderr)
+            return 1
+        render(data, n)
+        return 0
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

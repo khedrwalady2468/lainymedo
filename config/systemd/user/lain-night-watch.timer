@@ -1,0 +1,11 @@
+[Unit]
+Description=Annex 7 night diary at 03:17 (silent, skipped if the machine is asleep)
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+AccuracySec=1min
+Persistent=false
+Unit=lain-night-watch.service
+
+[Install]
+WantedBy=timers.target

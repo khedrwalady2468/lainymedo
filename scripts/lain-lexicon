@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""lain-lexicon — NAVI'S LEXICON, a quiet daily serial from Annex 7.
+
+    lain-lexicon [next|N|list|status|--voice]
+
+One entry arrives per night from first open. No sound by default, no network,
+no reading of your files, no streak, no request to come back.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lain_story import run_linear  # noqa: E402
+
+if __name__ == "__main__":
+    try:
+        sys.exit(run_linear('lexicon', sys.argv[1:], 'lain-lexicon'))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

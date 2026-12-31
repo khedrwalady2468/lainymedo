@@ -1,0 +1,33 @@
+{
+  "title": "COPY OF A COPY",
+  "header": "ANNEX 7 // COPY OF A COPY",
+  "subtitle": "One poem, copied thirteen times. Each copy loses a little. The original is kept in the drawer.",
+  "command": "lain-copies",
+  "original": [
+    "At the edge of the room there is a door I do not open.",
+    "On the desk a lamp keeps a place for morning.",
+    "I have counted the chairs and there are two.",
+    "I have counted the voices and there is one.",
+    "The letter says: stay where the light can find you.",
+    "I fold it along the line where the paper is tired.",
+    "Outside, the street is learning to be dark.",
+    "I leave the lamp on. That is my whole reply."
+  ],
+  "generations": [
+    ["At the edge of the room there is a door I do not open.", "On the desk a lamp keeps a place for morning.", "I have counted the chairs and there are two.", "I have counted the voices and there is one.", "The letter says: stay where the light can find you.", "I fold it along the line where the paper is tired.", "Outside, the street is learning to be dark.", "I leave the lamp on. That is my whole reply."],
+    ["At the edge of the room there is a door I do not open.", "On the desk a lamp keeps a place for morning.", "I counted the chairs and there are two.", "I counted the voices and there is one.", "The letter says: stay where the light can find you.", "I fold it where the paper is tired.", "Outside, the street is learning to be dark.", "I leave the lamp on. That is my whole reply."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for morning.", "I counted the chairs and there are two.", "I counted the voices and there is one.", "The letter says: stay where the light can find you.", "I fold it where the paper is tired.", "Outside, the street is learning dark.", "I leave the lamp on. That is my whole reply."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for morning.", "I counted chairs and there are two.", "I counted voices and there is one.", "The letter says: stay where light can find you.", "I fold it where paper is tired.", "Outside, the street is learning dark.", "I leave the lamp on. That is my reply."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for morning.", "I counted chairs and there are two.", "I counted voices and there is one.", "The letter says: stay where light can find you.", "I fold it where paper is tired.", "Outside, the street is learning dark.", "I leave the lamp on. That is reply."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for morning.", "I counted chairs and there are two.", "I counted voices and there is one.", "The letter says: stay where light can find you.", "I fold it where paper is tired.", "Outside, the street is learning dark.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for morning.", "I counted chairs and there are two.", "I counted voices and there is one.", "The letter says: stay where light can find you.", "I fold it where paper is tired.", "Outside, the street is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for ____.", "I counted chairs and there are two.", "I counted voices and there is one.", "The letter says: stay where light can find you.", "I fold it where paper is tired.", "Outside, the street is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for ____.", "I counted chairs and there are ____.", "I counted voices and there is one.", "The letter says: stay where light can find you.", "I fold it where paper is ____.", "Outside, the street is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a door I do not open.", "On the desk a lamp keeps a place for ____.", "I counted chairs and there are ____.", "I counted voices and there is ____.", "The letter says: stay where light can find you.", "I fold it where paper is ____.", "Outside, the street is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a door I do not ____.", "On the desk a lamp keeps a place for ____.", "I counted chairs and there are ____.", "I counted voices and there is ____.", "The letter says: stay where light can find ____.", "I fold it where paper is ____.", "Outside, the street is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a door I do not ____.", "On the desk a lamp keeps a place for ____.", "I counted chairs and there are ____.", "I counted voices and there is ____.", "The letter says: stay where light can find ____.", "I fold it where ____ is ____.", "Outside, the ____ is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a ____ I do not ____.", "On the desk a lamp keeps a ____ for ____.", "I counted ____ and there are ____.", "I counted voices and there is ____.", "The letter says: stay where ____ can find ____.", "I fold it where ____ is ____.", "Outside, the ____ is learning ____.", "I leave the lamp on. That is ____."],
+    ["At the edge of the room a ____ I do not ____.", "On the desk a ____ keeps a ____ for ____.", "I counted ____ and there are ____.", "I counted ____ and there is ____.", "The letter says: stay where ____ can ____.", "I fold it where ____ is ____.", "Outside, the ____ is ____.", "I leave the lamp on. That is ____."],
+    ["room door I do not ____.", "desk lamp ____ for ____.", "I counted ____ and there are ____.", "I counted ____ and there is ____.", "letter says: stay where ____ can ____.", "I fold it where ____ is ____.", "Outside, the ____ is ____.", "I leave the lamp on. ____."]
+  ]
+}

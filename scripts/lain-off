@@ -29,10 +29,11 @@ SNAPSHOT = os.path.join(STATE_DIR, "pre-silence.json")
 SETTINGS = os.path.join(HOME, ".config/serpantinum/settings.json")
 SERPANTINUM = shutil.which("serpantinum")
 SYSTEMCTL = shutil.which("systemctl")
-UNITS = ("lain-ambient.service", "lain-wallpaper-rotate.timer")
+UNITS = ("lain-ambient.service", "lain-wallpaper-rotate.timer", "lain-night-watch.timer")
 SERVICE_NAMES = {
     "lain-ambient.service": "ambient music",
     "lain-wallpaper-rotate.timer": "wallpaper rotation",
+    "lain-night-watch.timer": "night diary (03:17)",
 }
 DEFAULT_OFF = {
     "lainTheme.crt": False,
