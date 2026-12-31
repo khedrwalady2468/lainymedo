@@ -669,7 +669,7 @@ binds {
     Mod+Alt+N hotkey-overlay-title="LAIN: Play notify SFX" { spawn "lain-sfx" "notify"; }
     Mod+Alt+T hotkey-overlay-title="LAIN: Open Layer picker" { spawn "lain-layers"; }
     Mod+Alt+Shift+T hotkey-overlay-title="LAIN: Random Layer" { spawn "lain-theme" "random"; }
-    Mod+Alt+W hotkey-overlay-title="LAIN: Next wallpaper" { spawn "lain-wallpaper-rotate" "next"; }
+    Mod+Alt+W hotkey-overlay-title="LAIN: Random wallpaper" { spawn "lain-wallpaper-rotate" "random"; }
     Mod+Alt+Shift+W hotkey-overlay-title="LAIN: Previous wallpaper" { spawn "lain-wallpaper-rotate" "prev"; }
     Mod+Alt+C hotkey-overlay-title="LAIN: Toggle CRT scanlines" { spawn "lain-theme" "crt" "toggle"; }
     Mod+Alt+V hotkey-overlay-title="LAIN: Speak current layer" { spawn "lain-voice" "layer"; }
