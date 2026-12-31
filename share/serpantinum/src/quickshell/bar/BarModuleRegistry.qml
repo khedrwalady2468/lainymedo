@@ -51,9 +51,16 @@ QtObject {
         "workspaces": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.name", "Workspaces") : "Workspaces",
             icon: "󰮯",
-            defaultVariant: "pills",
+            defaultVariant: "wired",
             face: "faces/workspaces/WorkspacesFace.qml",
             variants: {
+                "wired": {
+                    id: "wired",
+                    name: "Wired",
+                    desc: "Named Copland workspaces (01:WIRED .. 06:NOISE), square phosphor blocks",
+                    icon: "󰮯",
+                    face: "faces/workspaces/WiredFace.qml"
+                },
                 "pills": {
                     id: "pills",
                     name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.name.pills", "Pills") : "Pills",
@@ -279,7 +286,7 @@ QtObject {
 
         if (norm === "workspaces") {
             if (bs.workspacesStyle) return bs.workspacesStyle;
-            return "pills";
+            return "wired";
         }
         if (norm === "timedate") {
             if (bs.timeStyle) return bs.timeStyle;

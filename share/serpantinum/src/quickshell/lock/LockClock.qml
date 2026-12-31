@@ -154,7 +154,27 @@ Item {
             opacity: 0.80
         }
 
-        Item { Layout.preferredHeight: screenRoot.s(10) }
+        // Minimal idle signal indicator
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: screenRoot.s(6)
+            Rectangle {
+                Layout.preferredWidth: screenRoot.s(5)
+                Layout.preferredHeight: screenRoot.s(5)
+                color: screenRoot.greenColor
+                opacity: 0.85
+            }
+            Text {
+                text: "PROTOCOL: WIRED // STANDBY"
+                color: screenRoot.greenColor
+                font.family: ThemeBackend.fontLabel
+                font.pixelSize: screenRoot.s(9)
+                font.letterSpacing: 1.4
+                opacity: 0.8
+            }
+        }
+
+        Item { Layout.preferredHeight: screenRoot.s(4) }
 
         // Unlock trigger prompt
         Rectangle {

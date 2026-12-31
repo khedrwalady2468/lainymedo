@@ -29,16 +29,27 @@ p=data['palette']
 
 def atomic_write(path, text):
     parent=os.path.dirname(path) or '.'
-    os.makedirs(parent, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix='.lain-', dir=parent)
+    tmp = None
     try:
+        safe_makedirs(parent)
+        fd, tmp = tempfile.mkstemp(prefix='.lain-', dir=parent)
         with os.fdopen(fd, 'w') as f:
             f.write(text)
         os.replace(tmp, path)
+        return True
+    except OSError as e:
+        print(f'lain-theme-apps: skip {path} ({e})', file=sys.stderr)
+        return False
     finally:
-        if os.path.exists(tmp):
+        if tmp and os.path.exists(tmp):
             try: os.unlink(tmp)
             except OSError: pass
+
+def safe_makedirs(path):
+    try:
+        os.makedirs(path, exist_ok=True)
+    except OSError as e:
+        print(f'lain-theme-apps: skip dir {path} ({e})', file=sys.stderr)
 
 def _head(path, n=4096):
     try:
@@ -54,7 +65,7 @@ def backup_if_unowned(path):
     dest=os.path.join(APP_BACKUP, rel + '.orig')
     if not os.path.exists(dest):
         try:
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            safe_makedirs(os.path.dirname(dest))
             shutil.copy2(path, dest)
         except OSError:
             pass
@@ -68,27 +79,35 @@ def marker_line(kind='#'):
     return f'# {MARKER} — do not edit; rewritten on layer switch\n'
 
 def owned_write(path, content, kind='#'):
-    backup_if_unowned(path)
-    if MARKER not in content[:256]:
-        content = marker_line(kind) + content
-    atomic_write(path, content)
+    try:
+        backup_if_unowned(path)
+        if MARKER not in content[:256]:
+            content = marker_line(kind) + content
+        return atomic_write(path, content)
+    except Exception as e:
+        print(f'lain-theme-apps: skip {path} ({e})', file=sys.stderr)
+        return False
 
 def owned_edit(path, func, kind='#'):
-    if not os.path.exists(path):
+    try:
+        if not os.path.exists(path):
+            return False
+        backup_if_unowned(path)
+        old=open(path).read()
+        new=func(old)
+        if MARKER not in new[:256]:
+            new = marker_line(kind) + new
+        if new != old:
+            atomic_write(path, new)
+        return True
+    except Exception as e:
+        print(f'lain-theme-apps: skip {path} ({e})', file=sys.stderr)
         return False
-    backup_if_unowned(path)
-    old=open(path).read()
-    new=func(old)
-    if MARKER not in new[:256]:
-        new = marker_line(kind) + new
-    if new != old:
-        atomic_write(path, new)
-    return True
 
 def owned_copy(src, dst, kind='#'):
     try:
         owned_write(dst, open(src).read(), kind)
-    except OSError:
+    except Exception:
         pass
 
 # Opt-in Obsidian vault edits
@@ -103,7 +122,7 @@ def hexrgb(h): h=h.lstrip('#'); return tuple(int(h[i:i+2],16) for i in (0,2,4))
 
 # btop
 btop=f"{HOME}/.config/btop/themes/lain-active.theme"
-os.makedirs(os.path.dirname(btop),exist_ok=True)
+safe_makedirs(os.path.dirname(btop))
 owned_write(btop, f"""# Lain {data['label']}
 theme[main_bg]="{p['base']}"
 theme[main_fg]="{p['text']}"
@@ -152,7 +171,7 @@ btopconf=f"{HOME}/.config/btop/btop.conf"
 owned_edit(btopconf, lambda bc: re.sub(r'^color_theme\s*=.*$','color_theme = "lain-active"',bc,flags=re.M))
 
 # zathura
-os.makedirs(f"{HOME}/.config/zathura",exist_ok=True)
+safe_makedirs(f"{HOME}/.config/zathura")
 owned_write(f"{HOME}/.config/zathura/zathurarc", f"""set default-bg "{p['base']}"
 set default-fg "{p['text']}"
 set statusbar-bg "{p['mantle']}"
@@ -178,7 +197,7 @@ set font "Departure Mono 12"
 """)
 
 # rofi
-os.makedirs(f"{HOME}/.config/rofi",exist_ok=True)
+safe_makedirs(f"{HOME}/.config/rofi")
 owned_write(f"{HOME}/.config/rofi/lain-theme.rasi", """* {
   bg: %s;
   bg-dark: %s;
@@ -193,19 +212,19 @@ owned_write(f"{HOME}/.config/rofi/lain-theme.rasi", """* {
   text-color: @fg;
   font: "Departure Mono 12";
 }
-window { width: 34%%; location: center; background-color: @bg; border: 2px; border-color: @accent; padding: 12px; children: [inputbar, message, listview]; }
-inputbar { background-color: @bg-dark; border: 1px; border-color: @accent; padding: 8px; children: [prompt, entry]; }
+window { width: 34%%; location: center; background-color: @bg; border: 1px; border-color: @accent; border-radius: 0px; padding: 12px; children: [inputbar, message, listview]; }
+inputbar { background-color: @bg-dark; border: 1px; border-color: @accent; border-radius: 0px; padding: 8px; children: [prompt, entry]; }
 prompt { text-color: @accent; padding: 0 10px 0 4px; }
 entry { text-color: @fg; background-color: transparent; }
-listview { lines: 10; spacing: 4px; columns: 1; background-color: @bg-dark; padding: 6px; border: 1px; border-color: @accent; }
-element { padding: 6px 8px; }
+listview { lines: 10; spacing: 4px; columns: 1; background-color: @bg-dark; padding: 6px; border: 1px; border-color: @accent; border-radius: 0px; }
+element { padding: 6px 8px; border-radius: 0px; }
 element normal.normal { background-color: transparent; text-color: @fg; }
 element selected.normal { background-color: @accent; text-color: @bg-dark; }
 element selected.active { background-color: @accent; text-color: @bg-dark; }
 element selected.urgent { background-color: @urgent; text-color: @bg-dark; }
 element-text { text-color: inherit; background-color: transparent; }
 element-text selected { text-color: @bg-dark; }
-message { background-color: @bg-alt; text-color: @pink; }
+message { background-color: @bg-alt; text-color: @pink; border-radius: 0px; }
 """ % (p['base'],p['crust'],p['surface0'],p['text'],p['subtext0'],p['blue'],p['pink'],p['yellow'],p['red']), 'css')
 rofi_cfg=f"{HOME}/.config/rofi/config.rasi"
 owned_write(rofi_cfg, '''configuration {
@@ -217,7 +236,7 @@ owned_write(rofi_cfg, '''configuration {
 ''', 'css')
 
 # fish syntax colors (fish reads these globals at startup)
-os.makedirs(f"{HOME}/.config/fish/conf.d",exist_ok=True)
+safe_makedirs(f"{HOME}/.config/fish/conf.d")
 fish_colors=f"{HOME}/.config/fish/conf.d/lain-colors.fish"
 owned_write(fish_colors, f"""# Lain {data['label']} — generated by lainymedo
 set -g fish_color_normal {p['text'].lstrip('#')}
@@ -246,14 +265,14 @@ set -g fish_color_history_current --bold
 """)
 
 # mako
-os.makedirs(f"{HOME}/.config/mako",exist_ok=True)
+safe_makedirs(f"{HOME}/.config/mako")
 owned_write(f"{HOME}/.config/mako/config", f"""background-color={p['surface0']}
 text-color={p['text']}
 border-color={p['blue']}
 progress-color=over {p['blue']}
 font=Departure Mono 12
 border-size=2
-border-radius=2
+border-radius=0
 default-timeout=5000
 width=380
 height=110
@@ -262,7 +281,7 @@ margin=10
 """)
 
 # dunst
-os.makedirs(f"{HOME}/.config/dunst",exist_ok=True)
+safe_makedirs(f"{HOME}/.config/dunst")
 owned_write(f"{HOME}/.config/dunst/dunstrc", f"""[global]
 font = Departure Mono 12
 width = 380
@@ -272,7 +291,7 @@ offset = 12x12
 frame_width = 2
 frame_color = "{p['blue']}"
 separator_color = frame
-corner_radius = 2
+corner_radius = 0
 padding = 14
 horizontal_padding = 14
 gap_size = 6
@@ -289,8 +308,65 @@ foreground = "{p['crust']}"
 frame_color = "{p['pink']}"
 """)
 
-# alacritty
-os.makedirs(f"{HOME}/.config/alacritty",exist_ok=True)
+# kitty (direct palette + Departure Mono; independent of matugen)
+kdir=f"{HOME}/.config/kitty"
+safe_makedirs(kdir)
+kitty_palette=f"""# Lain {data['label']} — generated by lainymedo
+foreground              {p['text']}
+background              {p['base']}
+selection_foreground    {p['crust']}
+selection_background    {p['blue']}
+
+cursor                  {p['blue']}
+cursor_text_color       {p['crust']}
+
+url_color               {p['teal']}
+
+active_border_color     {p['blue']}
+inactive_border_color   {p['surface1']}
+bell_border_color       {p['red']}
+
+active_tab_foreground   {p['crust']}
+active_tab_background   {p['blue']}
+inactive_tab_foreground {p['subtext0']}
+inactive_tab_background {p['surface1']}
+tab_bar_background      {p['base']}
+
+color0  {p['surface1']}
+color1  {p['red']}
+color2  {p['green']}
+color3  {p['yellow']}
+color4  {p['blue']}
+color5  {p['pink']}
+color6  {p['teal']}
+color7  {p['subtext0']}
+color8  {p['overlay0']}
+color9  {p['red']}
+color10 {p['green']}
+color11 {p['yellow']}
+color12 {p['sapphire']}
+color13 {p['pink']}
+color14 {p['teal']}
+color15 {p['text']}
+"""
+owned_write(f"{kdir}/colors.conf", kitty_palette)
+def _kitty_conf(kc):
+    kc=re.sub(r'(?m)^include\s+(?:~/\.config/kitty/|themes/)?(?:colors\.conf|serpantinum\.conf)\s*$', 'include ~/.config/kitty/colors.conf', kc)
+    if 'include ~/.config/kitty/colors.conf' not in kc:
+        kc=kc.rstrip('\n')+'\ninclude ~/.config/kitty/colors.conf\n'
+    for pat, rep in [
+        (r'^font_family\s+.*$', 'font_family      Departure Mono'),
+        (r'^bold_font\s+.*$', 'bold_font        Departure Mono'),
+        (r'^italic_font\s+.*$', 'italic_font      Departure Mono'),
+        (r'^bold_italic_font\s+.*$', 'bold_italic_font Departure Mono'),
+        (r'^font_size\s+.*$', 'font_size        15.0'),
+    ]:
+        if re.search(pat, kc, flags=re.M):
+            kc=re.sub(pat, rep, kc, flags=re.M)
+    return kc
+owned_edit(f"{kdir}/kitty.conf", _kitty_conf)
+
+# alacrittysafe_makedirs(f"{HOME}/.config/alacritty")
 owned_write(f"{HOME}/.config/alacritty/lain-colors.toml", f"""[colors.primary]
 background = "{p['base']}"
 foreground = "{p['text']}"
@@ -385,9 +461,33 @@ bright7={hc(p['text'])}
             fc=fc.rstrip('\n')+'\n\n'+foot_colors
         return fc
     owned_edit(footc, _foot)
+else:
+    hc=lambda c: c.lstrip('#')
+    foot_colors=f"""[colors-dark]
+cursor={hc(p['blue'])} {hc(p['crust'])}
+background={hc(p['base'])}
+foreground={hc(p['text'])}
+regular0={hc(p['surface1'])}
+regular1={hc(p['red'])}
+regular2={hc(p['green'])}
+regular3={hc(p['yellow'])}
+regular4={hc(p['blue'])}
+regular5={hc(p['pink'])}
+regular6={hc(p['teal'])}
+regular7={hc(p['subtext0'])}
+bright0={hc(p['overlay0'])}
+bright1={hc(p['red'])}
+bright2={hc(p['green'])}
+bright3={hc(p['yellow'])}
+bright4={hc(p['sapphire'])}
+bright5={hc(p['pink'])}
+bright6={hc(p['teal'])}
+bright7={hc(p['text'])}
+"""
+    owned_write(footc, "[main]\nfont=Departure Mono:size=13\nfont-bold=Departure Mono:size=13\nfont-italic=Departure Mono:size=13\nfont-bold-italic=Departure Mono:size=13\n\n" + foot_colors)
 
 # yazi
-os.makedirs(f"{HOME}/.config/yazi",exist_ok=True)
+safe_makedirs(f"{HOME}/.config/yazi")
 owned_write(f"{HOME}/.config/yazi/theme.toml", f"""[mgr]
 cwd = {{ fg = "{p['blue']}" }}
 hovered = {{ fg = "{p['crust']}", bg = "{p['blue']}" }}
@@ -413,7 +513,7 @@ value = {{ fg = "{p['text']}" }}
 
 # lazygit
 lg=f"{HOME}/.config/lazygit/config.yml"
-os.makedirs(os.path.dirname(lg),exist_ok=True)
+safe_makedirs(os.path.dirname(lg))
 owned_write(lg, f"""gui:
   theme:
     activeBorderColor:
@@ -528,7 +628,7 @@ if with_obsidian:
     for obsdir in glob.glob(f"{HOME}/Documents/*/.obsidian") + glob.glob(f"{HOME}/*/.obsidian") + glob.glob(f"{HOME}/Documents/*/*/.obsidian"):
         try:
             snipdir=os.path.join(obsdir,'snippets')
-            os.makedirs(snipdir, exist_ok=True)
+            safe_makedirs(snipdir)
             owned_write(os.path.join(snipdir,'lain-theme.css'), obs_snip, 'css')
             # enable the snippet in the vault's appearance.json (merge, never clobber)
             app=os.path.join(obsdir,'appearance.json')
@@ -548,7 +648,7 @@ owned_write(f"{ROOT}/obsidian-lain-snippet.css", obs_snip, 'css')
 
 # qt6ct
 qt6=f"{HOME}/.config/qt6ct/colors/lain.conf"
-os.makedirs(os.path.dirname(qt6),exist_ok=True)
+safe_makedirs(os.path.dirname(qt6))
 owned_write(qt6, f"""[ColorScheme]
 active_colors={p['text']}, {p['surface0']}, {p['surface1']}, {p['surface0']}, {p['base']}, {p['overlay0']}, {p['text']}, {p['text']}, {p['text']}, {p['base']}, {p['mantle']}, {p['crust']}, {p['blue']}, {p['crust']}, {p['blue']}, {p['pink']}, {p['surface0']}, {p['crust']}, {p['surface0']}, {p['text']}, {p['subtext0']}
 inactive_colors={p['subtext0']}, {p['surface0']}, {p['surface1']}, {p['surface0']}, {p['base']}, {p['overlay0']}, {p['subtext0']}, {p['subtext0']}, {p['subtext0']}, {p['base']}, {p['mantle']}, {p['crust']}, {p['surface2']}, {p['subtext0']}, {p['blue']}, {p['pink']}, {p['surface0']}, {p['crust']}, {p['surface0']}, {p['text']}, {p['subtext0']}
@@ -583,7 +683,7 @@ if os.path.exists(qt5ct):
 
 # save per-layer copies
 layer_apps=f"{ROOT}/{tid}/apps"
-os.makedirs(layer_apps,exist_ok=True)
+safe_makedirs(layer_apps)
 import shutil
 for src,name,kind in [(btop,'btop.theme','#'), (f"{HOME}/.config/zathura/zathurarc",'zathurarc','#'), (f"{HOME}/.config/rofi/lain-theme.rasi",'rofi.rasi','css'), (f"{HOME}/.config/yazi/theme.toml",'yazi-theme.toml','#'), (f"{HOME}/.config/alacritty/lain-colors.toml",'alacritty.toml','#')]:
     try:

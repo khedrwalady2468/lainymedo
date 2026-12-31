@@ -34,15 +34,30 @@ def run(cmd, check=False, cwd=None):
 
 def atomic_write(path, text):
     parent = os.path.dirname(path) or "."
-    os.makedirs(parent, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".lain-", dir=parent)
+    tmp = None
     try:
+        safe_makedirs(parent)
+        fd, tmp = tempfile.mkstemp(prefix=".lain-", dir=parent)
         with os.fdopen(fd, "w") as f:
             f.write(text)
         os.replace(tmp, path)
+        return True
+    except OSError as e:
+        print(f"Warning: could not write {path}: {e}", file=sys.stderr)
+        return False
     finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
+        if tmp and os.path.exists(tmp):
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+
+def safe_makedirs(path):
+    try:
+        os.makedirs(path, exist_ok=True)
+    except OSError as e:
+        print(f"Warning: could not create {path}: {e}", file=sys.stderr)
 
 
 def write_json(path, obj):
@@ -62,13 +77,13 @@ def backup_if_unowned(path):
     rel = os.path.relpath(path, HOME)
     dest = os.path.join(APP_BACKUP, rel + ".orig")
     if not os.path.exists(dest):
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        safe_makedirs(os.path.dirname(dest))
         shutil.copy2(path, dest)
 
 
 def write_owned(path, content, comment="#"):
     """Write a generated config file with an ownership marker."""
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    safe_makedirs(os.path.dirname(path) or ".")
     backup_if_unowned(path)
     if MARKER not in content[:256]:
         if comment == "/*":
@@ -94,7 +109,7 @@ def layer_sfx(tid, num):
     # Per-layer SFX are distinct variations (below); only fill in if missing.
     # Do not overwrite with the root master or all 13 layers sound identical.
     out = f"{SERP_ASSETS}/{tid}"
-    os.makedirs(out, exist_ok=True)
+    safe_makedirs(out)
     for name in ("click.wav", "notify.wav"):
         source = f"{SERP_ASSETS}/{name}"
         target = f"{out}/{name}"
@@ -218,11 +233,14 @@ def switch(tid, with_obsidian=False):
             source = f"{sfx_dir}/{src}"
         if not os.path.exists(source):
             continue
-        os.makedirs(os.path.dirname(target), exist_ok=True)
+        safe_makedirs(os.path.dirname(target))
         shutil.copy2(source, target)
 
     # --- Niri decorations + window/workspace colors --------------------------
-    patch_niri(data)
+    try:
+        patch_niri(data)
+    except Exception as e:
+        print(f"Warning: Niri theme update failed: {e}", file=sys.stderr)
 
     # --- kitty + fastfetch + cava via matugen (optional) ---------------------
     if shutil.which("matugen") and os.path.isdir(MATUGEN_DIR) and os.path.exists(f"{MATUGEN_DIR}/config-static.toml"):
@@ -233,7 +251,7 @@ def switch(tid, with_obsidian=False):
                 json.dump(data["synthetic"], f)
             run(["matugen", "-c", "config-static.toml", "json", synth], cwd=MATUGEN_DIR)
             if not cava_existed and os.path.isdir(f"{HOME}/.config/cava"):
-                os.makedirs(f"{HOME}/.local/state/lainymedo", exist_ok=True)
+                safe_makedirs(f"{HOME}/.local/state/lainymedo")
                 open(f"{HOME}/.local/state/lainymedo/matugen-created-cava", "w").close()
         finally:
             if os.path.exists(synth):
@@ -243,9 +261,12 @@ def switch(tid, with_obsidian=False):
 
     # --- kitty font/style (old NAVI/Lain terminal) ---------------------------
     kc = f"{HOME}/.config/kitty/kitty.conf"
-    if os.path.exists(kc):
+    try:
+        kt = open(kc).read() if os.path.exists(kc) else None
+    except OSError:
+        kt = None
+    if kt is not None:
         backup_if_unowned(kc)
-        kt = open(kc).read()
         repl = {
             r'^font_family\s+.*$': 'font_family      Departure Mono',
             r'^bold_font\s+.*$': 'bold_font        Departure Mono',
@@ -297,7 +318,7 @@ def switch(tid, with_obsidian=False):
 @define-color warning_fg_color {p['crust']};
 """
     for gtkdir in [f"{HOME}/.config/gtk-4.0", f"{HOME}/.config/gtk-3.0"]:
-        os.makedirs(gtkdir, exist_ok=True)
+        safe_makedirs(gtkdir)
         write_owned(f"{gtkdir}/gtk.css", gtk_css, "/*")
         # Breeze-named theme palette (used by the installed GTK theme)
         bmap = {
@@ -378,7 +399,7 @@ def switch(tid, with_obsidian=False):
 
     # --- Brave/Chromium theme extension (load unpacked once) ------------------
     bdir = f"{ROOT}/brave-theme-current"
-    os.makedirs(bdir, exist_ok=True)
+    safe_makedirs(bdir)
 
     def h2rgb(h):
         return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
@@ -423,8 +444,11 @@ def switch(tid, with_obsidian=False):
     bit_theme = f"{HOME}/.local/bin/lain-bitchord-theme"
     bit_jar = f"{HOME}/.local/opt/bitchord-desktop-revived/lib/app/lain-bitchord-override.jar"
     if os.path.exists(bit_theme) and os.path.exists(bit_jar):
-        subprocess.Popen([bit_theme, "apply", tid], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            subprocess.Popen([bit_theme, "apply", tid], stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError as e:
+            print(f"Warning: BitChord skin skipped: {e}", file=sys.stderr)
 
     # NAVI state files: startup splash descriptor + terminal greeting
     w1080 = f"{ROOT}/{tid}/wallpapers/art-1920x1080.png"
@@ -490,9 +514,12 @@ def switch(tid, with_obsidian=False):
             'notify-send -a NAVI -u low -t 3200 "$LAIN_LABEL" "$LAIN_QUOTE" >/dev/null 2>&1; fi; '
             'command -v lain-voice >/dev/null 2>&1 && lain-voice "layer-$LAIN_TID" 0.8 >/dev/null 2>&1 || true; fi'
         )
-    subprocess.Popen(["bash", "-c", chain], env=env,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     start_new_session=True)
+    try:
+        subprocess.Popen(["bash", "-c", chain], env=env,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+    except OSError as e:
+        print(f"Warning: shell reload/announce skipped: {e}", file=sys.stderr)
     print(f"Active: {data['label']}")
 
 

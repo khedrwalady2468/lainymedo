@@ -87,6 +87,7 @@ cursor {
 
 // Laptop lid safety: lock immediately when closing the lid.
 switch-events {
+    // lain-lock skips if swaylock is already running; Quickshell locks only once.
     lid-close { spawn "lain-lock"; }
 }
 
@@ -97,7 +98,7 @@ layout {
     gaps 8
     center-focused-column "never"
     // LAIN:BG-BEGIN
-    background-color "#05080b"
+    background-color "#060909"
     // LAIN:BG-END
 
     // Super+Shift+R cycles forward; Super+Ctrl+R cycles backwards.
@@ -117,9 +118,9 @@ layout {
     // LAIN:FOCUS-BEGIN
     focus-ring {
         width 2
-        active-gradient from="#8cc4e0" to="#8ebca8" angle=45
-        inactive-color "#203040"
-        urgent-color "#be96aa"
+        active-gradient from="#8bc8d6" to="#98bea0" angle=45
+        inactive-color "#243434"
+        urgent-color "#c8a2a4"
     }
     // LAIN:FOCUS-END
 
@@ -128,16 +129,16 @@ layout {
 
     // LAIN:TAB-BEGIN
     tab-indicator {
-        active-color "#8cc4e0"
-        inactive-color "#203040"
-        urgent-color "#be96aa"
+        active-color "#8bc8d6"
+        inactive-color "#243434"
+        urgent-color "#c8a2a4"
         hide-when-single-tab
     }
     // LAIN:TAB-END
 
     // LAIN:HINT-BEGIN
     insert-hint {
-        color "#8cc4e080"
+        color "#8bc8d680"
     }
     // LAIN:HINT-END
 }
@@ -146,7 +147,7 @@ layout {
 overview {
     zoom 0.5
     // LAIN:OVERVIEW-BEGIN
-    backdrop-color "#080e14"
+    backdrop-color "#0a1010"
     // LAIN:OVERVIEW-END
     workspace-shadow {
         on
@@ -157,14 +158,22 @@ overview {
     }
 }
 
+// Named persistent Wired workspaces (always available even when empty)
+workspace "01:WIRED" { open-on-output "eDP-1"; }
+workspace "02:NAVI" { open-on-output "eDP-1"; }
+workspace "03:CYBERIA" { open-on-output "eDP-1"; }
+workspace "04:COPLAND" { open-on-output "eDP-1"; }
+workspace "05:SIGNAL" { open-on-output "DP-3"; }
+workspace "06:NOISE" { open-on-output "DP-3"; }
+
 // Recent windows switcher (Alt+Tab live preview, Lain square styling)
 recent-windows {
-    debounce-ms 600
-    open-delay-ms 120
+    debounce-ms 450
+    open-delay-ms 80
     // LAIN:RECENT-BEGIN
     highlight {
-        active-color "#8cc4e0ff"
-        urgent-color "#be96aaff"
+        active-color "#8bc8d6ff"
+        urgent-color "#c8a2a4ff"
         padding 10
         corner-radius 0
     }
@@ -216,34 +225,34 @@ animations {
     slowdown 1.0
 
     window-open {
-        duration-ms 105
+        duration-ms 85
         curve "cubic-bezier" 0.16 1 0.3 1
     }
     window-close {
-        duration-ms 95
+        duration-ms 75
         curve "cubic-bezier" 0.7 0 0.84 0
     }
     screenshot-ui-open {
-        duration-ms 100
+        duration-ms 80
         curve "cubic-bezier" 0.16 1 0.3 1
     }
     horizontal-view-movement {
-        spring damping-ratio=1.0 stiffness=1350 epsilon=0.001
+        spring damping-ratio=1.0 stiffness=1550 epsilon=0.001
     }
     window-movement {
-        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
+        spring damping-ratio=1.0 stiffness=1600 epsilon=0.001
     }
     window-resize {
-        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
+        spring damping-ratio=1.0 stiffness=1600 epsilon=0.001
     }
     workspace-switch {
-        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
+        spring damping-ratio=1.0 stiffness=1600 epsilon=0.001
     }
     overview-open-close {
-        spring damping-ratio=1.0 stiffness=1200 epsilon=0.001
+        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
     }
     config-notification-open-close {
-        duration-ms 120
+        duration-ms 100
         curve "ease-out-cubic"
     }
 }
@@ -278,9 +287,42 @@ window-rule {
     opacity 0.94
 }
 
+// Crisp square geometry, no unintended borders for lockers, console & image viewer.
+window-rule {
+    match app-id=r#"^(swaylock|swaylock-effects)$"#
+    geometry-corner-radius 0
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+window-rule {
+    match app-id=r#"^lain-console$"#
+    geometry-corner-radius 0
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+window-rule {
+    match app-id=r#"(?i)^(imv|org\.gnome\.loupe|swayimg)$"#
+    geometry-corner-radius 0
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
 // Privacy: hide password managers from screen-capture / screen-share.
 window-rule {
-    match app-id=r#"(?i)^(org\.keepassxc\.KeePassXC|Bitwarden|com\.bitwarden\.desktop|1password)$"#
+    match app-id=r#"(?i)^(org\.keepassxc\.KeePassXC|Bitwarden|com\.bitwarden\.desktop|1password|seahorse|org\.gnome\.Secrets|KeePassXC)$"#
+    block-out-from "screen-capture"
+}
+
+// Privacy: authentication dialogs (polkit / PAM / keyring prompts) never leak into capture.
+window-rule {
+    match app-id=r#"(?i)^(polkit-gnome-authentication-agent-1|hyprpolkitagent|lxpolkit|xfce-polkit|mate-polkit|org\.gnome\.PolkitGnome|gnome-shell)$"#
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match title=r#"(?i)^(Authentication Required|Authenticate|Enter password|Unlock|Authorization)$"#
     block-out-from "screen-capture"
 }
 
@@ -432,8 +474,11 @@ binds {
     Ctrl+Alt+Delete { quit; }
     Mod+Shift+P { power-off-monitors; }
 
-    // Reload Niri config & verify cleanly
-    Mod+Ctrl+Alt+C hotkey-overlay-title="NAVI: Reload Niri config" { spawn-sh "niri msg action load-config-file && command -v notify-send >/dev/null && notify-send -t 1800 'NAVI // NIRI' 'Config reloaded.'"; }
+    // Reload Niri config & verify cleanly (validates before reloading for reliability)
+    Mod+Ctrl+Alt+C hotkey-overlay-title="NAVI: Reload Niri config" { spawn-sh "if niri validate -c \"$HOME/.config/niri/config.kdl\" >/dev/null 2>&1; then niri msg action load-config-file && command -v notify-send >/dev/null && notify-send -t 1800 'NAVI // NIRI' 'Config validated & reloaded.'; else command -v notify-send >/dev/null && notify-send -u critical -t 4000 'NAVI // NIRI ERROR' 'config.kdl validation failed — keeping current config.'; fi"; }
+    // Recovery: validate + reload Niri and restart Serpantinum if its IPC is unresponsive.
+    Mod+Ctrl+Alt+Shift+R hotkey-overlay-title="NAVI: Recovery reload (Niri + Serpantinum)" { spawn-sh "if niri validate -c \"$HOME/.config/niri/config.kdl\" >/dev/null 2>&1; then niri msg action load-config-file; if ! timeout 2 quickshell -p \"$HOME/.local/share/serpantinum/src/quickshell/Shell.qml\" ipc call screenshotOverlay deactivate >/dev/null 2>&1; then serpantinum restart >/dev/null 2>&1; fi; command -v notify-send >/dev/null && notify-send -t 1800 'NAVI // RECOVERY' 'Niri validated + reloaded; shell IPC checked.'; else command -v notify-send >/dev/null && notify-send -u critical -t 4000 'NAVI // RECOVERY FAILED' 'config.kdl validation failed — nothing changed.'; fi"; }
+
 
     // Overview (top-left hot corner also works)
     Mod+grave repeat=false { toggle-overview; }

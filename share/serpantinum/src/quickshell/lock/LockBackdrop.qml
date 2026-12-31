@@ -77,33 +77,25 @@ Item {
         }
     }
 
-    // Pixel-sharp CRT horizontal scanlines
+    // Pixel-sharp static CRT horizontal scanlines (effective opacity ~0.10)
     Image {
         anchors.fill: parent
         source: "file://" + Caching.serpantinumDir + "/assets/lain/scanlines.png"
         fillMode: Image.Tile
         smooth: false
-        opacity: 0.62
+        opacity: 0.18
     }
 
-    // Slow horizontal CRT refresh sweep beam
+    // Static faint CRT phosphor band (no continuous animation while locked)
     Rectangle {
-        id: sweepBeam
         width: parent.width
+        y: Math.round(parent.height * 0.22)
         height: Math.max(screenRoot.s(64), Math.round(parent.height * 0.09))
-        opacity: 0.09
+        opacity: 0.06
         gradient: Gradient {
             GradientStop { position: 0.0; color: "transparent" }
             GradientStop { position: 0.5; color: screenRoot.inkColor }
             GradientStop { position: 1.0; color: "transparent" }
-        }
-        NumberAnimation on y {
-            running: !screenRoot.isUnlocking
-            loops: Animation.Infinite
-            from: -sweepBeam.height
-            to: backdrop.height
-            duration: 9000
-            easing.type: Easing.Linear
         }
     }
 

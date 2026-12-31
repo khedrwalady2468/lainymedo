@@ -59,6 +59,7 @@ FocusScope {
     property bool isPlayingIntro: false
     property bool glitchActive: false
     property bool ledOn: true
+    property real crtGlitchX: 0
 
     // CRT tube collapse animation values
     property real crtScaleX: 1.0
@@ -66,8 +67,19 @@ FocusScope {
     property real crtOpacity: 1.0
     property real crtFlashOpacity: 0.0
 
+    SequentialAnimation {
+        id: crtGlitchShake
+        NumberAnimation { target: lockScreenRoot; property: "crtGlitchX"; to: -14; duration: 35 }
+        NumberAnimation { target: lockScreenRoot; property: "crtGlitchX"; to: 11; duration: 35 }
+        NumberAnimation { target: lockScreenRoot; property: "crtGlitchX"; to: -8; duration: 35 }
+        NumberAnimation { target: lockScreenRoot; property: "crtGlitchX"; to: 6; duration: 35 }
+        NumberAnimation { target: lockScreenRoot; property: "crtGlitchX"; to: -3; duration: 35 }
+        NumberAnimation { target: lockScreenRoot; property: "crtGlitchX"; to: 0; duration: 35 }
+    }
+
     function triggerGlitch() {
         glitchActive = true;
+        crtGlitchShake.restart();
         glitchTimer.restart();
     }
 
@@ -210,12 +222,15 @@ FocusScope {
         id: crtStage
         anchors.fill: parent
         opacity: lockScreenRoot.crtOpacity
-        transform: Scale {
-            origin.x: crtStage.width / 2
-            origin.y: crtStage.height / 2
-            xScale: lockScreenRoot.crtScaleX
-            yScale: lockScreenRoot.crtScaleY
-        }
+        transform: [
+            Translate { x: lockScreenRoot.crtGlitchX },
+            Scale {
+                origin.x: crtStage.width / 2
+                origin.y: crtStage.height / 2
+                xScale: lockScreenRoot.crtScaleX
+                yScale: lockScreenRoot.crtScaleY
+            }
+        ]
 
         LockBackdrop {
             id: backdrop
@@ -338,7 +353,7 @@ FocusScope {
                     Text {
                         id: kbTopTxt
                         anchors.centerIn: parent
-                        text: "KB:" + lockScreenRoot.root.kbLayout
+                        text: "KB:" + (lockScreenRoot.root.kbLayout === "AR" ? "ARA" : lockScreenRoot.root.kbLayout)
                         color: lockScreenRoot.inkColor
                         font.family: ThemeBackend.fontLabel
                         font.pixelSize: lockScreenRoot.s(9)

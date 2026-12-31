@@ -30,7 +30,12 @@ Rectangle {
     readonly property bool isHovered: cardHover.containsMouse || cardHover.pressed || isDragging
     readonly property bool isPopup: delegateWrapper && delegateWrapper.isPopupContext ? true : false
 
-    property color accentColor: urgency === 2 ? ThemeBackend.red : ThemeBackend.blue
+    property color accentColor: urgency === 2 ? ThemeBackend.lainPink : ThemeBackend.lainBlue
+    readonly property string appLabel: {
+        if (!model) return "SYSTEM";
+        let n = String(model.displayName || model.appName || "System").trim();
+        return n.toUpperCase();
+    }
     property string fullSummary: ""
     property string fullBody: ""
     property string combinedBodyText: fullBody
@@ -63,14 +68,19 @@ Rectangle {
         if (!typeRoot.isPopup) return;
         if (Math.abs(Date.now() - typeRoot.timestamp) > 3000) return;
         let cfg = Config.getSetting("notifications", { "sound": true, "soundFile": "", "dnd": false });
+        let general = Config.getSetting("general", { "muteSfx": false });
         if (cfg.dnd === true) return;
+        if (general.muteSfx === true) return;
         let soundEnabled = cfg.sound !== undefined ? cfg.sound : true;
         let soundFile = cfg.soundFile !== undefined ? cfg.soundFile : "";
-        if (!soundEnabled || soundFile === "") return;
+        if (!soundEnabled) return;
 
-        if (typeof Sounds !== "undefined") {
-            _soundPlayed = true;
+        _soundPlayed = true;
+        if (soundFile !== "" && typeof Sounds !== "undefined") {
             Sounds.play(soundFile);
+        } else {
+            // Shared Lain SFX path; lain-sfx itself exits silently while lain-off is active.
+            Quickshell.execDetached(["lain-sfx", "notify"]);
         }
     }
 
@@ -417,13 +427,13 @@ Rectangle {
     Rectangle {
         id: visualItem
         anchors.fill: parent
-        radius: ThemeBackend.borderRadius
+        radius: 0
         clip: true
         border.width: 1
-        border.color: Qt.alpha(accentColor, 0.55)
+        border.color: accentColor
         implicitHeight: cardContent.implicitHeight + s(20)
 
-        property color baseColor: typeRoot.readState === false ? Qt.lighter(ThemeBackend.surface1, 1.05) : ThemeBackend.surface1
+        property color baseColor: typeRoot.readState === false ? Qt.lighter(ThemeBackend.lainCrust, 1.12) : ThemeBackend.lainCrust
         color: ThemeBackend.faded((cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? Qt.darker(baseColor, 1.1) : (cardHover.containsMouse && !cardHover.draggingH && !cardHover.draggingV ? Qt.lighter(baseColor, 1.05) : baseColor))
 
         scale: (cardHover.pressed && !cardHover.draggingH && !cardHover.draggingV) ? 0.98 : 1.0
@@ -560,6 +570,19 @@ Rectangle {
             anchors.margins: s(10)
             spacing: s(4)
 
+            Text {
+                Layout.fillWidth: true
+                text: "NAVI // [" + typeRoot.appLabel + "]"
+                color: typeRoot.accentColor
+                font.family: ThemeBackend.fontFamily
+                font.weight: Font.Bold
+                font.pixelSize: s(9)
+                font.letterSpacing: 1.0
+                opacity: 0.85
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 spacing: typeRoot.showIcon ? s(10) : 0
@@ -572,7 +595,7 @@ Rectangle {
                     Layout.preferredHeight: typeRoot.showIcon ? s(40) : 0
                     visible: typeRoot.showIcon
 
-                    readonly property real boxRadius: s(10)
+                    readonly property real boxRadius: 0
                     readonly property real boxPadding: s(5)
 
                     Rectangle {
@@ -746,7 +769,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: typeRoot.canExpand
                             size: s(28)
-                            cornerRadius: s(7)
+                            cornerRadius: 0
                             accentColor: ThemeBackend.surface2
                             iconColor: isHoveredOrHighlighted ? ThemeBackend.text : typeRoot.mutedText
                             autoToggle: false
@@ -870,7 +893,7 @@ Rectangle {
                                     readonly property bool isPrimary: index === 0
                                     Layout.minimumWidth: s(84)
                                     Layout.preferredHeight: s(28)
-                                    cornerRadius: s(6)
+                                    cornerRadius: 0
                                     horizontalPadding: s(12)
                                     buttonText: modelData.text || I18n.t("notifications.types.default.action")
                                     textFontSize: typeRoot.isPopup ? s(12) : s(11)

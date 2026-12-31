@@ -57,7 +57,7 @@ Item {
     readonly property string statusLine: {
         if (screenRoot.isUnlocking) return "> LINK ESTABLISHED // WELCOME TO THE WIRED";
         if (screenRoot.lockUI.authenticating) return "> VERIFYING CREDENTIALS WITH WIRED...";
-        if (screenRoot.lockUI.failed) return "> ACCESS DENIED // SIGNAL REJECTED";
+        if (screenRoot.lockUI.failed) return "> ACCESS DENIED // ERR_401";
         return "> AWAITING PASSPHRASE...";
     }
 
@@ -135,7 +135,7 @@ Item {
                     }
 
                     Text {
-                        text: "COPLAND_OS // NAVI_LOGIN"
+                        text: "AUTH // NAVI-001"
                         color: dashboard.frameAccent
                         font.family: ThemeBackend.fontLabel
                         font.pixelSize: screenRoot.s(10)
@@ -145,7 +145,7 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     Text {
-                        text: "L//" + screenRoot.layerNumStr + "  //  SEC_LOCK"
+                        text: "tty/wayland  //  L//" + screenRoot.layerNumStr
                         color: screenRoot.beigeColor
                         font.family: ThemeBackend.fontLabel
                         font.pixelSize: screenRoot.s(9)
@@ -496,6 +496,34 @@ Item {
                                         }
                                     }
                                 }
+
+                                // Blinking raw block cursor at the end of the mask
+                                TextMetrics {
+                                    id: pwMaskMetrics
+                                    font: passwordInput.font
+                                    text: dashboard.revealPassword ? passwordInput.text : passwordInput.displayText
+                                }
+
+                                Timer {
+                                    id: cursorBlink
+                                    interval: 560
+                                    repeat: true
+                                    running: passwordInput.activeFocus && screenRoot.inputActive && !screenRoot.isUnlocking
+                                    property bool lit: true
+                                    onRunningChanged: lit = true
+                                    onTriggered: lit = !lit
+                                }
+
+                                Rectangle {
+                                    id: pwBlockCursor
+                                    visible: passwordInput.activeFocus && screenRoot.inputActive && !screenRoot.isUnlocking && !screenRoot.lockUI.authenticating && cursorBlink.lit
+                                    x: Math.min(pwBox.width - revealBtn.width - screenRoot.s(12), passwordInput.x + pwMaskMetrics.advanceWidth + screenRoot.s(2))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: screenRoot.s(9)
+                                    height: screenRoot.s(18)
+                                    color: screenRoot.inkColor
+                                    opacity: 0.9
+                                }
                             }
                         }
 
@@ -518,7 +546,7 @@ Item {
                                 Text {
                                     id: kbBtnTxt
                                     anchors.centerIn: parent
-                                    text: "KB: " + screenRoot.root.kbLayout
+                                    text: "KB: " + (screenRoot.root.kbLayout === "AR" ? "ARA" : screenRoot.root.kbLayout)
                                     color: screenRoot.inkColor
                                     font.family: ThemeBackend.fontLabel
                                     font.pixelSize: screenRoot.s(9)
