@@ -337,7 +337,6 @@ def run_linear(key: str, argv: list[str], cmd_name: str | None = None) -> int:
 
     render_entry(entry, entry["_id"], total, header_left, f"[ {entry['_id']:02d} / {total:02d} ]",
                  footer=default_footer(key, data).strip())
-    print(paint(f"  {default_footer(key, data)}", PAL["overlay0"], dim=True))
     print()
     if entry["_id"] not in read:
         read.add(entry["_id"])
