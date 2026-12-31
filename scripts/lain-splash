@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Present Day, Present Time splash (Lain boot)
-# Plays the real "present day... present time" voice clip in sync with the splash text.
+# Plays the original locally synthesized "present day... present time" clip in sync with the splash text.
 # Waits briefly for the PipeWire default sink (up to 2s) so the clip is not lost
 # to the login startup race, then chains the active LAYER cue right after it.
 if ! command -v quickshell >/dev/null 2>&1; then
@@ -40,8 +40,8 @@ fi
 
 (
   if [ "$play_audio" = "1" ]; then
-    # Give the QML splash ~0.30s to map its window, then play the authentic
-    # clip and announce the layer right after it finishes (~4.32s).
+    # Give the QML splash ~0.30s to map its window, then play the original
+    # synthesized clip and announce the layer right after it finishes (~4.32s).
     (
       sleep 0.30
       pw-play --volume=0.85 "$VOICE" >/dev/null 2>&1 && \

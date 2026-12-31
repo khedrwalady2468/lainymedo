@@ -89,9 +89,9 @@
 - **Lain Face** في البار: شارة `L//NN` للـ Layer الحالي، عرض متجاوب (تخفي العمود الفرعي لو الشاشة ضيقة)، الضغط عليها يفتح إعدادات Lain، الزر الأيمن يفتح **WIRED Console** والزر الأوسط يفتح **Wired Ambient**.
 - **CRT Overlay**: طبقة scanlines + vignette على كل الشاشات (`LainCrt.qml`)، تتفعل/تتقفل لايف.
 - **أصوات NAVI**:
-  - `present-day.wav` في شاشة البداية: مقطع حقيقي 4.32 ثانية من الأنمي (`present day` ثم `present time`) متزامن مع نص الـ splash (ظهور `present time` عند 0.63 من الزمن)، مع انتظار حتى 2 ثانية لحد ما PipeWire يجهّز الـ default sink، وبعدها صوت اسم الـ Layer.
+  - `present-day.wav` في شاشة البداية: صوت أصلي 4.32 ثانية مولّد محليًا بـ Piper TTS (`present day` ثم `present time`) بدون أي مقطع من الأنمي، متزامن مع نص الـ splash (ظهور `present time` عند 0.63 من الزمن)، مع انتظار حتى 2 ثانية لحد ما PipeWire يجهّز الـ default sink، وبعدها صوت اسم الـ Layer.
   - 19 voice cue مولّدين محليًا بـ Piper TTS (`layer-01..13`, `os-ready`, `process-start`, `process-ready`, `lock`, `unlock`, `layer-changed`).
-  - SFX remastered بجودة 48 kHz stereo (`click`, `notify`, `denied`, `startup`, `welcome`) ونسخ لكل Layer وربط تلقائي لأصوات النظام.
+  - SFX الأساسية بجودة 48 kHz stereo (`click`, `notify`, `denied`, `startup`, `welcome`)، وكل Layer له نسخة مختلفة فعلًا من `click.wav` و`notify.wav` (تغيير pitch/نبرة لكل Layer، مش نسخ متطابقة) مع ربط تلقائي لأصوات النظام. **ملاحظة:** بعض أصوات Serpantinum الورادة من الأصل (17 ملف في `sounds/` خارج `sounds/lain/`) لسه بمعدلاتها الأصلية 44.1/22.05/11.025 kHz ومش جزء من SFX lain.
   - `lain-voice say "أي كلام"` للنطق الفوري (Piper TTS محلي).
 - **NAVI WIRED CONSOLE**: `lain-wired` (أو `Super+Alt+G`) يفتح واجهة NAVI-07X بخمسة تبويبات (WIRED / MAIL / SCOPE / ARCHIVE / CMD)، و`lain-wired --ambient` (أو `Super+Alt+Shift+G`) يشغّل Wired Ambient screensaver متعدد الشاشات.
 - **DEAD LETTER OFFICE**: `lain-letters` (أو `Super+Alt+Shift+E`) — سلسلة حكايات من 28 رسالة/نعي/محضر غير قابلة للتسليم، رسالة واحدة كل ليلة، مع ملاحظات NAVI على الهامش و`manual` (Field Manual Copy 3). نص صامت افتراضيًا، `--voice` اختياري، مفيش timer ولا نت ولا قراءة لملفاتك؛ الحالة في `~/.local/state/lainymedo/story/`. الأفكار الكاملة في [`docs/ideas.md`](docs/ideas.md).
@@ -101,7 +101,7 @@
 - **خلفيات**: خلفيتان لكل Layer + **27 خلفية HQ** إضافية (مقاسين لكل واحدة) في حزمة `hq/` (آخر 5 قطع من Fauux وLainOS)، مع تدوير تلقائي كل 15 دقيقة وأوامر `next/prev/set` (الافتراضي حزمة HQ فقط، و`--all` يضيف خلفيات الـ Layer).
 - **SDDM + GRUB**: لكل Layer قالب SDDM مستقل (Copland OS v1.3.0) في `layer-NN/sddm-Main.qml`؛ `lain-sddm-install` بينسخه لمجلد خاص `/usr/share/sddm/themes/lainymedo/` مع خطوط وخلفية و`scanlines.png` خاصة (metadata 2.0 / Qt 6، من غير لمس ثيم `ii-pixel`) ويدعم `--dry-run`/`--uninstall`. وثيم GRUB مجهز في `grub/lainymedo` مع `lain-grub-install` (backup + `--uninstall`).
 - **تخصيص التطبيقات لكل Layer**: Brave (extension manifest)، GTK 3/4، Qt5/Qt6، btop، Zathura، Rofi، Mako، Dunst، Yazi، Lazygit، Starship، Alacritty، Kitty، Foot، Vesktop/Vencord (QuickCSS)، Obsidian (snippet)، Fastfetch، fish، وكلها بخطوط **Departure Mono / Pixelify Sans / Silkscreen**.
-- **أوامر صيانة**: `lain-doctor` (فحص شامل يشمل سلامة الـ assets، صحة `present-day.wav` بالطاقة الصوتية، جودة 48 kHz، وجود الـ QMLs والسكربتات الجديدة)، `lain-theme crt|voice|status|doctor`، `LAIN_THEME_QUIET=1` للاختبار بدون صوت.
+- **أوامر صيانة**: `lain-doctor` (فحص شامل يشمل سلامة الـ assets، صحة `present-day.wav` بالطاقة الصوتية، جودة 48 kHz لملفات lain، تميّز أصوات الـ Layers، وجود الـ QMLs والسكربتات)، `lain-theme crt|voice|status|doctor`، `LAIN_THEME_QUIET=1` للاختبار بدون صوت.
 - **صوت اختياري للقفل**: `lock` / `unlock` cue مربوطين جوه `Lock.qml`.
 
 ---
@@ -145,7 +145,7 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `Super+Alt+G` / `Super+Alt+Shift+G` | Wired Console / Wired Ambient screensaver |
 | `Super+Alt+Shift+E` | فتح مكتب الرسائل الميتة (`lain-letters`) في Kitty |
 | `Super+Alt+Shift+L` | كتم كل حاجة (`lain-off`) — الرجوع بـ `lain-on` |
-| `Super+Alt+P` | btop في Kitty (`lain-console`) |
+| `Super+Alt+P` | btop في Kitty (`kitty --class lain-console -e btop`) |
 | `Super+Shift+N` | تشغيل `lain-doctor` |
 | `Super+L` / `Super+Alt+X` / زر الطاقة | قفل الشاشة (`lain-lock` / instant lock) |
 | `Super+Alt+Escape` | إعادة تشغيل Serpantinum |
@@ -217,9 +217,13 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-grub-install [--dry-run\|--uninstall]` | تثبيت/إزالة ثيم GRUB بأمان (backup، يحتاج sudo) |
 | `lain-sddm-install [--layer layer-NN\|--dry-run\|--uninstall]` | تثبيت/إزالة ثيم SDDM في مجلد مستقل (يحتاج sudo) |
 | `lain-voice-tts-install` | تثبيت Piper TTS + موديل amy لـ `lain-voice say` |
-| `lain-themes-build.py` | إعادة بناء كل الـ Layer suites من المصادر |
-| `lain-theme-apps.py <layer>` | إعادة توليد ثيمات التطبيقات فقط |
-| `lain-wallpaper-pack.py` | توليد حزمة خلفيات إضافية |
+| `lain-themes-build.py` | إعادة بناء كل الـ Layer suites من المصادر (سكربت Python تنفيذي في `~/.local/bin`؛ لو مش في الـ PATH: `python3 ~/.local/bin/lain-themes-build.py`) |
+| `lain-theme-apps.py <layer>` | إعادة توليد ثيمات التطبيقات فقط (`python3 ~/.local/bin/lain-theme-apps.py layer-07`) |
+| `lain-wallpaper-pack.py` | توليد حزمة خلفيات إضافية (`python3 ~/.local/bin/lain-wallpaper-pack.py`) |
+| `lain-layer-tag` | طباعة/وسم رقم الـ Layer الحالي |
+| `lain-bitchord-theme` | توليد ثيم BitChord من ألوان الـ Layer الحالي |
+| `lain_story.py` | مكتبة مشتركة لحكايات Annex 7 (تُستدعى من السكربتات، مش أمر يومي) |
+| `lain-tui.sh` | دوال TUI المشتركة للمثبّت (تُحمَّل بـ `source`، مش أمر مستقل) |
 
 مثال تبديل صامت للاختبار:
 
@@ -258,9 +262,9 @@ cd lainymedo
 6. إعادة كتابة أي مسار `/home/devilman` للمسار الحالي `$HOME`، `niri validate` قبل/بعد، و`fc-cache`.
 7. خدمات `lain-wallpaper-rotate.timer` و`lain-ambient.service` **مقفولة افتراضيًا** — فعّلها بـ `--with-wallpaper-rotation` / `--with-ambient`.
 
-خيارات: `--dry-run`، `--only=share,scripts,config`، `--configs=ask|all|none`، `--skip-configs=list`، `--yes`، `--force`، `--deps`، `--no-services`، `--with-tts`، `--with-ambient`، `--with-wallpaper-rotation`، `--uninstall`، وخيارات TUI `--plain`/`--mute`/`--kitty`.
+خيارات: `--dry-run`، `--only=share,scripts,config`، `--configs=ask|all|none`، `--skip-configs=list`، `--yes`، `--force`، `--deps`، `--no-services`، `--with-tts`، `--with-ambient`، `--with-wallpaper-rotation`، `--uninstall`، `--purge` (مع `--uninstall`)، وخيارات TUI `--plain`/`--mute`/`--kitty`.
 
-إلغاء التثبيت: `./install.sh --uninstall` (يرجع الملفات من الباك أب ويشيل اللي اتضاف). تفاصيل إضافية في [`docs/install.md`](docs/install.md).
+إلغاء التثبيت: `./install.sh --uninstall` (يرجع الملفات من الباك أب ويشيل اللي اتضاف). بيوقف كمان `lain-wallpaper-rotate.timer` و`lain-ambient.service` و`lain-night-watch.timer`. للسلامة، بيسيب الحالة والنسخ الاحتياطية: `~/.local/state/lainymedo/` (الحكاية، الإعدادات، backups بتاعة التطبيقات/SDDM) و`~/.lainymedo-backup-*/`. لو عايز تنظيف كامل بعد الإلغاء: `./install.sh --uninstall --purge` — بيحذف كمان `~/.local/state/lainymedo/`، وملفات `lain-*` من `~/.local/state/serpantinum/` (`lain-layer`, `lain-splash.json`, `lain-greeting`, `lain-wallpaper-index.txt`)، وكل `~/.lainymedo-backup-*/`. **مش** بيحذف `~/.local/share/lain-voice/` (موديل Piper) ولا ملفاتك/موسيقاك. تفاصيل إضافية في [`docs/install.md`](docs/install.md).
 
 ### خطوات يدوية بعد التثبيت
 

@@ -87,7 +87,7 @@ All screenshots are from the live desktop (1920×1080 and 1600×900) after insta
 - **lainymedo identity**: branded Niri wrapper (`lainymedo`), Wayland session file, `LAIN_DESKTOP` / `LAIN_SHELL` / `LAIN_THEME_DIR` environment, custom config header; `.dmrc` stays `Session=niri` so the session always launches.
 - **Lain-skinned Serpantinum shell**: TopBar, SideBar, Launcher, Dock, OSD, System Panel, Notifications, Lock Screen and Guide Popup restyled with accents, rails, corner ticks and the active layer palette; a new **LAIN OS** tab in Settings with the 13 layers, CRT/Voice toggles and diagnostics; a responsive `L//NN` **Lain Face** in the bar.
 - **CRT overlay**: per-output scanlines + vignette (`LainCrt.qml`), toggle live.
-- **NAVI voices & SFX**: real 4.32s `present-day.wav` clip cut from the anime, synced with the splash text (`present time` fades in at 0.63 of the timeline), waits up to 2s for the PipeWire default sink, then chains the active layer cue; 19 Piper-generated voice cues (13 layer names + `os-ready`, `process-start`, `process-ready`, `lock`, `unlock`, `layer-changed`); 48 kHz stereo remastered SFX masters (`click`, `notify`, `denied`, `startup`, `welcome`) with per-layer and system-slot mappings; `lain-voice say "any text"` local TTS.
+- **NAVI voices & SFX**: original 4.32s `present-day.wav` generated locally with Piper TTS (`present day` then `present time`; no anime audio), synced with the splash text (`present time` fades in at 0.63 of the timeline), waits up to 2s for the PipeWire default sink, then chains the active layer cue; 19 Piper-generated voice cues (13 layer names + `os-ready`, `process-start`, `process-ready`, `lock`, `unlock`, `layer-changed`); 48 kHz stereo remastered SFX masters (`click`, `notify`, `denied`, `startup`, `welcome`) with **distinct per-layer `click.wav`/`notify.wav` variations** (pitch/tone per layer, not identical copies) and system-slot mappings; `lain-voice say "any text"` local TTS. Note: 17 upstream Serpantinum WAVs outside `sounds/lain/` keep their original rates (44.1/22.05/11.025 kHz).
 - **NAVI WIRED CONSOLE**: `lain-wired` (`Super+Alt+G`) opens the 5-tab NAVI-07X console (WIRED / MAIL / SCOPE / ARCHIVE / CMD); `lain-wired --ambient` (`Super+Alt+Shift+G`) opens the multi-monitor Wired Ambient screensaver. The Lain Face bar badge exposes both on right/middle click.
 - **DEAD LETTER OFFICE**: `lain-letters` (`Super+Alt+Shift+E`) — a 28-night serial of undeliverable letters, notices, obituaries and transcripts, one per night, with NAVI's margin notes and `manual` (Field Manual Copy 3). Silent text by default, optional `--voice`; no timer, no network, no reading your files; state in `~/.local/state/lainymedo/story/`. Full design notes: [`docs/ideas.md`](docs/ideas.md) (Arabic).
 - **Silence switch**: `lain-off` (`Super+Alt+Shift+L`) silences every Lain layer in one command — voices, SFX, notification sound, CRT, ambient music, wallpaper rotation and open Lain overlays; `lain-on` restores exactly what was on. `lain-theme switch` respects the quiet flag too, so switching layers cannot undo silence.
@@ -96,7 +96,7 @@ All screenshots are from the live desktop (1920×1080 and 1600×900) after insta
 - **Wallpapers**: 2 per layer + 27 curated HQ wallpapers in `hq/` (each in both resolutions; the latest 5 are from Fauux and LainOS); optional 15-minute rotation via `lain-wallpaper-rotate.timer` (opt-in with `--with-wallpaper-rotation`); rotation defaults to HQ only (`--all` adds the generated layer wallpapers).
 - **SDDM + GRUB**: per-layer self-contained SDDM QML (Copland OS v1.3.0, `layer-NN/sddm-Main.qml`); `lain-sddm-install` installs it into its own `/usr/share/sddm/themes/lainymedo/` directory with bundled fonts/background/`scanlines.png` (metadata 2.0 / Qt 6, never touching `ii-pixel`) and supports `--dry-run`/`--uninstall`. Staged `grub/lainymedo` theme with `lain-grub-install` (backup + `--dry-run`/`--uninstall`).
 - **Per-app theming**: Brave (extension manifest), GTK 3/4, Qt5/Qt6, btop, Zathura, Rofi, Mako, Dunst, Yazi, Lazygit, Starship, Alacritty, Kitty, Foot, Vesktop/Vencord QuickCSS, Obsidian snippet, Fastfetch, fish — all using **Departure Mono / Pixelify Sans / Silkscreen**.
-- **Maintenance tools**: `lain-doctor` (full self-check including shell asset integrity, `present-day.wav` duration/energy health, 48 kHz masters, new QMLs/scripts, 27 HQ pairs), `lain-theme crt|voice|status|doctor`, silent test switches via `LAIN_THEME_QUIET=1`.
+- **Maintenance tools**: `lain-doctor` (full self-check including shell asset integrity, `present-day.wav` duration/energy health, 48 kHz Lain masters, distinct per-layer SFX, new QMLs/scripts, 27 HQ pairs), `lain-theme crt|voice|status|doctor`, silent test switches via `LAIN_THEME_QUIET=1`.
 
 ---
 
@@ -135,7 +135,7 @@ Full table with second quotes and palette hex values: [`docs/layers.md`](docs/la
 | `Super+Alt+Shift+V` | Mute/unmute NAVI voices |
 | `Super+Alt+Shift+T` | Random layer |
 | `Super+Alt+G` / `Super+Alt+Shift+G` | Wired Console / Wired Ambient screensaver |
-| `Super+Alt+P` | btop in Kitty (`lain-console`) |
+| `Super+Alt+P` | btop in Kitty (`kitty --class lain-console -e btop`) |
 | `Super+Shift+N` | Run `lain-doctor` |
 | `Super+L` / `Super+Alt+X` / power key | Lock screen (`lain-lock` / instant lock) |
 | `Super+Alt+Escape` | Restart Serpantinum |
@@ -173,6 +173,21 @@ Hyprland muscle memory (`Super = Mod`) is preserved. Personal helper keybinds (`
 | `lain-letters [next\|N\|list\|status\|manual]` | Dead Letter Office: one new letter per night, re-read, or the field manual |
 | `lain-letters --voice` | Read the next letter aloud through NAVI (unless silenced by `lain-off`) |
 | `lain-off` / `lain-on` / `lain-off --status` | Silence all Lain layers / restore / status |
+| `lain-letters reply` | The correspondence notebook: optional question after every 4 letters; one line or leave blank |
+| `lain-letters manual --blank` / `lain-blank-pages` | The manual's blank pages, one per week |
+| `lain-lexicon` · `lain-errors` · `lain-second-desk` · `lain-house-rules` | Short daily serials: NAVI's Lexicon, Book of Errors, Second Desk, House Rules |
+| `lain-unread` · `lain-repair-manual` · `lain-guestbook` · `lain-late-reply` | The Unread · Repair Manual (20 steps) · Guestbook · Late Reply |
+| `lain-unplugged` · `lain-field-guide` · `lain-checklist` · `lain-quiet-hours` | The Unplugged · Field Guide to Common Machines · Caretaker's Checklist · Quiet Hours |
+| `lain-switchboard` | Switchboard: one call per night; answer or let it ring |
+| `lain-wrong-number [3 digits]` | Payphone with no outside line: 10 numbers |
+| `lain-copies [copy\|N\|reset]` | One poem copied 15 times; each copy loses words |
+| `lain-annex` | 1998 terminal with a fictional file tree (limited commands, not a real shell) |
+| `lain-ghostwriter [--name NAME]` | NAVI writes a letter for you (9 pre-written letters; optional pseudonym) |
+| `lain-copybook` | The Borrowed Line: NAVI copies an Arabic verse, one page per week |
+| `lain-night-watch [tick\|tail N]` | Night Watch diary: one silent line at 03:17 if the machine is awake (timer; stopped by `lain-off`) |
+| `lain-deadline [N\|list\|status]` | A Voice on the Dead Line: 8 local audio messages, audio only (Ctrl+C stops; `lain-off` silences it) |
+| `lain-themes-build.py` / `lain-theme-apps.py <layer>` / `lain-wallpaper-pack.py` | Build/theming helper Python scripts in `~/.local/bin` (run via `python3 ~/.local/bin/<name>` if not in PATH) |
+| `lain-layer-tag` · `lain-bitchord-theme` | Layer tag helper / BitChord theme generator (internal helpers; `lain_story.py` is the shared Annex 7 story library, `lain-tui.sh` is installer TUI functions) |
 | `lain-lock [--static\|--reauth\|--freeze]` | Lock via Serpantinum IPC with swaylock fallback |
 | `lain-wallpaper-rotate [--all] [list\|next\|prev\|set N\|hq-NN]` | Rotate/select HQ wallpapers (or all with `--all`) |
 | `lain-sfx [name]` / `lain-music [toggle\|status]` | SFX library / ambient music service |
@@ -219,9 +234,9 @@ cd lainymedo
 6. Rewrites `/home/devilman` paths to your `$HOME`, validates Niri before/after, refreshes the font cache.
 7. Wallpaper rotation and ambient music services are **off by default** — opt in with `--with-wallpaper-rotation` / `--with-ambient`.
 
-Options: `--dry-run`, `--only=share,scripts,config`, `--configs=ask|all|none`, `--skip-configs=list`, `--yes`, `--force`, `--deps`, `--no-services`, `--with-tts`, `--with-ambient`, `--with-wallpaper-rotation`, `--uninstall`, plus TUI flags `--plain`, `--mute`, `--kitty`, `--no-kitty`.
+Options: `--dry-run`, `--only=share,scripts,config`, `--configs=ask|all|none`, `--skip-configs=list`, `--yes`, `--force`, `--deps`, `--no-services`, `--with-tts`, `--with-ambient`, `--with-wallpaper-rotation`, `--uninstall`, `--purge` (with `--uninstall`), plus TUI flags `--plain`, `--mute`, `--kitty`, `--no-kitty`.
 
-Uninstall: `./install.sh --uninstall` restores backups and removes added files. More detail in [`docs/install.md`](docs/install.md).
+Uninstall: `./install.sh --uninstall` restores backups and removes added files, and stops `lain-wallpaper-rotate.timer`, `lain-ambient.service` and `lain-night-watch.timer`. For safety it keeps runtime state in `~/.local/state/lainymedo/` and backups in `~/.lainymedo-backup-*/`. For a full cleanup add `--purge`: `./install.sh --uninstall --purge` deletes `~/.local/state/lainymedo/`, lainymedo files in `~/.local/state/serpantinum/` (`lain-layer`, `lain-splash.json`, `lain-greeting`, `lain-wallpaper-index.txt`), and all `~/.lainymedo-backup-*/`. It does **not** delete `~/.local/share/lain-voice/` or your own files/music. More detail in [`docs/install.md`](docs/install.md).
 
 ### Manual post-install steps
 
@@ -287,7 +302,7 @@ lainymedo/
 - **Serpantinum shell**: `share/serpantinum/` is a full modified copy with required assets under AGPL-3.0-or-later (upstream commit `1fc3d845`, version `2.8.3-lainymedo.1`, `package-managed` marker so the updater does not offer incompatible upstream updates).
 - **Sudo required**: SDDM (`/usr/share/sddm`) and GRUB (`/boot/grub`) are left untouched by `install.sh`; use `lain-sddm-install` and `lain-grub-install` (both support `--dry-run` / `--uninstall`).
 - **Lock screen**: lock/unlock voice cues are wired in `Lock.qml`; the lock UI is a fast static redesign and `lain-lock` falls back to a layer-colored `swaylock` if the shell is not running. Test locking on your machine before relying on it.
-- **Audio**: `present-day.wav` is the real 4.32s anime clip, and the root SFX masters are 48 kHz stereo; `lain-splash` waits up to 2s for the PipeWire default sink. See `ASSETS.md` for audio provenance.
+- **Audio**: `present-day.wav` is an original 4.32s voice clip synthesized locally with Piper TTS (not an anime recording); the Lain SFX masters, 19 voice cues and distinct per-layer SFX are 48 kHz stereo, while some upstream Serpantinum WAVs keep their original rates. `lain-splash` waits up to 2s for the PipeWire default sink. See `ASSETS.md` for audio provenance.
 - **Ambient music**: `lain-ambient-start` plays full OST tracks (mp3/flac/ogg/m4a/opus) from `~/.local/share/music/lain/` first and only falls back to WAV loops when none exist.
 
 ---

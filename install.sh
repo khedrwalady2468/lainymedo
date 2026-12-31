@@ -29,6 +29,7 @@ NO_KITTY=0
 YES=0
 FORCE=0
 UNINSTALL=0
+PURGE=0
 
 # Selection ----------------------------------------------------------------
 ONLY_SET=0
@@ -55,7 +56,7 @@ lainymedo installer // NAVI OS overlay
 
 Usage:
   ./install.sh [options]
-  ./install.sh --uninstall [--dry-run]
+  ./install.sh --uninstall [--dry-run] [--purge]
 
 Options:
   -n, --dry-run       Show what would be copied/changed, touch nothing
@@ -78,6 +79,9 @@ Options:
       --configs=MODE  ask (ask before replacing existing config files, default
                       on a TTY), all (replace with backup), none (skip configs)
       --uninstall     Restore backups and remove files added by install.sh
+      --purge         With --uninstall: also delete lainymedo runtime state
+                      (~/.local/state/lainymedo, its lain-* files in
+                      ~/.local/state/serpantinum) and ~/.lainymedo-backup-*
   -h, --help          Show this help
 
 Installs into:
@@ -108,6 +112,7 @@ while [ $# -gt 0 ]; do
     -y|--yes) YES=1 ;;
     --force) FORCE=1 ;;
     --uninstall) UNINSTALL=1 ;;
+    --purge) PURGE=1 ;;
     --only) [ $# -ge 2 ] || { echo "--only needs a value" >&2; exit 2; }; ONLY_SET=1; ONLY_RAW="$2"; shift ;;
     --only=*) ONLY_SET=1; ONLY_RAW="${1#--only=}" ;;
     --skip-configs) [ $# -ge 2 ] || { echo "--skip-configs needs a value" >&2; exit 2; }; SKIP_RAW="$2"; shift ;;
@@ -119,6 +124,11 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+if [ "$PURGE" = 1 ] && [ "$UNINSTALL" != 1 ]; then
+  echo "--purge is only valid together with --uninstall" >&2
+  exit 2
+fi
 
 case "${CONFIGS_MODE:-}" in
   ""|ask|all|none) ;;
@@ -360,12 +370,29 @@ if [ "$UNINSTALL" = 1 ]; then
     if command -v systemctl >/dev/null 2>&1; then
       systemctl --user disable --now lain-wallpaper-rotate.timer >/dev/null 2>&1 || true
       systemctl --user disable --now lain-ambient.service >/dev/null 2>&1 || true
+      systemctl --user disable --now lain-night-watch.timer >/dev/null 2>&1 || true
       systemctl --user daemon-reload >/dev/null 2>&1 || true
+    fi
+  fi
+  if [ "$PURGE" = 1 ]; then
+    if [ "$DRY" = 1 ]; then
+      tui_info "[dry-run] would delete ~/.local/state/lainymedo, ~/.local/state/serpantinum/lain-* and ~/.lainymedo-backup-*"
+    else
+      rm -rf "$HOME/.local/state/lainymedo"
+      rm -f "$HOME/.local/state/serpantinum/lain-layer" "$HOME/.local/state/serpantinum/lain-splash.json" \
+            "$HOME/.local/state/serpantinum/lain-greeting" "$HOME/.local/state/serpantinum/lain-wallpaper-index.txt"
+      for bdir in "$HOME"/.lainymedo-backup-*; do
+        [ -e "$bdir" ] && rm -rf "$bdir"
+      done
     fi
   fi
   tui_box_open "UNINSTALL $([ "$DRY" = 1 ] && echo 'DRY RUN' || echo 'COMPLETE')"
   tui_box_line "restored $n_restored · removed $n_removed · missing backups $n_missing" "$C_TEXT"
-  tui_box_wrap "Backups were kept under ~/.lainymedo-backup-* for safety." "$C_SUB"
+  if [ "$PURGE" = 1 ]; then
+    tui_box_wrap "State and backups were purged (--purge)." "$C_SUB"
+  else
+    tui_box_wrap "Backups/state were kept under ~/.lainymedo-backup-* and ~/.local/state/lainymedo for safety (use --uninstall --purge to remove them)." "$C_SUB"
+  fi
   tui_box_close
   exit 0
 fi

@@ -88,13 +88,18 @@ try:
 except Exception as e:
     report("FAIL", "state", f"theme.json invalid for {active}: {e}")
 
-try:
-    sp = json.load(open(f"{STATE}/lain-splash.json"))
-    missing = [k for k in ("id", "num", "title", "label", "quote", "wallpaper", "blue") if k not in sp]
-    check(not missing and os.path.exists(sp.get("wallpaper", "")), "splash", "lain-splash.json valid + wallpaper exists",
-          f"splash json incomplete: {missing or sp.get('wallpaper')}")
-except Exception as e:
-    report("FAIL", "splash", f"lain-splash.json unreadable: {e}")
+splash_state = f"{STATE}/lain-splash.json"
+if not os.path.exists(splash_state):
+    # Normal on a fresh install: the first splash / layer switch creates it.
+    report("WARN", "splash", "lain-splash.json not generated yet (normal after a fresh install; created on first splash/layer switch)")
+else:
+    try:
+        sp = json.load(open(splash_state))
+        missing = [k for k in ("id", "num", "title", "label", "quote", "wallpaper", "blue") if k not in sp]
+        check(not missing and os.path.exists(sp.get("wallpaper", "")), "splash", "lain-splash.json valid + wallpaper exists",
+              f"splash json incomplete: {missing or sp.get('wallpaper')}")
+    except Exception as e:
+        report("FAIL", "splash", f"lain-splash.json unreadable: {e}")
 
 for name in ("lain-layer", "lain-greeting", "lain-wallpaper-index.txt"):
     check(os.path.exists(f"{STATE}/{name}"), "state", f"{name} exists", f"{name} missing", "WARN")
@@ -200,7 +205,7 @@ if os.path.exists(present):
 if present_ok:
     report("OK", "audio", f"present-day.wav healthy ({present_detail})")
 else:
-    report("FAIL", "audio", f"present-day.wav broken/silent ({present_detail}) — restore the 4.3s clip (see ASSETS.md)")
+    report("FAIL", "audio", f"present-day.wav broken/silent ({present_detail}) — regenerate the original 4.3s synthesized clip (see ASSETS.md)")
 
 bad_masters = []
 for name in ("click.wav", "notify.wav", "denied.wav", "startup.wav", "welcome.wav"):
@@ -364,6 +369,17 @@ else:
 sfx_missing = [tid for tid in [os.path.basename(d) for d in layer_dirs]
                if not all(os.path.exists(f"{SOUNDS}/{tid}/{f}") for f in ("click.wav", "notify.wav"))]
 check(not sfx_missing, "audio", "every layer has click.wav + notify.wav SFX", f"missing layer SFX: {sfx_missing}", "WARN")
+import hashlib
+dup_layers = []
+for f in ("notify.wav", "click.wav"):
+    hs = []
+    for ld in layer_dirs:
+        lp = f"{SOUNDS}/{os.path.basename(ld)}/{f}"
+        if os.path.exists(lp):
+            hs.append(hashlib.md5(open(lp, "rb").read()).hexdigest())
+    if hs and len(set(hs)) < len(hs):
+        dup_layers.append(f"{f} ({len(set(hs))}/{len(hs)} distinct)")
+check(not dup_layers, "audio", "per-layer notify/click SFX are distinct", f"duplicate per-layer SFX: {', '.join(dup_layers)}", "WARN")
 
 # --- GRUB -------------------------------------------------------------------
 grub_dir = f"{ROOT}/grub/lainymedo"

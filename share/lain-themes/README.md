@@ -192,7 +192,7 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 
 - خطوط جديدة: Pixelify Sans Bold / Departure Mono / Silkscreen Bold في كل الواجهات
   والطرفيات وSDDM والمنتقي.
-- صوت بداية حقيقي: `present-day.wav` (مقصوص من الحلقة) مع splash، ثم صوت الحلقة
+- صوت بداية أصلي: `present-day.wav` (مولّد محليًا بـ Piper TTS، مش مقصوص من الأنمي) مع splash، ثم صوت الحلقة
   الحالية. ١٩ ملف صوتي في `assets/sounds/lain/voice/` (١٣ لِير + 6 أوامر نظام)
   عبر `lain-voice`، ومربوطة بالـ splash وبتبديل اللِير.
 - سكين كامل لـ Serpantinum: TopBar/SideBar/Launcher/Dock/Guide/Notifications/OSD/
@@ -202,14 +202,14 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 
 ### تحديث 2026-12-31 (ما بعد Antigravity)
 - ٥ خلفيات HQ جديدة (`hq-23`..`hq-27`) من Fauux وLainOS + تحديث `hq/index.json` لـ ٢٧ عنصر.
-- إصلاح إعادة إنتاج صوت البداية: `present-day.wav` مقطع حقيقي 4.32 ثانية 48 kHz stereo، `lain-splash` ينتظر PipeWire ثم يشغّل الصوت ويتبعه صوت الـ Layer، ونص `present time` يظهر متزامناً عند 0.63.
+- إصلاح إعادة إنتاج صوت البداية: `present-day.wav` صوت أصلي 4.32 ثانية 48 kHz stereo (Piper TTS محلي، مش مقطع أنمي)، `lain-splash` ينتظر PipeWire ثم يشغّل الصوت ويتبعه صوت الـ Layer، ونص `present time` يظهر متزامناً عند 0.63.
 - SFX رئيسية remastered 48 kHz stereo + ربط ١٢ من أصوات Serpantinum بها + نسخ كل Layer، و`layer_sfx` يحدّث النسخ دائماً.
 - NAVI Wired Console (`NaviWired.qml`) وWired Ambient (`WiredAmbient.qml`) + `lain-wired`.
 - شاشة قفل Copland OS جديدة سريعة وثابتة + `lain-lock` wrapper مع fallback لـ swaylock.
 - قالب SDDM Copland OS v1.3.0 (metadata 2.0 / Qt 6) مع `scanlines.png` واختيار HQ لكل Layer.
 - `lain-theme` يضيف marker على ملفات التطبيقات المولدة، `lain-ambient-start` يفضّل OST الكامل، `lain-wallpaper-rotate` يدوّر HQ افتراضياً.
 - دمج تعديلات Niri الحية (recent-windows switcher، قواعد النوافذ/الطبقات، اختصارات جديدة) مع إصلاح `Alt+Tab` المكرر وقاعدة `wallpaper-bg`.
-- `lain-doctor` اتوسّع: صحة صوت `present-day.wav`، 48 kHz، ٢٧ HQ، سكربتات/واجهات جديدة.
+- `lain-doctor` اتوسّع: صحة صوت `present-day.wav`، 48 kHz لملفات lain، تميّز أصوات الـ Layers، ٢٧ HQ، سكربتات/واجهات جديدة.
 
 ### تحديث الفحص والإضافات (2026-12-30)
 - `lain-doctor`: ٦٦ فحص (كلها OK ما عدا تحذير sudo لـ GRUB).

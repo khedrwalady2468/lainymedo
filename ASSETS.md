@@ -46,17 +46,22 @@ Ryan L McIntyre / Nerd Fonts.
 
 ## Audio
 
-- `present-day.wav` is a real ~4.3s audio clip cut from *Serial Experiments
-  Lain* ("present day... present time"). It is **not** MIT-licensed and is used
-  non-commercially for fan theming only; rights belong to the anime's rights
-  holders.
-- The remaining voice cues under `share/serpantinum/src/assets/sounds/lain/voice/`
-  are generated locally with Piper TTS and ffmpeg/sox post-processing.
+- `present-day.wav` is an original 4.32s voice clip synthesized locally with
+  Piper TTS (the words "present day" then "present time" at 2.72s) and ffmpeg;
+  no audio is cut from *Serial Experiments Lain*. MIT-licensed like the rest
+  of the original assets.
+- The voice cues under `share/serpantinum/src/assets/sounds/lain/voice/` are
+  generated locally with Piper TTS and ffmpeg/sox post-processing.
 - Root UI SFX masters (`click.wav`, `notify.wav`, `denied.wav`, `startup.wav`,
-  `welcome.wav`) and their per-layer / system-slot copies are remastered to
-  48 kHz stereo with ffmpeg loudness normalisation from locally supplied
-  source audio. The Serpantinum UI sound slots (`network/`, `notifications/`,
-  `reusables/`, `start/`, `system/`) map to these Lain SFX.
+  `welcome.wav`) are 48 kHz stereo PCM. Each of the 13 layers has its own
+  distinct `click.wav` and `notify.wav` variation (derived from the masters
+  with a per-layer pitch/tempo shift, generated locally with ffmpeg), so the
+  layers do not share identical notification/click sounds. The Serpantinum UI
+  sound slots (`network/`, `notifications/`, `reusables/`, `start/`, `system/`)
+  map to these Lain SFX.
+- 17 upstream WAV files under `share/serpantinum/src/assets/sounds/` outside
+  `sounds/lain/` keep their original sample rates (44.1 kHz, 22.05 kHz,
+  11.025 kHz) and are not part of the Lain SFX set.
 - Ambient OST tracks referenced in `theme.json` / `docs/music-tracks.txt` are
   **not** shipped (copyright); users supply their own files.
 

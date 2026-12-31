@@ -91,13 +91,14 @@ def current():
 
 def layer_sfx(tid, num):
     # Preserve authentic anime/NAVI pitch & quality (no destructive asetrate warping).
-    # Always refresh the per-layer copies so upgraded 48kHz masters replace old warped ones.
+    # Per-layer SFX are distinct variations (below); only fill in if missing.
+    # Do not overwrite with the root master or all 13 layers sound identical.
     out = f"{SERP_ASSETS}/{tid}"
     os.makedirs(out, exist_ok=True)
     for name in ("click.wav", "notify.wav"):
         source = f"{SERP_ASSETS}/{name}"
         target = f"{out}/{name}"
-        if os.path.exists(source):
+        if os.path.exists(source) and not os.path.exists(target):
             shutil.copy2(source, target)
     return out
 

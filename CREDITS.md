@@ -29,8 +29,8 @@
 
 ## Audio in this repo
 
-- `share/serpantinum/src/assets/sounds/lain/`: 19 generated voice cues (Piper TTS + ffmpeg post-processing) and remastered 48 kHz stereo UI SFX masters (`click.wav`, `notify.wav`, `denied.wav`, `startup.wav`, `welcome.wav`) with per-layer and Serpantinum UI-slot copies.
-- `present-day.wav` is a real clip cut from *Serial Experiments Lain* (rights holders: Chiaki J. Konaka, Yoshitoshi ABe, Pioneer LDC / NBCUniversal Entertainment Japan and respective rights holders); it is used non-commercially and is **not** MIT-licensed.
+- `share/serpantinum/src/assets/sounds/lain/`: 19 generated voice cues (Piper TTS + ffmpeg post-processing), original `present-day.wav` generated locally with Piper TTS, and remastered 48 kHz stereo UI SFX masters (`click.wav`, `notify.wav`, `denied.wav`, `startup.wav`, `welcome.wav`) with distinct per-layer variations and Serpantinum UI-slot mappings.
+- All audio under `share/serpantinum/src/assets/sounds/lain/` is original/local; **no** audio clip is cut from *Serial Experiments Lain*. Some upstream Serpantinum WAVs outside `sounds/lain/` belong to that upstream project (AGPL-3.0-or-later) and keep their original rates.
 - Ambient OST tracks referenced in `theme.json` / `docs/music-tracks.txt` are **not** included.
 
 ## License
