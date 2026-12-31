@@ -7,7 +7,7 @@ find_keyword = { fg = "#d8cc9a", bold = true }
 find_position = { fg = "#c8a4a0" }
 marker_selected = { fg = "#9ebe9a", bg = "#9ebe9a" }
 marker_copied = { fg = "#d8cc9a", bg = "#d8cc9a" }
-marker_cut = { fg = "#b07868", bg = "#b07868" }
+marker_cut = { fg = "#ce8d7a", bg = "#ce8d7a" }
 tab_active = { fg = "#090a08", bg = "#9abed0" }
 tab_inactive = { fg = "#eeefe4", bg = "#23251e" }
 border_style = { fg = "#9abed0" }

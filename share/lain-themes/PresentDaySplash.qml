@@ -36,7 +36,8 @@ Variants {
 
         property real t: 0.0
         property real sweep: 0.0
-        property real flashOpacity: 0.9
+        property real flashOpacity: 0.34
+        readonly property var fx: (info && info.fx && typeof info.fx === "object") ? info.fx : ({ scan: 0.58, tint: 0.035, vignette: 0.44 })
         property real glitch: 0.0
         property int phase: 0
         property var bootLines: [
@@ -51,7 +52,7 @@ Variants {
 
         NumberAnimation on t { from: 0.0; to: 1.0; duration: 4300; easing.type: Easing.InOutQuad }
         NumberAnimation on sweep { from: -0.08; to: 1.08; duration: 4300; easing.type: Easing.InOutSine }
-        NumberAnimation on flashOpacity { from: 0.9; to: 0.0; duration: 420; easing.type: Easing.OutQuad }
+        NumberAnimation on flashOpacity { from: 0.34; to: 0.0; duration: 620; easing.type: Easing.OutQuad }
 
         Timer {
             interval: 1100
@@ -113,15 +114,15 @@ Variants {
             }
         }
         // dark CRT wash + vignette bands
-        Rectangle { anchors.fill: parent; color: "#04090b"; opacity: 0.26 }
+        Rectangle { anchors.fill: parent; color: splash.info.crust; opacity: 0.28 }
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
                 orientation: Gradient.Vertical
-                GradientStop { position: 0.0; color: Qt.rgba(0.0196, 0.0431, 0.0510, 0.86) }
-                GradientStop { position: 0.22; color: Qt.rgba(0.0196, 0.0431, 0.0510, 0.08) }
-                GradientStop { position: 0.78; color: Qt.rgba(0.0196, 0.0431, 0.0510, 0.08) }
-                GradientStop { position: 1.0; color: Qt.rgba(0.0196, 0.0431, 0.0510, 0.92) }
+                GradientStop { position: 0.0; color: Qt.alpha(Qt.color(splash.info.crust), 0.86) }
+                GradientStop { position: 0.22; color: Qt.alpha(Qt.color(splash.info.crust), 0.08) }
+                GradientStop { position: 0.78; color: Qt.alpha(Qt.color(splash.info.crust), 0.08) }
+                GradientStop { position: 1.0; color: Qt.alpha(Qt.color(splash.info.crust), 0.92) }
             }
         }
 
@@ -131,7 +132,7 @@ Variants {
             anchors.left: parent.left
             anchors.right: parent.right
             height: Math.round(splash.height * 0.055)
-            color: Qt.rgba(0.0196, 0.0431, 0.0510, 0.80)
+            color: Qt.alpha(Qt.color(splash.info.crust), 0.80)
             border.color: splash.info.blue
             border.width: 1
             opacity: fadeIn(0.10)
@@ -297,8 +298,8 @@ Variants {
                 height: Math.round(splash.height * 0.08)
                 y: -height + 2
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(0.545, 0.784, 0.839, 0.0) }
-                    GradientStop { position: 1.0; color: Qt.rgba(0.545, 0.784, 0.839, 0.13) }
+                    GradientStop { position: 0.0; color: Qt.alpha(Qt.color(splash.info.blue), 0.0) }
+                    GradientStop { position: 1.0; color: Qt.alpha(Qt.color(splash.info.blue), 0.15) }
                 }
             }
         }
@@ -310,14 +311,30 @@ Variants {
             spacing: 3
             Repeater {
                 model: Math.ceil(parent.height / 4)
-                Rectangle { width: splash.width; height: 1; color: "#020506" }
+                Rectangle { width: splash.width; height: 1; color: Qt.alpha(Qt.color(splash.info.crust), 0.92) }
             }
+        }
+
+        // layer-tinted calibration brackets frame the boot screen
+        Item {
+            anchors.fill: parent
+            anchors.margins: Math.round(splash.height * 0.022)
+            opacity: fadeIn(0.12) * 0.85
+            readonly property int arm: Math.max(16, Math.round(splash.height * 0.045))
+            Rectangle { anchors.top: parent.top; anchors.left: parent.left; width: parent.arm; height: 1; color: splash.info.yellow }
+            Rectangle { anchors.top: parent.top; anchors.left: parent.left; width: 1; height: parent.arm; color: splash.info.yellow }
+            Rectangle { anchors.top: parent.top; anchors.right: parent.right; width: parent.arm; height: 1; color: splash.info.pink }
+            Rectangle { anchors.top: parent.top; anchors.right: parent.right; width: 1; height: parent.arm; color: splash.info.pink }
+            Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; width: parent.arm; height: 1; color: splash.info.pink }
+            Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; width: 1; height: parent.arm; color: splash.info.pink }
+            Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: parent.arm; height: 1; color: splash.info.blue }
+            Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: 1; height: parent.arm; color: splash.info.blue }
         }
 
         // power-on white flash + fade to black
         Rectangle {
             anchors.fill: parent
-            color: "#d8ecee"
+            color: splash.info.blue
             opacity: splash.flashOpacity
         }
         Rectangle {

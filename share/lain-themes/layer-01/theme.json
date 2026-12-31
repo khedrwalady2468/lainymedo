@@ -17,8 +17,8 @@
     "surface0": "#162124",
     "surface1": "#1f2f33",
     "surface2": "#2a3f44",
-    "overlay0": "#4d6e74",
-    "overlay1": "#6f969c",
+    "overlay0": "#628d94",
+    "overlay1": "#729aa0",
     "overlay2": "#a8ced4",
     "text": "#d8ecee",
     "subtext0": "#a7c4c8",
@@ -28,7 +28,7 @@
     "green": "#8fbfa8",
     "peach": "#c9b48a",
     "yellow": "#d8c89e",
-    "red": "#b06a6a",
+    "red": "#cf7d7d",
     "mauve": "#9fb6c8",
     "pink": "#c88a96",
     "maroon": "#7a4a52",
@@ -41,8 +41,8 @@
     "surface0": "#162124",
     "surface1": "#1f2f33",
     "surface2": "#2a3f44",
-    "overlay0": "#4d6e74",
-    "overlay1": "#6f969c",
+    "overlay0": "#628d94",
+    "overlay1": "#729aa0",
     "overlay2": "#a8ced4",
     "text": "#d8ecee",
     "subtext0": "#a7c4c8",
@@ -52,7 +52,7 @@
     "green": "#8fbfa8",
     "peach": "#c9b48a",
     "yellow": "#d8c89e",
-    "red": "#b06a6a",
+    "red": "#cf7d7d",
     "mauve": "#9fb6c8",
     "pink": "#c88a96",
     "maroon": "#7a4a52",
@@ -202,16 +202,16 @@
       },
       "inverse_surface": {
         "default": {
-          "hex": "#4d6e74",
-          "color": "#4d6e74"
+          "hex": "#628d94",
+          "color": "#628d94"
         },
         "dark": {
-          "hex": "#4d6e74",
-          "color": "#4d6e74"
+          "hex": "#628d94",
+          "color": "#628d94"
         },
         "light": {
-          "hex": "#4d6e74",
-          "color": "#4d6e74"
+          "hex": "#628d94",
+          "color": "#628d94"
         }
       },
       "primary": {
@@ -300,16 +300,16 @@
       },
       "error": {
         "default": {
-          "hex": "#b06a6a",
-          "color": "#b06a6a"
+          "hex": "#cf7d7d",
+          "color": "#cf7d7d"
         },
         "dark": {
-          "hex": "#b06a6a",
-          "color": "#b06a6a"
+          "hex": "#cf7d7d",
+          "color": "#cf7d7d"
         },
         "light": {
-          "hex": "#b06a6a",
-          "color": "#b06a6a"
+          "hex": "#cf7d7d",
+          "color": "#cf7d7d"
         }
       },
       "error_container": {
@@ -520,5 +520,10 @@
   "wallpapers": [
     "layer-01-01",
     "layer-01-02"
-  ]
+  ],
+  "fx": {
+    "scan": 0.56,
+    "tint": 0.03,
+    "vignette": 0.42
+  }
 }

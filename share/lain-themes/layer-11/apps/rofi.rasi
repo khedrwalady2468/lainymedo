@@ -8,7 +8,7 @@
   accent: #8ec0dc;
   pink: #c098ac;
   yellow: #d2c8a2;
-  urgent: #b07482;
+  urgent: #c38190;
   background-color: transparent;
   text-color: @fg;
   font: "Departure Mono 12";

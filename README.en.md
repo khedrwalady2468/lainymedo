@@ -186,6 +186,7 @@ Hyprland muscle memory (`Super = Mod`) is preserved. Personal helper keybinds (`
 | `lain-copybook` | The Borrowed Line: NAVI copies an Arabic verse, one page per week |
 | `lain-night-watch [tick\|tail N]` | Night Watch diary: one silent line at 03:17 if the machine is awake (timer; stopped by `lain-off`) |
 | `lain-deadline [N\|list\|status]` | A Voice on the Dead Line: 8 local audio messages, audio only (Ctrl+C stops; `lain-off` silences it) |
+| `lain-margins` · `lain-packing` · `lain-sounds` | The Margins of the manual · The Packing List from the old desk · Inventory of Small Sounds (10 nights each) |
 | `lain-themes-build.py` / `lain-theme-apps.py <layer>` / `lain-wallpaper-pack.py` | Build/theming helper Python scripts in `~/.local/bin` (run via `python3 ~/.local/bin/<name>` if not in PATH) |
 | `lain-layer-tag` · `lain-bitchord-theme` | Layer tag helper / BitChord theme generator (internal helpers; `lain_story.py` is the shared Annex 7 story library, `lain-tui.sh` is installer TUI functions) |
 | `lain-lock [--static\|--reauth\|--freeze]` | Lock via Serpantinum IPC with swaylock fallback |

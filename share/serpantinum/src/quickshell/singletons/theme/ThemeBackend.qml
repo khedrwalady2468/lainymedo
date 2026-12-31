@@ -69,6 +69,10 @@ Item {
     readonly property color lainCrust: lainInfo && lainInfo.crust ? Qt.color(lainInfo.crust) : crust
     readonly property color lainBase: lainInfo && lainInfo.base ? Qt.color(lainInfo.base) : base
     readonly property color lainText: lainInfo && lainInfo.text ? Qt.color(lainInfo.text) : text
+    readonly property color lainSurface0: lainInfo && lainInfo.surface0 ? Qt.color(lainInfo.surface0) : surface0
+    readonly property var lainFx: (lainInfo && lainInfo.fx && typeof lainInfo.fx === "object")
+        ? lainInfo.fx
+        : ({ scan: 0.58, tint: 0.035, vignette: 0.44 })
 
     property string configPath: Quickshell.env("QS_COLORS_JSON") ?? "~/.local/state/serpantinum/qs_colors.json"
     property string matugenConfigPath: (typeof Caching !== "undefined" && Caching.stateDir ? Caching.stateDir : ((Quickshell.env("HOME") ?? "") + "/.local/state/serpantinum")) + "/qs_matugen_colors.json"

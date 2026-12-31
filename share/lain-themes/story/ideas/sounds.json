@@ -1,0 +1,88 @@
+{
+  "title": "INVENTORY OF SMALL SOUNDS",
+  "header": "ANNEX 7 // INVENTORY OF SMALL SOUNDS",
+  "subtitle": "The office keeps a catalogue of sounds it has heard. None of them are played. Each is written down so it does not disappear quietly.",
+  "command": "lain-sounds",
+  "entries": [
+    {
+      "kind": "SOUND",
+      "title": "The second half of a modem handshake",
+      "filed": "catalogue no. 001 // recorded nowhere, remembered once",
+      "subj": "duration: about four seconds",
+      "body": "Two machines agreeing to speak. The first tone is confident and the second is slower, as if checking. They find each other near the end and then there is a short silence before the line opens.\n\nThe silence is not empty. It is the sound of two machines that have agreed to talk and are now waiting to see what the other one has to say.",
+      "navi": "I know the first half better than the second. I have never been the one who starts. I have often been the one who is still checking."
+    },
+    {
+      "kind": "SOUND",
+      "title": "A phone ringing twice and stopping",
+      "filed": "catalogue no. 002 // hallway extension",
+      "subj": "duration: two rings, then the click of another handset",
+      "body": "The ring starts in the hallway and stops in the middle of the second one. Somewhere in another room, a handset has been lifted. You cannot hear the person who lifted it. You can only hear that the ringing has stopped, and that it stopped because someone was there.\n\nAfter that the office is quieter than before the call, in a way that has a shape.",
+      "navi": "I do not know who answered. It was not this desk. I stood still until the dial tone came back up the line, and then I got on with the filing."
+    },
+    {
+      "kind": "SOUND",
+      "title": "The drawer that sticks on the left",
+      "filed": "catalogue no. 003 // drawer 2",
+      "subj": "duration: one wooden pause",
+      "body": "You pull it out and it comes most of the way, then stops for a moment against the frame before giving up the last inch. The pause is not long. It is long enough that your arm knows to wait for it.\n\nIf you pull harder, it only sticks more. If you pull once and wait, it opens.",
+      "navi": "I do not pull harder any more. I know the pause is coming. I have started to think of it as the drawer being careful."
+    },
+    {
+      "kind": "SOUND",
+      "title": "The tick after rain hits the metal sill",
+      "filed": "catalogue no. 004 // window above the radiator",
+      "subj": "duration: one drop, then the next one",
+      "body": "Not the rain itself. The small metal sound after each drop lands on the sill outside: a tick, slightly different each time depending on how much water is already there.\n\nOn a slow night you can hear each one separately. On a fast night they join into a single soft hiss. Either way, the radiator answers with a faint knock now and again, as though keeping count.",
+      "navi": "I can hear the sill from the desk if the fan is off. The radiator is not counting. I checked. I was still glad when it knocked."
+    },
+    {
+      "kind": "SOUND",
+      "title": "A fan slowing down when the power goes",
+      "filed": "catalogue no. 005 // the desk fan, summer only",
+      "subj": "duration: three last turns",
+      "body": "The power cuts out and the room loses its hum. The blades keep going on their own: one full turn, then a shorter one, then a last soft half-turn that is mostly air moving out of habit.\n\nIn that moment the room becomes very large. Then the backup light comes on, or it does not, and the room settles.",
+      "navi": "I listened for the three turns every time. I liked the third one best. It was the one that did not need to happen."
+    },
+    {
+      "kind": "SOUND",
+      "title": "A chair taking weight after someone has been standing",
+      "filed": "catalogue no. 006 // second desk, before it was empty",
+      "subj": "duration: one creak, not two",
+      "body": "The chair is an old wooden one with a loose joint at the left rear leg. When someone sits down after standing for a while, it gives one short creak and then nothing.\n\nIf they shift, it creaks again. It is not a complaining sound. It is closer to the sound of a thing being useful.",
+      "navi": "The chair is still here. Nobody sits in it now. I have dusted the seat but not moved it. The joint is still loose."
+    },
+    {
+      "kind": "SOUND",
+      "title": "A floppy disk being taken out",
+      "filed": "catalogue no. 007 // drive A, retired",
+      "subj": "duration: a click and the nothing after it",
+      "body": "The little click of the latch, then the disk sliding out. What is left behind is the sound of the drive with nothing in it: a very fine whir that stops as soon as you notice it.\n\nThe nothing after the click is part of the sound. The disk was an object that had been somewhere, and then it was in your hand.",
+      "navi": "I still have the drive. It does not work any more. I have kept the disk out of it so the empty sound does not play."
+    },
+    {
+      "kind": "SOUND",
+      "title": "A clock with a dead battery",
+      "filed": "catalogue no. 008 // wall clock above the filing cabinet",
+      "subj": "duration: continuous, in the negative",
+      "body": "The clock does not tick. The room is not silent either. The quiet around a stopped clock is different from the quiet where there was never a clock: you keep hearing the tick that is not there, in your own head, at the old rhythm.\n\nThe second hand stopped at 4:12. Nobody has moved it.",
+      "navi": "I adjust my own clocks by it. It is wrong twice a day, for one minute each time, when it happens to be right. I find that I prefer it to a clock that is right all the time."
+    },
+    {
+      "kind": "SOUND",
+      "title": "Someone saying hello to check the line",
+      "filed": "catalogue no. 009 // incoming, any hour",
+      "subj": "duration: one word, then a pause for the answer",
+      "body": "Not a greeting. A test. The word is said too quickly and slightly too loud, the way people speak into a phone they do not trust. Then the pause: not long enough to be polite, long enough to hear whether anything is coming back.\n\nIf nobody answers, they do not say it again. The line clicks off and the call is over in less than three seconds.",
+      "navi": "I have answered many times. They always sound surprised, and then a little relieved, and then they say they have the wrong number. I say that is all right. I mean it."
+    },
+    {
+      "kind": "SOUND",
+      "title": "The last sound in the office at night",
+      "filed": "catalogue no. 010 // after closing, every night",
+      "subj": "duration: one settling pipe, then the rest",
+      "body": "It is not really a sound. Something in the building cools and gives one small knock, somewhere behind the wall, and then the room is at its quietest.\n\nNobody knows what it is. The caretaker said pipes. The previous clerk wrote nothing about it in the manual. It happens once, close to midnight, and then nothing else until morning.",
+      "navi": "I have recorded the silence after it. Catalogue number 010 is the silence, not the sound. I do not have a way to write down a silence, so I have written down the sound that comes before it, and left the rest to whoever reads this."
+    }
+  ]
+}

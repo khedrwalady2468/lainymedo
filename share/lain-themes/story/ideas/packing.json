@@ -1,0 +1,78 @@
+{
+  "title": "THE PACKING LIST",
+  "header": "ANNEX 7 // THE PACKING LIST",
+  "subtitle": "Everything the previous clerk left in the desk, item by item, with NAVI's inventory notes. The box is still in the corner.",
+  "command": "lain-packing",
+  "entries": [
+    {
+      "kind": "ITEM",
+      "title": "A key with no lock",
+      "filed": "drawer 2, item 01 // brass, worn on one side",
+      "body": "A small brass key with a paper tag rubber-banded to the bow. The tag says \"spare\" in the previous clerk's hand. No door in the building takes it. NAVI's earlier note, pencilled on the tag and crossed out: \"tried all of them.\"\n\nIt is polished smooth on one side, the way a key gets when it is carried in a pocket with coins.",
+      "navi": "I tried the doors again after she left. None of them. I put it back in the box. It is still a spare for something."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A photograph with the faces turned away",
+      "filed": "drawer 2, item 02 // colour print, white border",
+      "body": "Four people stand at the edge of a river. None of them is looking at the camera. One is pointing at something on the water, and the other three have turned to see it. On the back, in blue biro: \"a Sunday. someone's birthday. before the rain.\"\n\nThe print is curled at the corners from being kept loose in a pocket.",
+      "navi": "I have looked at it many times. I cannot tell what they are pointing at. I like that they all turned to look at the same thing."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A dead battery in a receipt",
+      "filed": "drawer 2, item 03 // AA cell, receipt folded around it",
+      "body": "One AA battery, long dead, wrapped in a shop receipt. The receipt shows the date and the price of two batteries; only one is in the box. The date is the week the heating in the office stopped working.\n\nThe receipt has softened along the folds. The battery has not leaked. It simply has nothing left in it.",
+      "navi": "I do not know where the second battery went. I have decided not to wonder about small things out loud."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A mug with someone else's initials",
+      "filed": "drawer 2, item 04 // white ceramic, chipped rim",
+      "body": "A white mug, chipped at the rim in one place. The initials on the side are not the previous clerk's. A small note inside, in pencil: \"left here by a visitor. Never asked for it back. Kept it where the manual could not see it.\"\n\nThere is a thin brown line inside where tea dried at the bottom and was never quite washed out.",
+      "navi": "I wash it every few weeks. I do not know why I wash it. It is not being used. It seems worse to let it get dusty."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A timetable with one route circled",
+      "filed": "drawer 2, item 05 // paper, folded in three",
+      "body": "A printed bus timetable, soft from handling. One early route is circled in red biro: the 06:20 to a town the previous clerk did not live in. There is no mark on any return route.\n\nHer thumb wore a pale patch through the print near the circled time.",
+      "navi": "She never went. The timetable is still folded exactly as she left it. I have thought about opening it to see the town's name. I have not."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A strip of booth photographs",
+      "filed": "drawer 2, item 06 // four frames, glossy",
+      "body": "Four small photographs in a strip, all of the same person against the same blue curtain. In the first she is not ready. In the second she is trying. In the third she is smiling properly. In the fourth the smile has begun to come apart at the corners.\n\nThe third frame has a crease from being bent back and looked at many times.",
+      "navi": "She kept the third one on top. I would have kept the third one too."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A matchbox with three matches",
+      "filed": "drawer 2, item 07 // cardboard, printed label",
+      "body": "A matchbox from a hotel that is not in this town. Inside are three matches, all with heads intact. The handwritten label on the sleeve says: \"for outages.\"\n\nThe office has not had an outage since the wiring was replaced. The matches have been waiting through several summers without going soft.",
+      "navi": "I have not used them. If the power goes, I will know where they are. I think she liked knowing there was something in the drawer that had not been spent."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A blank postcard with a stamp",
+      "filed": "drawer 2, item 08 // postcard, unused",
+      "body": "A picture postcard of a harbour at dusk. The stamp is attached and uncancelled. On the address side she wrote a town and a country, no street, no name. The message side is blank except for a single dash at the top, as if she had put down the pen and then put it away.\n\nThe card never darkened. It stayed face down in the drawer.",
+      "navi": "She wrote the destination and left the words for later. I have left them for later too."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A notebook with one page written",
+      "filed": "drawer 2, item 09 // pocket notebook, blue cover",
+      "body": "A pocket notebook, ruled, with a blue cover. Only the first page has writing: \"to do\" and a date eight years ago in March. Below the heading there is nothing. The rest of the notebook is whole and unused, the spine uncreased.\n\nA paper clip has left a small rust mark on the cover where something else was attached for a long time.",
+      "navi": "I did not write in it. I thought about writing \"nothing\" under \"to do\", but the date is hers. The blank pages seem to be doing what they were left to do."
+    },
+    {
+      "kind": "ITEM",
+      "title": "A paper left on the desk",
+      "filed": "drawer 2, item 10 // single sheet, folded once",
+      "body": "A plain sheet of paper, folded once. It says at the top, in her hand: \"for whoever is next.\" The rest is blank, with a slight impression showing through from a previous page that was written on and then torn away.\n\nThe sheet has been moved between the desk and the box more than once. The corners show it.",
+      "navi": "I put it in the box and took it out again. The desk needs something on it. I put it back."
+    }
+  ]
+}

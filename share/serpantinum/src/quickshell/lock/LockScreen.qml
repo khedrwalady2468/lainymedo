@@ -115,7 +115,7 @@ FocusScope {
         PauseAnimation { duration: 40 }
         ParallelAnimation {
             NumberAnimation { target: lockScreenRoot; property: "crtScaleY"; to: 0.008; duration: 110; easing.type: Easing.InCubic }
-            NumberAnimation { target: lockScreenRoot; property: "crtFlashOpacity"; to: 0.85; duration: 110; easing.type: Easing.OutQuad }
+            NumberAnimation { target: lockScreenRoot; property: "crtFlashOpacity"; to: 0.48; duration: 170; easing.type: Easing.OutQuad }
         }
         ParallelAnimation {
             NumberAnimation { target: lockScreenRoot; property: "crtScaleX"; to: 0.0; duration: 95; easing.type: Easing.InQuad }

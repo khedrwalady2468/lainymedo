@@ -68,84 +68,61 @@ PK = "#c88a96"   # muted pink
 
 LAYERS = [
     (1, "WEIRD", ["I GOT AN E-MAIL", "GOD IS IN THE WIRED"], "rings", "terminal",
-     P("#060a0b", "#0d1416", "#090f11", "#162124", "#1f2f33", "#2a3f44",
-       "#4d6e74", "#6f969c", "#a8ced4", "#d8ecee", "#a7c4c8", "#c3dadc",
-       CY, SK, "#8fbfa8", BG, "#d8c89e", "#b06a6a", "#9fb6c8", PK, "#7a4a52", CY2),
+     P("#060a0b", "#0d1416", "#090f11", "#162124", "#1f2f33", "#2a3f44", "#628d94", "#729aa0", "#a8ced4", "#d8ecee", "#a7c4c8", "#c3dadc", "#8bc8d6", "#9abed0", "#8fbfa8", "#c9b48a", "#d8c89e", "#cf7d7d", "#9fb6c8", "#c88a96", "#7a4a52", "#6eaebf"),
      ["01. lain's Theme.mp3", "lain-wired-loop.wav"]),
 
     (2, "GIRLS", ["WHO IS THE USER?", "WELCOME TO CYBERIA"], "triangle", "circuit",
-     P("#0a070a", "#151015", "#100b10", "#251c26", "#352834", "#463644",
-       "#7a6278", "#a48aa2", "#d2bfd0", "#efe6ee", "#c9b8c8", "#dccdd9",
-       SK, CY, "#96b8a8", PK, "#d7c4a0", "#b86a7a", "#c4a0be", PK, "#7a4458", CY),
+     P("#0a070a", "#151015", "#100b10", "#251c26", "#352834", "#463644", "#9b7d99", "#a58ba3", "#d2bfd0", "#efe6ee", "#c9b8c8", "#dccdd9", "#9abed0", "#8bc8d6", "#96b8a8", "#c88a96", "#d7c4a0", "#d1788b", "#c4a0be", "#c88a96", "#7a4458", "#8bc8d6"),
      ["04. Mist of a Different Dimension.mp3", "lain-wired-loop.wav"]),
 
     (3, "PSYCHE", ["I'M NOT LAIN", "PSYCHE"], "split", "scope",
-     P("#07080c", "#10131a", "#0b0e14", "#1b2130", "#273044", "#35415a",
-       "#62728f", "#8a9cb8", "#b9c8de", "#e6ecf2", "#b8c6d6", "#d0dbe8",
-       SK, "#a6bed8", "#8fbfae", BG, "#d2c498", "#b06e78", "#a8b0d0", "#c89aaa", "#7a4658", CY),
+     P("#07080c", "#10131a", "#0b0e14", "#1b2130", "#273044", "#35415a", "#7589ab", "#8a9cb8", "#b9c8de", "#e6ecf2", "#b8c6d6", "#d0dbe8", "#9abed0", "#a6bed8", "#8fbfae", "#c9b48a", "#d2c498", "#cf818d", "#a8b0d0", "#c89aaa", "#7a4658", "#8bc8d6"),
      ["12. lain's Theme (Reprise).mp3", "lain-wired-loop.wav"]),
 
     (4, "RELIGION", ["GOD IS IN THE WIRED", "RELIGION"], "rings", "sphere",
-     P("#0a0807", "#15110f", "#100c0a", "#261e1a", "#362b25", "#483a32",
-       "#7e6a5a", "#a89482", "#d4c4ae", "#f0e8dc", "#cfc0aa", "#e2d6c4",
-       CY, SK, "#98b89e", BG, "#dccca2", "#b07068", "#b8a8a0", PK, "#7a4a46", "#9fc0b8"),
+     P("#0a0807", "#15110f", "#100c0a", "#261e1a", "#362b25", "#483a32", "#9b826e", "#a89482", "#d4c4ae", "#f0e8dc", "#cfc0aa", "#e2d6c4", "#8bc8d6", "#9abed0", "#98b89e", "#c9b48a", "#dccca2", "#ca8177", "#b8a8a0", "#c88a96", "#7a4a46", "#9fc0b8"),
      ["01. lain's Theme.mp3", "lain-wired-loop.wav"]),
 
     (5, "DISTORTION", ["THIS ISN'T REAL", "DISTORTION"], "waves", "split",
-     P("#08090a", "#101416", "#0c1012", "#1a2326", "#263336", "#344548",
-       "#5e7a7e", "#84a4a8", "#b4d0d2", "#e2eeee", "#aec6c8", "#c8dcdc",
-       CY, "#a4ccd4", "#8cbca8", "#c8a89a", "#d0c49c", "#b86e76", "#a8bcc4", PK, "#7a4852", CY2),
+     P("#08090a", "#101416", "#0c1012", "#1a2326", "#263336", "#344548", "#6d8e92", "#84a4a8", "#b4d0d2", "#e2eeee", "#aec6c8", "#c8dcdc", "#8bc8d6", "#a4ccd4", "#8cbca8", "#c8a89a", "#d0c49c", "#d58089", "#a8bcc4", "#c88a96", "#7a4852", "#6eaebf"),
      ["04. Mist of a Different Dimension.mp3", "lain-wired-loop.wav"]),
 
     (6, "KIDS", ["I'LL ALWAYS BE HERE", "KIDS"], "terminal", "rings",
-     P("#090a08", "#141512", "#0f100d", "#23251e", "#33362c", "#45493c",
-       "#767a68", "#9ea28e", "#ccd0bc", "#eeefe4", "#c4c8b4", "#d8dcc8",
-       SK, CY, "#9ebe9a", BG, "#d8cc9a", "#b07868", "#b8bea8", "#c8a4a0", "#7a544c", "#96bcae"),
+     P("#090a08", "#141512", "#0f100d", "#23251e", "#33362c", "#45493c", "#888d78", "#9ea28e", "#ccd0bc", "#eeefe4", "#c4c8b4", "#d8dcc8", "#9abed0", "#8bc8d6", "#9ebe9a", "#c9b48a", "#d8cc9a", "#ce8d7a", "#b8bea8", "#c8a4a0", "#7a544c", "#96bcae"),
      ["12. lain's Theme (Reprise).mp3", "lain-wired-loop.wav"]),
 
     (7, "SOCIETY", ["NO MATTER WHERE YOU GO, EVERYONE'S CONNECTED.", "HELLO NAVI"],
      "rings", "waves",
-     P("#050908", "#0c1412", "#080f0d", "#152420", "#1f342e", "#2a463e",
-       "#527a6e", "#78a498", "#a8d2c6", "#def0ea", "#a8ccc0", "#c4e0d8",
-       CY, SK, "#8ec0a4", BG, "#d4c89e", "#b07074", "#98b8b8", PK, "#7a4c56", CY2),
+     P("#050908", "#0c1412", "#080f0d", "#152420", "#1f342e", "#2a463e", "#629182", "#78a498", "#a8d2c6", "#def0ea", "#a8ccc0", "#c4e0d8", "#8bc8d6", "#9abed0", "#8ec0a4", "#c9b48a", "#d4c89e", "#ce8387", "#98b8b8", "#c88a96", "#7a4c56", "#6eaebf"),
      ["01. lain's Theme.mp3", "lain-wired-loop.wav"]),
 
     (8, "RUMORS", ["RUMORS SPREAD IN THE WIRED", "DO I HAVE MAIL?"], "matrix", "scope",
-     P("#090907", "#141410", "#0f0f0c", "#242420", "#34342c", "#46463c",
-       "#787864", "#a2a28c", "#d0d0b8", "#f0f0e2", "#c8c8ae", "#dcdcc8",
-       CY, SK, "#a8be96", BG, "#dcd4a0", "#b07a64", "#b8b89c", "#c8a89a", "#7a5a4a", "#9cbca8"),
+     P("#090907", "#141410", "#0f0f0c", "#242420", "#34342c", "#46463c", "#8c8c74", "#a2a28c", "#d0d0b8", "#f0f0e2", "#c8c8ae", "#dcdcc8", "#8bc8d6", "#9abed0", "#a8be96", "#c9b48a", "#dcd4a0", "#cb8d73", "#b8b89c", "#c8a89a", "#7a5a4a", "#9cbca8"),
      ["04. Mist of a Different Dimension.mp3", "lain-wired-loop.wav"]),
 
     (9, "PROTOCOL", ["PROTOCOL", "PRESENT DAY, PRESENT TIME"], "circuit", "sphere",
-     P("#05080b", "#0c131a", "#080e14", "#15202c", "#203040", "#2c4258",
-       "#587090", "#7e9ab8", "#b0c8e0", "#e2ecf4", "#a8c0d8", "#c6daea",
-       "#8cc4e0", SK, "#8ebca8", BG, "#d0c8a4", "#b0727e", "#9aaed0", "#be96aa", "#704e62", CY),
+     P("#05080b", "#0c131a", "#080e14", "#15202c", "#203040", "#2c4258", "#6b88ae", "#7e9ab8", "#b0c8e0", "#e2ecf4", "#a8c0d8", "#c6daea", "#8cc4e0", "#9abed0", "#8ebca8", "#c9b48a", "#d0c8a4", "#c8828f", "#9aaed0", "#be96aa", "#704e62", "#8bc8d6"),
      ["01. lain's Theme.mp3", "lain-wired-loop.wav"]),
 
     (10, "LOVE", ["I LOVE YOU, LAIN", "LOVE"], "triangle", "rings",
-     P("#0a0809", "#151113", "#100c0e", "#261d22", "#362a32", "#483844",
-       "#7c6672", "#a8909c", "#d4c0ca", "#f2eaee", "#ccb8c2", "#e0d0d8",
-       SK, CY, "#98b8a8", PK, "#d8c8a6", "#b8727e", "#c4a8b8", PK, "#7a4a5a", "#9cc0be"),
+     P("#0a0809", "#151113", "#100c0e", "#261d22", "#362a32", "#483844", "#9a7f8d", "#a8909c", "#d4c0ca", "#f2eaee", "#ccb8c2", "#e0d0d8", "#9abed0", "#8bc8d6", "#98b8a8", "#c88a96", "#d8c8a6", "#cc7e8c", "#c4a8b8", "#c88a96", "#7a4a5a", "#9cc0be"),
      ["12. lain's Theme (Reprise).mp3", "lain-wired-loop.wav"]),
 
     (11, "INFORNOGRAPHY", ["THE WIRED IS EVERYWHERE", "INFORNOGRAPHY"], "sphere", "matrix",
-     P("#06070b", "#0e1118", "#0a0d13", "#181d2c", "#242c40", "#323d58",
-       "#627090", "#8a9ab8", "#bac8e2", "#e8ecf4", "#b4c0d8", "#ccd6ea",
-       "#8ec0dc", SK, "#90bca8", BG, "#d2c8a2", "#b07482", "#a2a8cc", "#c098ac", "#6e4e64", CY),
+     P("#06070b", "#0e1118", "#0a0d13", "#181d2c", "#242c40", "#323d58", "#7385aa", "#8a9ab8", "#bac8e2", "#e8ecf4", "#b4c0d8", "#ccd6ea", "#8ec0dc", "#9abed0", "#90bca8", "#c9b48a", "#d2c8a2", "#c38190", "#a2a8cc", "#c098ac", "#6e4e64", "#8bc8d6"),
      ["04. Mist of a Different Dimension.mp3", "lain-wired-loop.wav"]),
 
     (12, "LANDSCAPE", ["EVERYTHING IS CONNECTED", "LANDSCAPE"], "waves", "terminal",
-     P("#060909", "#0e1414", "#0a1010", "#182424", "#243434", "#324646",
-       "#5e7e7e", "#86a8a8", "#b4d0ce", "#e4f0f0", "#acc8c6", "#c8dedd",
-       CY, SK, "#98bea0", BG, "#d4caa0", "#b07870", "#a4bebe", "#c8a2a4", "#745454", CY2),
+     P("#060909", "#0e1414", "#0a1010", "#182424", "#243434", "#324646", "#6a8f8f", "#86a8a8", "#b4d0ce", "#e4f0f0", "#acc8c6", "#c8dedd", "#8bc8d6", "#9abed0", "#98bea0", "#c9b48a", "#d4caa0", "#c8887f", "#a4bebe", "#c8a2a4", "#745454", "#6eaebf"),
      ["01. lain's Theme.mp3", "12. lain's Theme (Reprise).mp3"]),
 
     (13, "EGO", ["I AM LAIN", "EGO"], "split", "rings",
-     P("#050606", "#0d0f10", "#090a0b", "#191d1e", "#272c2e", "#383e40",
-       "#6a7274", "#949c9e", "#c4ccce", "#eef2f2", "#bcc4c6", "#d4dcde",
-       CY, SK, "#9cb8a8", BG, "#d2caa8", "#b0787c", "#a8b4b8", "#c49aa4", "#704c54", CY2),
+     P("#050606", "#0d0f10", "#090a0b", "#191d1e", "#272c2e", "#383e40", "#7c8588", "#949c9e", "#c4ccce", "#eef2f2", "#bcc4c6", "#d4dcde", "#8bc8d6", "#9abed0", "#9cb8a8", "#c9b48a", "#d2caa8", "#be8286", "#a8b4b8", "#c49aa4", "#704c54", "#6eaebf"),
      ["12. lain's Theme (Reprise).mp3", "lain-wired-loop.wav"]),
 ]
+
+# Per-layer CRT film profile (consumed by LainCrt via splash json / ThemeBackend).
+FX = {1: {'scan': 0.56, 'tint': 0.03, 'vignette': 0.42}, 2: {'scan': 0.5, 'tint': 0.035, 'vignette': 0.4}, 3: {'scan': 0.58, 'tint': 0.04, 'vignette': 0.46}, 4: {'scan': 0.54, 'tint': 0.032, 'vignette': 0.44}, 5: {'scan': 0.68, 'tint': 0.055, 'vignette': 0.52}, 6: {'scan': 0.46, 'tint': 0.028, 'vignette': 0.38}, 7: {'scan': 0.58, 'tint': 0.036, 'vignette': 0.44}, 8: {'scan': 0.6, 'tint': 0.04, 'vignette': 0.46}, 9: {'scan': 0.62, 'tint': 0.048, 'vignette': 0.48}, 10: {'scan': 0.5, 'tint': 0.034, 'vignette': 0.4}, 11: {'scan': 0.64, 'tint': 0.05, 'vignette': 0.5}, 12: {'scan': 0.54, 'tint': 0.038, 'vignette': 0.44}, 13: {'scan': 0.6, 'tint': 0.042, 'vignette': 0.48}}
 
 MATUGEN_MAP = {
     "surface_container_lowest": "base", "surface_container_low": "mantle",
@@ -473,6 +450,7 @@ def main():
             "sddm": {"ink": pal["blue"], "accent": pal["pink"], "scan": pal["green"],
                      "fontDisplay": "fonts/PixelifySans-Bold.ttf", "fontMono": "fonts/DepartureMono-Regular.otf"},
             "music": music, "wallpapers": [f"{tid}-01", f"{tid}-02"],
+            "fx": FX[num],
         }
         with open(os.path.join(tdir, "theme.json"), "w") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
@@ -509,7 +487,10 @@ def main():
             "quote": quotes[0], "quote2": quotes[1],
             "preview": f"{tid}/wallpapers/art-1600x900.png",
             "accent": pal["blue"], "pink": pal["pink"], "crust": pal["crust"],
-            "green": pal["green"],
+            "green": pal["green"], "yellow": pal["yellow"], "blue": pal["blue"],
+            "red": pal["red"], "text": pal["text"], "subtext0": pal["subtext0"],
+            "base": pal["base"], "surface0": pal["surface0"], "surface1": pal["surface1"],
+            "overlay0": pal["overlay0"], "overlay1": pal["overlay1"],
         })
         print(f"built {tid}: {title}")
 

@@ -208,6 +208,7 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-copybook` | الدفتر المستعار: NAVI بينسخ سطر شعر عربي، صفحة كل أسبوع |
 | `lain-night-watch [tick\|tail N]` | دفتر ليل المكتب: سطر صامت الساعة 03:17 لو الجهاز صاحي (timer؛ `lain-off` بيوقفه) |
 | `lain-deadline [N\|list\|status]` | صوت على الخط الميت: 8 رسايل صوتية محلية، صوت بس (Ctrl+C يوقف؛ `lain-off` بيسكّته) |
+| `lain-margins` · `lain-packing` · `lain-sounds` | هوامش دليل المكتب · جرد درج الموظفة القديمة · كتالوج الأصوات الصغيرة (10 ليالي لكل واحدة) |
 | `lain-lock [--static\|--reauth\|--freeze]` | قفل الشاشة عبر Serpantinum مع fallback لـ swaylock |
 | `lain-wallpaper-rotate [--all] [list\|next\|prev\|set N\|hq-NN]` | تدوير/اختيار خلفيات HQ (أو الكل مع `--all`) |
 | `lain-sfx [name]` | تشغيل SFX من مكتبة Lain |

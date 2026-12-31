@@ -234,7 +234,7 @@ Variants {
                 Text {
                     id: ambClock
                     text: Qt.formatDateTime(amb.now, "HH:mm:ss")
-                    color: "#eef8f6"
+                    color: amb.info.text || "#eef8f6"
                     font.family: "Departure Mono"; font.pixelSize: amb.height < 960 ? 84 : 108; font.letterSpacing: 4
                 }
             }
@@ -270,6 +270,40 @@ Variants {
             Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; width: 2; height: 28; color: amb.cAccent; opacity: 0.8 }
             Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: 28; height: 2; color: amb.cInk; opacity: 0.8 }
             Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: 2; height: 28; color: amb.cInk; opacity: 0.8 }
+        }
+
+        // Layer-tinted CRT tube vignette (cheap edge gradients, no shaders)
+        Rectangle {
+            anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
+            height: Math.round(parent.height * 0.10)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha(amb.cBg, 0.90) }
+                GradientStop { position: 1.0; color: Qt.alpha(amb.cBg, 0.0) }
+            }
+        }
+        Rectangle {
+            anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
+            height: Math.round(parent.height * 0.12)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha(amb.cBg, 0.0) }
+                GradientStop { position: 1.0; color: Qt.alpha(amb.cBg, 0.92) }
+            }
+        }
+        Rectangle {
+            anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.left: parent.left
+            width: Math.round(parent.width * 0.05)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha(amb.cBg, 0.80) }
+                GradientStop { position: 1.0; color: Qt.alpha(amb.cBg, 0.0) }
+            }
+        }
+        Rectangle {
+            anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
+            width: Math.round(parent.width * 0.05)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha(amb.cBg, 0.0) }
+                GradientStop { position: 1.0; color: Qt.alpha(amb.cBg, 0.80) }
+            }
         }
 
         Text {

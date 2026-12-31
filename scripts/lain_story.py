@@ -331,7 +331,7 @@ def run_linear(key: str, argv: list[str], cmd_name: str | None = None) -> int:
             return 1
         if wanted > unlocked:
             due = (started + dt.timedelta(days=wanted - 1)).isoformat()
-            print(paint(f"  Entry {wanted:02d} is sealed until {due.isoformat()}.", PAL["yellow"]))
+            print(paint(f"  Entry {wanted:02d} is sealed until {due}.", PAL["yellow"]))
             print(paint("  The folder does not open pages early. It will wait.", PAL["overlay0"], dim=True))
             return 1
 

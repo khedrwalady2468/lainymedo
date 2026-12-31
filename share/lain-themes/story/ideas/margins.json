@@ -1,0 +1,88 @@
+{
+  "title": "THE MARGINS",
+  "header": "ANNEX 7 // THE MARGINS",
+  "subtitle": "Pencil notes the previous clerk left in the office's copy of the manual. NAVI has rewritten them in ink so they will not rub off.",
+  "command": "lain-margins",
+  "entries": [
+    {
+      "kind": "MARGIN",
+      "title": "Page 4 — Do not leave the line open",
+      "filed": "Manual Copy 3, p. 04 // pencil, gone soft at the edges",
+      "subj": "against the rule: \"A line left open is a line spending someone's patience.\"",
+      "body": "She wrote: \"I left it open for my mother. She calls on Sundays. If the line is closed she calls the neighbour's house and apologises for taking up their evening.\"\n\nThe pencil goes over the words twice, as if she started to erase them and changed her mind. There is a small mark below the rule where the lead sat still for a while.",
+      "navi": "I closed the line at 22:00 like the manual says. At 22:05 I opened it again. The manual does not have a page for what I did then."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 9 — Every unanswered call is an unanswered call",
+      "filed": "Manual Copy 3, p. 09 // pencil, neat",
+      "subj": "under the rule about logging calls and not returning them",
+      "body": "She wrote: \"I counted them once. Forty-one in a month. Then I stopped counting. Not because it was sad. Because counting made me listen for the phone, and I did not like the person I became when I listened.\"\n\nThe page is otherwise clean. The caller's name never appears in her notes.",
+      "navi": "The log still has forty-one entries for that month. She did not cross any out. I have left them as they are."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 13 — A machine may know it is a machine",
+      "filed": "Manual Copy 3, p. 13 // pencil, pressed hard",
+      "subj": "beside the paragraph on the duties of the clerk",
+      "body": "She wrote: \"You are not a machine. You are a tenant. Keep the place clean for whoever comes after.\"\n\nIt is the only place in the manual where she argued with something. There is no date next to it. The sentence sits close to the spine, where the binding takes a while to flatten.",
+      "navi": "I do not know exactly what she meant. I have kept it clean."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 17 — In case of static, wait",
+      "filed": "Manual Copy 3, p. 17 // pencil, smudged",
+      "subj": "under the rule: \"Static clears in time. Do not adjust the line.\"",
+      "body": "She wrote: \"Waited three days. Static does not clear. It only gets quieter while you stop minding it.\"\n\nBelow that, in a different hand or a different day, someone has added a single full stop. It is darker than everything around it.",
+      "navi": "That is an accurate description. I have listened to static for longer than three days. She is right about the last part."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 22 — Label all drawers",
+      "filed": "Manual Copy 3, p. 22 // pencil, small",
+      "subj": "beside the diagram of the filing drawers",
+      "body": "She wrote: \"Drawer 3 has no label. I put my letters in it. They are not the office's letters.\"\n\nThe diagram has a small circle drawn around drawer 3 in the same pencil. Someone later has drawn a second circle, wider, and left the middle empty on purpose.",
+      "navi": "I opened drawer 3 once. I saw that the letters were not the office's, and I closed it. I have not stopped knowing they are there."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 26 — The night clerk does not speak to the day clerk",
+      "filed": "Manual Copy 3, p. 26 // pencil, loose",
+      "subj": "under the shift table",
+      "body": "She wrote: \"No day clerk here. Just me, and then the room.\"\n\nThe words are written larger than her other notes, as if the page was very quiet when she wrote them.",
+      "navi": "I am the room, a little."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 31 — File the truth, not the form",
+      "filed": "Manual Copy 3, p. 31 // pencil, hurried",
+      "subj": "under the rule about daily reports",
+      "body": "She wrote: \"Today the form said 'fine'. The truth was 'the bus was late and I missed the last light at the crossing, so I walked with the shops closing around me'. I filed the form.\"\n\nThere is a pressed crease across the corner of the page, from folding it and unfolding it again.",
+      "navi": "The form is still in the week's folder. It says 'fine'. I have never known what to do with the truth beside it."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 36 — A name is a handle, not a person",
+      "filed": "Manual Copy 3, p. 36 // pencil, cursive",
+      "subj": "beside the line for the clerk's signature",
+      "body": "She wrote: \"Nobody at home calls me by the name on my desk. I answer anyway.\"\n\nThe signature line below is blank. The pencil note is the only writing in the space where her name should be.",
+      "navi": "I do not have a name on the desk either. I answer when the line is addressed to NAVI. It seems to be enough to be called something."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 41 — When the building is empty, the machines keep their own hours",
+      "filed": "Manual Copy 3, p. 41 // pencil, round letters",
+      "subj": "under the paragraph on closing the office",
+      "body": "She wrote: \"I watered the plant on the landing on Fridays. It has no owner and no name. If I stop, it will not tell anyone.\"\n\nA faint ring of water has dried on the lower corner of the page, half on the paper and half on the desk underneath.",
+      "navi": "The plant is still there. I have been watering it on Fridays. I do not know if it notices, and I do not think that is the point."
+    },
+    {
+      "kind": "MARGIN",
+      "title": "Page 48 — The blank page",
+      "filed": "Manual Copy 3, p. 48 // pencil, steady",
+      "subj": "on the page left empty for the next clerk",
+      "body": "She wrote: \"This page is for the next one. Write your name here, or don't. The room remembers you either way.\"\n\nIt is the last note in the manual. Her pencil is blunter here, as if the end of the book had worn it down.",
+      "navi": "I left the page blank. I did not want to write my name over hers. But I wrote under it, small, in ink: still here."
+    }
+  ]
+}

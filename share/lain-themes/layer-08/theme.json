@@ -17,7 +17,7 @@
     "surface0": "#242420",
     "surface1": "#34342c",
     "surface2": "#46463c",
-    "overlay0": "#787864",
+    "overlay0": "#8c8c74",
     "overlay1": "#a2a28c",
     "overlay2": "#d0d0b8",
     "text": "#f0f0e2",
@@ -28,7 +28,7 @@
     "green": "#a8be96",
     "peach": "#c9b48a",
     "yellow": "#dcd4a0",
-    "red": "#b07a64",
+    "red": "#cb8d73",
     "mauve": "#b8b89c",
     "pink": "#c8a89a",
     "maroon": "#7a5a4a",
@@ -41,7 +41,7 @@
     "surface0": "#242420",
     "surface1": "#34342c",
     "surface2": "#46463c",
-    "overlay0": "#787864",
+    "overlay0": "#8c8c74",
     "overlay1": "#a2a28c",
     "overlay2": "#d0d0b8",
     "text": "#f0f0e2",
@@ -52,7 +52,7 @@
     "green": "#a8be96",
     "peach": "#c9b48a",
     "yellow": "#dcd4a0",
-    "red": "#b07a64",
+    "red": "#cb8d73",
     "mauve": "#b8b89c",
     "pink": "#c8a89a",
     "maroon": "#7a5a4a",
@@ -202,16 +202,16 @@
       },
       "inverse_surface": {
         "default": {
-          "hex": "#787864",
-          "color": "#787864"
+          "hex": "#8c8c74",
+          "color": "#8c8c74"
         },
         "dark": {
-          "hex": "#787864",
-          "color": "#787864"
+          "hex": "#8c8c74",
+          "color": "#8c8c74"
         },
         "light": {
-          "hex": "#787864",
-          "color": "#787864"
+          "hex": "#8c8c74",
+          "color": "#8c8c74"
         }
       },
       "primary": {
@@ -300,16 +300,16 @@
       },
       "error": {
         "default": {
-          "hex": "#b07a64",
-          "color": "#b07a64"
+          "hex": "#cb8d73",
+          "color": "#cb8d73"
         },
         "dark": {
-          "hex": "#b07a64",
-          "color": "#b07a64"
+          "hex": "#cb8d73",
+          "color": "#cb8d73"
         },
         "light": {
-          "hex": "#b07a64",
-          "color": "#b07a64"
+          "hex": "#cb8d73",
+          "color": "#cb8d73"
         }
       },
       "error_container": {
@@ -520,5 +520,10 @@
   "wallpapers": [
     "layer-08-01",
     "layer-08-02"
-  ]
+  ],
+  "fx": {
+    "scan": 0.6,
+    "tint": 0.04,
+    "vignette": 0.46
+  }
 }

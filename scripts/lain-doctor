@@ -401,7 +401,7 @@ for exe in ("lain-theme", "lain-theme-apps.py", "lain-themes-build.py", "lain-sp
             "lain-lexicon", "lain-errors", "lain-second-desk", "lain-house-rules", "lain-unread",
             "lain-repair-manual", "lain-guestbook", "lain-late-reply", "lain-unplugged", "lain-field-guide",
             "lain-checklist", "lain-quiet-hours", "lain-ghostwriter", "lain-blank-pages",
-            "lain-deadline", "lain-night-watch"):
+            "lain-deadline", "lain-night-watch", "lain-margins", "lain-packing", "lain-sounds"):
     p = f"{HOME}/.local/bin/{exe}"
     check(os.path.exists(p) and os.access(p, os.X_OK), "scripts", f"{exe} executable", f"{exe} missing/not executable")
 

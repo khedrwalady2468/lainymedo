@@ -10,32 +10,57 @@ import "../../"
 GuideTab {
     id: root
 
+    // Layer deck is loaded from layers.json so the cards always follow the
+    // tuned palettes (no hardcoded colours drifting from the theme generator).
     property var layerList: [
-        { id: "layer-01", num: 1, title: "WEIRD", quote: "I GOT AN E-MAIL", blue: "#8bc8d6", pink: "#c88a96", yellow: "#d8c89e", green: "#8fbfa8" },
-        { id: "layer-02", num: 2, title: "GIRLS", quote: "WHO IS THE USER?", blue: "#9abed0", pink: "#c88a96", yellow: "#d7c4a0", green: "#96b8a8" },
-        { id: "layer-03", num: 3, title: "PSYCHE", quote: "I'M NOT LAIN", blue: "#9abed0", pink: "#c89aaa", yellow: "#d2c498", green: "#8fbfae" },
-        { id: "layer-04", num: 4, title: "RELIGION", quote: "GOD IS IN THE WIRED", blue: "#8bc8d6", pink: "#c88a96", yellow: "#dccca2", green: "#98b89e" },
-        { id: "layer-05", num: 5, title: "DISTORTION", quote: "THIS ISN'T REAL", blue: "#8bc8d6", pink: "#c88a96", yellow: "#d0c49c", green: "#8cbca8" },
-        { id: "layer-06", num: 6, title: "KIDS", quote: "I'LL ALWAYS BE HERE", blue: "#9abed0", pink: "#c8a4a0", yellow: "#d8cc9a", green: "#9ebe9a" },
-        { id: "layer-07", num: 7, title: "SOCIETY", quote: "NO MATTER WHERE YOU GO, EVERYONE'S CONNECTED.", blue: "#8bc8d6", pink: "#c88a96", yellow: "#d4c89e", green: "#8ec0a4" },
-        { id: "layer-08", num: 8, title: "RUMORS", quote: "RUMORS SPREAD IN THE WIRED", blue: "#8bc8d6", pink: "#c8a89a", yellow: "#dcd4a0", green: "#a8be96" },
-        { id: "layer-09", num: 9, title: "PROTOCOL", quote: "PROTOCOL", blue: "#8cc4e0", pink: "#be96aa", yellow: "#d0c8a4", green: "#8ebca8" },
-        { id: "layer-10", num: 10, title: "LOVE", quote: "I LOVE YOU, LAIN", blue: "#9abed0", pink: "#c88a96", yellow: "#d8c8a6", green: "#98b8a8" },
-        { id: "layer-11", num: 11, title: "INFORNOGRAPHY", quote: "THE WIRED IS EVERYWHERE", blue: "#8ec0dc", pink: "#c098ac", yellow: "#d2c8a2", green: "#90bca8" },
-        { id: "layer-12", num: 12, title: "LANDSCAPE", quote: "EVERYTHING IS CONNECTED", blue: "#8bc8d6", pink: "#c8a2a4", yellow: "#d4caa0", green: "#98bea0" },
-        { id: "layer-13", num: 13, title: "EGO", quote: "I AM LAIN", blue: "#8bc8d6", pink: "#c49aa4", yellow: "#d2caa8", green: "#9cb8a8" }
+        { id: "layer-01", num: 1, title: "WEIRD", quote: "I GOT AN E-MAIL", blue: "#8bc8d6", pink: "#c88a96", yellow: "#d8c89e", green: "#8fbfa8" }
     ]
+    property bool layersLoaded: false
+
+    Process {
+        id: layersProc
+        command: ["cat", Quickshell.env("HOME") + "/.local/share/lain-themes/layers.json"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    let arr = JSON.parse(this.text);
+                    if (Array.isArray(arr) && arr.length > 0) {
+                        root.layerList = arr.map(function(l) {
+                            return {
+                                id: l.id, num: l.num, title: l.title, quote: l.quote || "",
+                                blue: l.accent || l.blue || "#8bc8d6",
+                                pink: l.pink || "#c88a96",
+                                yellow: l.yellow || "#d8c89e",
+                                green: l.green || "#8fbfa8",
+                                red: l.red || "#cf7d7d"
+                            };
+                        });
+                        root.layersLoaded = true;
+                    }
+                } catch (e) {
+                    root.statusText = "NAVI // layers.json unreadable, using fallback deck";
+                }
+            }
+        }
+    }
 
     property string statusText: "NAVI // awaiting command..."
     property bool busy: false
     property bool crtOn: ThemeBackend.lainCrtEnabled
     property bool voiceOn: ThemeBackend.lainVoiceEnabled
     property var actionButtons: [
-        { label: "RANDOM LAYER", accent: "#8bc8d6", cmd: "random" },
-        { label: "NEXT LAYER", accent: "#98bea0", cmd: "next" },
-        { label: "PREV LAYER", accent: "#d4caa0", cmd: "prev" },
-        { label: "RELOAD SHELL", accent: "#c8a2a4", cmd: "reload" }
+        { label: "RANDOM LAYER", key: "blue", cmd: "random" },
+        { label: "NEXT LAYER", key: "green", cmd: "next" },
+        { label: "PREV LAYER", key: "yellow", cmd: "prev" },
+        { label: "RELOAD SHELL", key: "pink", cmd: "reload" }
     ]
+
+    function actionAccent(key) {
+        if (key === "green") return ThemeBackend.lainGreen;
+        if (key === "yellow") return ThemeBackend.lainYellow;
+        if (key === "pink") return ThemeBackend.lainPink;
+        return ThemeBackend.lainBlue;
+    }
 
     function sp(val) {
         return (rootObj && typeof rootObj.s === "function") ? rootObj.s(val) : val;
@@ -101,10 +126,14 @@ GuideTab {
     }
 
     onVisibleChanged: {
-        if (visible) refreshStatus();
+        if (visible) {
+            refreshStatus();
+            if (!root.layersLoaded) { layersProc.running = false; layersProc.running = true; }
+        }
     }
     Component.onCompleted: {
         if (visible) refreshStatus();
+        layersProc.running = true;
     }
     Connections {
         target: ThemeBackend
@@ -282,15 +311,20 @@ GuideTab {
                         required property var modelData
                         implicitWidth: actText.implicitWidth + root.sp(24)
                         implicitHeight: root.sp(32)
-                        color: actMa.containsMouse ? Qt.alpha(modelData.accent, 0.24) : Qt.alpha(ThemeBackend.surface0, 0.7)
+                        readonly property color acc: root.actionAccent(modelData.key)
+                        color: actMa.containsMouse ? Qt.alpha(acc, 0.26) : Qt.alpha(ThemeBackend.surface0, 0.7)
                         border.width: 1
-                        border.color: Qt.alpha(modelData.accent, actMa.containsMouse ? 1.0 : 0.65)
+                        border.color: Qt.alpha(acc, actMa.containsMouse ? 1.0 : 0.65)
                         opacity: root.busy ? 0.55 : 1.0
+                        scale: actMa.containsMouse ? 1.03 : 1.0
+                        Behavior on color { ColorAnimation { duration: 130 } }
+                        Behavior on border.color { ColorAnimation { duration: 130 } }
+                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         Text {
                             id: actText
                             anchors.centerIn: parent
                             text: "> " + modelData.label
-                            color: modelData.accent
+                            color: acc
                             font.family: ThemeBackend.fontLabel
                             font.pixelSize: root.sp(8)
                             font.letterSpacing: 0.6
@@ -340,10 +374,26 @@ GuideTab {
                         readonly property bool active: modelData.num === ThemeBackend.lainNum
                         Layout.fillWidth: true
                         Layout.preferredHeight: root.sp(58)
-                        color: cardMa.containsMouse ? Qt.alpha(modelData.blue, 0.16) : (active ? Qt.alpha(modelData.blue, 0.14) : Qt.alpha(ThemeBackend.surface0, 0.55))
+                        color: cardMa.containsMouse ? Qt.alpha(modelData.blue, 0.18) : (active ? Qt.alpha(modelData.blue, 0.14) : Qt.alpha(ThemeBackend.surface0, 0.55))
                         border.width: 1
                         border.color: active ? modelData.yellow : (cardMa.containsMouse ? modelData.blue : Qt.alpha(ThemeBackend.surface2, 0.85))
                         opacity: root.busy ? 0.6 : 1.0
+                        scale: cardMa.containsMouse ? 1.015 : 1.0
+                        Behavior on color { ColorAnimation { duration: 130 } }
+                        Behavior on border.color { ColorAnimation { duration: 130 } }
+                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                        // faint CRT scanline film on every card
+                        Column {
+                            anchors.fill: parent
+                            anchors.topMargin: root.sp(2)
+                            spacing: root.sp(3)
+                            opacity: active ? 0.10 : 0.05
+                            Repeater {
+                                model: 14
+                                Rectangle { width: layerCard.width; height: 1; color: layerCard.modelData.blue }
+                            }
+                        }
 
                         // active marker bar
                         Rectangle {
@@ -353,6 +403,16 @@ GuideTab {
                             anchors.bottom: parent.bottom
                             width: 3
                             color: layerCard.modelData.yellow
+                        }
+                        // tiny corner bracket on active/hovered cards
+                        Item {
+                            visible: layerCard.active || cardMa.containsMouse
+                            anchors.fill: parent
+                            anchors.margins: root.sp(4)
+                            Rectangle { anchors.top: parent.top; anchors.right: parent.right; width: root.sp(8); height: 1; color: layerCard.modelData.blue; opacity: 0.75 }
+                            Rectangle { anchors.top: parent.top; anchors.right: parent.right; width: 1; height: root.sp(8); color: layerCard.modelData.blue; opacity: 0.75 }
+                            Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: root.sp(8); height: 1; color: layerCard.modelData.pink; opacity: 0.75 }
+                            Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: 1; height: root.sp(8); color: layerCard.modelData.pink; opacity: 0.75 }
                         }
                         Rectangle {
                             anchors.left: parent.left; anchors.top: parent.top

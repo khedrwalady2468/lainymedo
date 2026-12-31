@@ -441,6 +441,9 @@ def switch(tid, with_obsidian=False):
         "wallpaper": w1080,
         "blue": p["blue"], "pink": p["pink"], "yellow": p["yellow"],
         "green": p["green"], "crust": p["crust"], "base": p["base"], "text": p["text"],
+        "surface0": p["surface0"], "surface1": p["surface1"], "red": p["red"],
+        "overlay0": p["overlay0"], "overlay1": p["overlay1"],
+        "fx": data.get("fx", {"scan": 0.58, "tint": 0.035, "vignette": 0.44}),
     }
     write_json(SPLASH_JSON, splash)
     atomic_write(GREETING_FILE, "\n".join([

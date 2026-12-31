@@ -54,6 +54,17 @@ Item {
         }
     }
 
+    // Layer-tinted glass wash (keeps the lock screen in the active layer's hue)
+    Rectangle {
+        anchors.fill: parent
+        color: screenRoot.inkColor
+        opacity: screenRoot.inputActive ? 0.05 : 0.035
+        Behavior on opacity {
+            enabled: !screenRoot.isUnlocking
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
+    }
+
     // Subtle phosphor tint glow from center (cheap gradient — zero shader cost)
     Rectangle {
         anchors.fill: parent
@@ -127,7 +138,7 @@ Item {
         anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
         height: Math.round(parent.height * 0.14)
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.78) }
+            GradientStop { position: 0.0; color: Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.82) }
             GradientStop { position: 1.0; color: "transparent" }
         }
     }
@@ -136,14 +147,14 @@ Item {
         height: Math.round(parent.height * 0.16)
         gradient: Gradient {
             GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.84) }
+            GradientStop { position: 1.0; color: Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.88) }
         }
     }
     Rectangle {
         anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.left: parent.left
         width: Math.round(parent.width * 0.07)
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.65) }
+            GradientStop { position: 0.0; color: Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.72) }
             GradientStop { position: 1.0; color: "transparent" }
         }
     }
@@ -152,8 +163,22 @@ Item {
         width: Math.round(parent.width * 0.07)
         gradient: Gradient {
             GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.65) }
+            GradientStop { position: 1.0; color: Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.72) }
         }
+    }
+
+    // Tiny phosphor status line (layer identity, top-left inside the brackets)
+    Text {
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.leftMargin: screenRoot.s(26)
+        anchors.topMargin: screenRoot.s(24)
+        text: "NAVI // " + String("LAYER:" + screenRoot.layerNumStr + " " + screenRoot.layerTitle).toUpperCase() + "  //  7.83Hz"
+        color: screenRoot.inkColor
+        opacity: 0.55
+        font.family: "Departure Mono"
+        font.pixelSize: screenRoot.s(10)
+        font.letterSpacing: 1.5
     }
 
     // Subtle outer CRT frame hairline + oscilloscope corner brackets
