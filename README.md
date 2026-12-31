@@ -86,18 +86,20 @@
 - **13 LAYER suite** كاملة: كل Layer فيه palette خاصة (أزرق/سماوي عتيق مع كريمي ووردي)، خطوط Pixel، خلفيات بمقاسين 1920×1080 و1600×900، ثيم SDDM خاص، quote للقفل، SFX، موسيقى خلفية، وثيمات تطبيقات.
 - **هوية laynymedo**: wrapper للنيري (`lainymedo`) + ملف جلسة Wayland + متغيرات `LAIN_DESKTOP` / `LAIN_SHELL` / `LAIN_THEME_DIR` + رأس config مخصص، مع إبقاء `.dmrc` على `Session=niri` لضمان جلسة تعمل دائمًا.
 - **واجهة Serpantinum بطابع Lain**: TopBar / SideBar / Launcher / Dock / OSD / System Panel / Notifications / Lock Screen / Guide Popup مضاف لهم حدود وrails وcorner ticks وألوان الـ Layer الحالية، وتبويب **LAIN OS** جديد في Settings فيه الـ 13 Layer + تبديل CRT/Voice + تشخيصات.
-- **Lain Face** في البار: شارة `L//NN` للـ Layer الحالي، عرض متجاوب (تخفي العمود الفرعي لو الشاشة ضيقة)، والضغط عليها يفتح إعدادات Lain.
+- **Lain Face** في البار: شارة `L//NN` للـ Layer الحالي، عرض متجاوب (تخفي العمود الفرعي لو الشاشة ضيقة)، الضغط عليها يفتح إعدادات Lain، الزر الأيمن يفتح **WIRED Console** والزر الأوسط يفتح **Wired Ambient**.
 - **CRT Overlay**: طبقة scanlines + vignette على كل الشاشات (`LainCrt.qml`)، تتفعل/تتقفل لايف.
 - **أصوات NAVI**:
-  - `present-day.wav` في شاشة البداية + صوت اسم الـ Layer بعد الـ splash.
+  - `present-day.wav` في شاشة البداية: مقطع حقيقي 4.32 ثانية من الأنمي (`present day` ثم `present time`) متزامن مع نص الـ splash (ظهور `present time` عند 0.63 من الزمن)، مع انتظار حتى 2 ثانية لحد ما PipeWire يجهّز الـ default sink، وبعدها صوت اسم الـ Layer.
   - 19 voice cue مولّدين محليًا بـ Piper TTS (`layer-01..13`, `os-ready`, `process-start`, `process-ready`, `lock`, `unlock`, `layer-changed`).
-  - SFX خاصة لكل Layer (click / notify) وربط تلقائي لأصوات النظام.
+  - SFX remastered بجودة 48 kHz stereo (`click`, `notify`, `denied`, `startup`, `welcome`) ونسخ لكل Layer وربط تلقائي لأصوات النظام.
   - `lain-voice say "أي كلام"` للنطق الفوري (Piper TTS محلي).
+- **NAVI WIRED CONSOLE**: `lain-wired` (أو `Super+Alt+G`) يفتح واجهة NAVI-07X بخمسة تبويبات (WIRED / MAIL / SCOPE / ARCHIVE / CMD)، و`lain-wired --ambient` (أو `Super+Alt+Shift+G`) يشغّل Wired Ambient screensaver متعدد الشاشات.
+- **قفل Copland OS**: شاشة قفل سريعة ثابتة (بدون تأخير grim) بـ Backdrop/Clock/Dashboard/PowerControls، مع `lain-lock` كغلاف موثوق (`Super+L` / `Super+Alt+X` / زر الطاقة) وfallback لـ swaylock بألوان الـ Layer لو Quickshell وقع.
 - **منتقي Layers**: `Super+Alt+T` — نافذة stacked بأسلوب أنمي، تنقل بالكيبورد و`Esc` للإغلاق، مع معاينة الخلفية والألوان.
-- **خلفيات**: خلفيتان لكل Layer + **22 خلفية HQ** إضافية (مقاسين لكل واحدة) في حزمة `hq/`، مع تدوير تلقائي كل 15 دقيقة وأوامر `next/prev/set`.
-- **SDDM + GRUB**: لكل Layer قالب SDDM مستقل في `layer-NN/sddm-Main.qml`؛ `lain-sddm-install` بينسخه لمجلد خاص `/usr/share/sddm/themes/lainymedo/` مع خطوط وخلفية خاصة (من غير لمس ثيم `ii-pixel`) ويدعم `--dry-run`/`--uninstall`. وثيم GRUB مجهز في `grub/lainymedo` مع `lain-grub-install` (backup + `--uninstall`).
+- **خلفيات**: خلفيتان لكل Layer + **27 خلفية HQ** إضافية (مقاسين لكل واحدة) في حزمة `hq/` (آخر 5 قطع من Fauux وLainOS)، مع تدوير تلقائي كل 15 دقيقة وأوامر `next/prev/set` (الافتراضي حزمة HQ فقط، و`--all` يضيف خلفيات الـ Layer).
+- **SDDM + GRUB**: لكل Layer قالب SDDM مستقل (Copland OS v1.3.0) في `layer-NN/sddm-Main.qml`؛ `lain-sddm-install` بينسخه لمجلد خاص `/usr/share/sddm/themes/lainymedo/` مع خطوط وخلفية و`scanlines.png` خاصة (metadata 2.0 / Qt 6، من غير لمس ثيم `ii-pixel`) ويدعم `--dry-run`/`--uninstall`. وثيم GRUB مجهز في `grub/lainymedo` مع `lain-grub-install` (backup + `--uninstall`).
 - **تخصيص التطبيقات لكل Layer**: Brave (extension manifest)، GTK 3/4، Qt5/Qt6، btop، Zathura، Rofi، Mako، Dunst، Yazi، Lazygit، Starship، Alacritty، Kitty، Foot، Vesktop/Vencord (QuickCSS)، Obsidian (snippet)، Fastfetch، fish، وكلها بخطوط **Departure Mono / Pixelify Sans / Silkscreen**.
-- **أوامر صيانة**: `lain-doctor` (فحص شامل يشمل سلامة الـ assets)، `lain-theme crt|voice|status|doctor`، `LAIN_THEME_QUIET=1` للاختبار بدون صوت.
+- **أوامر صيانة**: `lain-doctor` (فحص شامل يشمل سلامة الـ assets، صحة `present-day.wav` بالطاقة الصوتية، جودة 48 kHz، وجود الـ QMLs والسكربتات الجديدة)، `lain-theme crt|voice|status|doctor`، `LAIN_THEME_QUIET=1` للاختبار بدون صوت.
 - **صوت اختياري للقفل**: `lock` / `unlock` cue مربوطين جوه `Lock.qml`.
 
 ---
@@ -137,6 +139,14 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `Super+Alt+C` | تشغيل/إيقاف CRT scanline overlay |
 | `Super+Alt+V` | نطق اسم الـ Layer الحالي بصوت NAVI |
 | `Super+Alt+Shift+V` | كتم/تشغيل أصوات NAVI |
+| `Super+Alt+Shift+T` | Layer عشوائي |
+| `Super+Alt+G` / `Super+Alt+Shift+G` | Wired Console / Wired Ambient screensaver |
+| `Super+Alt+P` | btop في Kitty (`lain-console`) |
+| `Super+Shift+N` | تشغيل `lain-doctor` |
+| `Super+L` / `Super+Alt+X` / زر الطاقة | قفل الشاشة (`lain-lock` / instant lock) |
+| `Super+Alt+Escape` | إعادة تشغيل Serpantinum |
+| `Super+Ctrl+Alt+C` | إعادة تحميل إعدادات Niri |
+| `Alt+Tab` / `Alt+Shift+Tab` | Recent-windows switcher (معاينات) |
 | `Super+Alt+L` | Night light toggle |
 | `Super+Alt+B` | BitChord toggle |
 | `Super+D` | Launcher |
@@ -154,7 +164,7 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `Super+Alt+Space` | تبديل لغة الكيبورد |
 | `Super+Shift+R` / `Super+Ctrl+R` | تدوير عرض الأعمدة |
 
-> بعض اختصارات Niri الأصلية (مثل `Mod+Alt+H/J/K/L` للتنقل). أوامر شخصية زي `hypr-ocr` / `hypr-screen-record` / `study-mode` موجودة كتعليقات اختيارية في `config/niri/config.kdl` ومش جزء من الريبو. `Mod+Alt+B` بيشتغل فقط لو `bitchord-desktop-revived` متثبت.
+> بعض اختصارات Niri الأصلية (مثل `Mod+Alt+H/J/K/L` للتنقل). أوامر شخصية زي `hypr-ocr` / `hypr-screen-record` / `study-mode` مربوطة في `config/niri/config.kdl` كأدوات اختيارية غير مرفوعة مع الريبو (no-op لو مش متثبتة). `Mod+Alt+B` بيشتغل فقط لو `bitchord-desktop-revived` متثبت.
 
 ---
 
@@ -175,9 +185,11 @@ Niri محافظ على عضلات Hyprland (`Super = Mod`) مع إضافات Lai
 | `lain-voice say "text"` | نطق أي جملة بصوت NAVI (Piper TTS) |
 | `lain-voice lock` / `unlock` | أصوات القفل/الفتح |
 | `lain-doctor` | فحص شامل: الحالة، Niri، الـ shell، سلامة الـ assets، الخطوط، الأصوات، الخلفيات، التطبيقات، SDDM، GRUB، الإصدار |
-| `lain-splash` | تشغيل شاشة البداية مع الصوت المتزامن |
+| `lain-splash` | تشغيل شاشة البداية مع الصوت المتزامن (ينتظر PipeWire ثم `present-day.wav` ثم صوت الـ Layer) |
 | `lain-layers` | تشغيل منتقي الـ Layers مباشرةً |
-| `lain-wallpaper-rotate [list\|next\|prev\|set N]` | تدوير/اختيار الخلفيات (Layer + HQ) |
+| `lain-wired [--ambient]` | فتح NAVI Wired Console أو Wired Ambient screensaver |
+| `lain-lock [--static\|--reauth\|--freeze]` | قفل الشاشة عبر Serpantinum مع fallback لـ swaylock |
+| `lain-wallpaper-rotate [--all] [list\|next\|prev\|set N\|hq-NN]` | تدوير/اختيار خلفيات HQ (أو الكل مع `--all`) |
 | `lain-sfx [name]` | تشغيل SFX من مكتبة Lain |
 | `lain-music [start\|stop\|toggle\|status]` | التحكم في خدمة الموسيقى الخلفية |
 | `lain-welcome` | لوحة ترحيب NAVI في الطرفية |
@@ -205,7 +217,7 @@ LAIN_THEME_QUIET=1 lain-theme switch layer-07
 - **Serpantinum (Quickshell)** مثبت في `~/.local/share/serpantinum` (الريبو ده overlay + الشِل المعدّل فوقه؛ ملفات الـ assets الأساسية الكبيرة زي باقي الخطوط والأصوات مش معادة هنا).
 - حزم أساسية: `python3`, `jq`, `ffmpeg` (preflight إلزامي)، بالإضافة إلى `quickshell`, `niri`, `pipewire`, `python-pillow`, `python-yaml`, `grim`, `wtype`, `notify-send` (libnotify)، `fc-cache` (fontconfig), `matugen`, `mpv`, `playerctl`, `wl-clipboard`, `cliphist`, `imagemagick`, `socat`, `rofi`, `curl`.
 - تطبيقات (اختيارية لكن الثيمات متجهزة لها): `kitty`, `foot`, `alacritty`, `rofi`, `mako`, `btop`, `starship`, `yazi`, `lazygit`, `zathura`, `fastfetch`, `mpv`.
-- اختياري: SDDM (يُثبّت ثيمه في مجلد `lainymedo` خاص)، GRUB، Brave، Obsidian، Vesktop، BitChord Desktop. سكربتات `distro/` و`install-deps.sh` بتثبت الحزم حسب التوزيعة.
+- اختياري: SDDM (يُثبّت ثيمه في مجلد `lainymedo` خاص)، GRUB، Brave، Obsidian، Vesktop، BitChord Desktop، و`swaylock` كـ fallback لقفل الشاشة. سكربتات `distro/` و`install-deps.sh` بتثبت الحزم حسب التوزيعة.
 
 ### خطوات التثبيت
 
@@ -251,7 +263,7 @@ cd lainymedo
    - `01. lain's Theme.mp3`
    - `04. Mist of a Different Dimension.mp3`
    - `12. lain's Theme (Reprise).mp3`
-   - `lain-wired-loop.wav`
+   - `lain-wired-loop.wav` (اختياري — الخدمة تفضّل ملفات mp3/flac/ogg/m4a/opus الكاملة وتستخدم wav كـ fallback)
 7. **Piper TTS** (لو مشيت `--with-tts`): `lain-voice-tts-install` (بيعمل venv في `~/.local/share/lain-voice/venv`، يثبّت `piper-tts==1.9.3` من PyPI وموديل `en_US-amy-medium` من HuggingFace).
 8. **الفحص**:
    ```bash
@@ -291,10 +303,10 @@ lainymedo/
     ├── wayland-sessions/lainymedo.desktop
     ├── lain-themes/
     │   ├── layer-01 … layer-13 # theme.json, wallpapers, sddm-Main.qml, apps/
-    │   ├── hq/                 # 22 خلفية HQ × مقاسين
+    │   ├── hq/                 # 27 خلفية HQ × مقاسين
     │   ├── grub/lainymedo/     # ثيم GRUB مجهز
     │   ├── brave-theme-current/
-    │   ├── LayerPicker.qml / PresentDaySplash.qml / layers.json
+    │   ├── LayerPicker.qml / PresentDaySplash.qml / NaviWired.qml / WiredAmbient.qml / layers.json
     │   └── README.md
     └── serpantinum/            # overlay الشِل المعدّل
         ├── bin/                # serpantinum / serpantinumd
@@ -310,8 +322,9 @@ lainymedo/
 
 - **الخطوط**: الخط الأساسي للـ UI والطرفية **Departure Mono**، العناوين **Pixelify Sans Bold**، الليبلز **Silkscreen** (والخطوط القديمة `VT323` / `Share Tech Mono` موجودة كـ fallback فقط).
 - **الـ CRT**: بيتحكم فيه `lainTheme.crt` في `~/.config/serpantinum/settings.json` (أو `lain-theme crt toggle`).
-- **الأصوات**: `lainTheme.voice` (أو `lain-theme voice toggle`)؛ كل الأصوات بتشتغل بـ `pw-play`.
-- **القفل**: `Lock.qml` بيشغل `lain-voice lock` / `unlock`؛ هيئة القفل نفسها متعدلة بخطوط وألوان Lain لكن جرب القفل على شاشتك قبل الاعتماد عليه.
+- **الأصوات**: `lainTheme.voice` (أو `lain-theme voice toggle`)؛ كل الأصوات بتشتغل بـ `pw-play` (SFX الأساسية 48 kHz stereo، والـ splash ينتظر جاهزية الـ sink). تفاصيل الحقوق في `ASSETS.md`.
+- **القفل**: `Lock.qml` بيشغل `lain-voice lock` / `unlock`؛ شاشة القفل معاد تصميمها سريعة وثابتة، و`lain-lock` بيستخدم Serpantinum IPC ويرجع لـ swaylock بألوان الـ Layer لو الـ shell مش شغال. جرب القفل على شاشتك قبل الاعتماد عليه.
+- **الموسيقى المحيطة**: `lain-ambient-start` يشغّل أولاً ملفات OST الكاملة (mp3/flac/ogg/m4a/opus) من `~/.local/share/music/lain/`، ويرجع لملفات wav فقط لو مفيش غيرها.
 - **SDDM/GRUB**: الكتابة في `/usr/share` و`/boot` محتاجة sudo، عشان كده `install.sh` مش بيلمسهم؛ استخدم `lain-sddm-install` و`lain-grub-install` (بيدعموا `--dry-run` و`--uninstall`).
 - **الملفات غير المرفوعة**: الموسيقى (حقوق نشر)، Piper runtime/model (يتنزّلوا بـ `lain-voice-tts-install` في venv)، backups، ملفاتك الشخصية الأخرى.
 - **شِل Serpantinum**: `share/serpantinum/` نسخة معدّلة كاملة مع الـ assets تحت AGPL-3.0-or-later (upstream commit `1fc3d845`، version `2.8.3-lainymedo.1`، `package-managed` marker عشان الـ updater مايقترحش تحديثات incompatible).

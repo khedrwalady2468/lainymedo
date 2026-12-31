@@ -176,8 +176,29 @@ SRC_DIR="$ROOT/$LAYER"
 [ -f "$SRC_DIR/sddm-Main.qml" ] || die "missing $SRC_DIR/sddm-Main.qml — run ./install.sh first (or pass --layer)"
 [ -f "$SRC_DIR/theme.json" ] || die "missing $SRC_DIR/theme.json"
 
+# Pick the best real high-resolution anime/NAVI artwork for this layer.
+HQ_DIR="$ROOT/hq"
 bg=""
+case "$LAYER" in
+  layer-01) hq_pref="hq-23" ;; # Sepia storyboard + Lain
+  layer-02) hq_pref="hq-24" ;; # Red staircase
+  layer-03) hq_pref="hq-02" ;; # CRT Lain monitor
+  layer-04) hq_pref="hq-26" ;; # Binary silhouette
+  layer-05) hq_pref="hq-25" ;; # Phosphor green wires
+  layer-06) hq_pref="hq-21" ;; # Red jacket Lain
+  layer-07) hq_pref="hq-22" ;; # Lain in wires + NAVI CRTs
+  layer-08) hq_pref="hq-07" ;; # Dithered binary Lain portrait
+  layer-09) hq_pref="hq-27" ;; # Wired collage
+  layer-10) hq_pref="hq-21" ;; # Red jacket Lain
+  layer-11) hq_pref="hq-07" ;; # Binary Lain
+  layer-12) hq_pref="hq-22" ;; # Lain in wires + NAVI CRTs
+  layer-13) hq_pref="hq-02" ;; # CRT monitor close-up
+  *)        hq_pref="hq-22" ;;
+esac
 for cand in \
+  "$HQ_DIR/${hq_pref}-1920x1080.png" \
+  "$HQ_DIR/hq-22-1920x1080.png" \
+  "$HQ_DIR/hq-21-1920x1080.png" \
   "$SRC_DIR/wallpapers/art-1920x1080.png" \
   "$SRC_DIR/wallpapers/art-1600x900.png" \
   "$SRC_DIR"/wallpapers/*-1920x1080.png \
@@ -229,18 +250,24 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/theme/fonts" "$STAGE/theme/qml"
 cp "$SRC_DIR/sddm-Main.qml" "$STAGE/theme/Main.qml"
 cp "$bg" "$STAGE/theme/background.png"
+if [ -f "$ROOT/terminal-scanline.png" ]; then
+  cp "$ROOT/terminal-scanline.png" "$STAGE/theme/scanlines.png"
+elif [ -f "$HOME/.local/share/serpantinum/src/assets/lain/scanlines.png" ]; then
+  cp "$HOME/.local/share/serpantinum/src/assets/lain/scanlines.png" "$STAGE/theme/scanlines.png"
+fi
 cp "$font_pixel" "$font_mono" "$font_silk" "$STAGE/theme/fonts/"
 cat > "$STAGE/theme/metadata.desktop" <<EOF
 [SddmGreeterTheme]
 Name=lainymedo
-Description=lainymedo Lain LAYER greeter (${layer_label})
+Description=lainymedo Copland OS / NAVI greeter (${layer_label})
 Author=lainymedo contributors
 Copyright=(c) lainymedo contributors; background art credits in ASSETS.md
 License=MIT (QML/scripts); fan-art background is not MIT — see ASSETS.md
 Website=https://github.com/khedrwalady2468/lainymedo
-Version=1.0
+Version=2.0
 Theme-Id=lainymedo
 Theme-Type=image
+QtVersion=6
 ConfigFile=theme.conf
 EOF
 cat > "$STAGE/theme/theme.conf" <<'EOF'
@@ -263,6 +290,9 @@ run_priv "$TARGET" rm -rf "$TARGET"
 run_priv "$TARGET" mkdir -p "$TARGET/fonts"
 run_priv "$TARGET" cp "$STAGE/theme/Main.qml" "$STAGE/theme/background.png" \
   "$STAGE/theme/metadata.desktop" "$STAGE/theme/theme.conf" "$TARGET/"
+if [ -f "$STAGE/theme/scanlines.png" ]; then
+  run_priv "$TARGET" cp "$STAGE/theme/scanlines.png" "$TARGET/scanlines.png"
+fi
 run_priv "$TARGET" cp -a "$STAGE/theme/fonts/." "$TARGET/fonts/"
 run_priv "$TARGET" chmod -R a+rX "$TARGET"
 

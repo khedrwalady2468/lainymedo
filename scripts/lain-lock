@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# lain-lock — reliable Serial Experiments Lain lock wrapper for Niri.
+# Uses Serpantinum's Wayland session-lock (Copland OS / NAVI anime lockscreen)
+# when running; automatically falls back to a Lain-styled swaylock if the
+# shell process is down or IPC fails, so the screen is never left unlocked.
+set -uo pipefail
+
+MODE="${1:-fast}"
+
+# Prevent duplicate fallback lockers
+if pgrep -x swaylock >/dev/null 2>&1; then
+    exit 0
+fi
+
+# Read active layer palette for the swaylock fallback
+BG="050908"
+INK="8bc8d6"
+ACCENT="c88a96"
+GREEN="8ec0a4"
+YELLOW="d4c89e"
+SETTINGS="$HOME/.config/serpantinum/settings.json"
+WALL="$HOME/.cache/serpantinum/wallpaper/current_wallpaper.png"
+
+if [ -f "$SETTINGS" ] && command -v jq >/dev/null 2>&1; then
+    read -r _bg _ink _acc _grn _yel < <(
+        jq -r '[
+            (.theme.colors.crust // "#050908"),
+            (.lainTheme.lockInk // .theme.colors.blue // "#8bc8d6"),
+            (.lainTheme.lockAccent // .theme.colors.pink // "#c88a96"),
+            (.theme.colors.green // "#8ec0a4"),
+            (.lainTheme.lockBeige // .theme.colors.yellow // "#d4c89e")
+        ] | map(ltrimstr("#")) | @tsv' "$SETTINGS" 2>/dev/null || true
+    )
+    [ -n "${_bg:-}" ] && BG="$_bg"
+    [ -n "${_ink:-}" ] && INK="$_ink"
+    [ -n "${_acc:-}" ] && ACCENT="$_acc"
+    [ -n "${_grn:-}" ] && GREEN="$_grn"
+    [ -n "${_yel:-}" ] && YELLOW="$_yel"
+fi
+
+# Primary: Serpantinum Quickshell NAVI lockscreen
+QML="$HOME/.local/share/serpantinum/src/quickshell/Shell.qml"
+if [ -f "$QML" ] && command -v quickshell >/dev/null 2>&1 && pgrep -f "quickshell -p .*serpantinum.*Shell\.qml" >/dev/null 2>&1; then
+    action="activateStatic"
+    case "$MODE" in
+        --reauth) action="restartAuth" ;;
+        --freeze) action="activate" ;;
+        --static|--fast|fast) action="activateStatic" ;;
+    esac
+    if timeout 2 quickshell -p "$QML" ipc call lock "$action" >/dev/null 2>&1; then
+        exit 0
+    fi
+fi
+
+# Fallback: Lain-styled swaylock (square ring, monospace font, active layer colors)
+if command -v swaylock >/dev/null 2>&1; then
+    args=(
+        --daemonize
+        --color "$BG"
+        --font "Departure Mono"
+        --font-size 16
+        --indicator-radius 88
+        --indicator-thickness 4
+        --inside-color "${BG}e0"
+        --inside-clear-color "${BG}e0"
+        --inside-ver-color "${BG}e0"
+        --inside-wrong-color "${BG}e0"
+        --ring-color "$INK"
+        --ring-clear-color "$YELLOW"
+        --ring-ver-color "$GREEN"
+        --ring-wrong-color "$ACCENT"
+        --key-hl-color "$ACCENT"
+        --bs-hl-color "$YELLOW"
+        --line-color "00000000"
+        --separator-color "${INK}44"
+        --text-color "$INK"
+        --text-clear-color "$YELLOW"
+        --text-ver-color "$GREEN"
+        --text-wrong-color "$ACCENT"
+        --text-caps-lock-color "$ACCENT"
+        --ignore-empty-password
+        --show-failed-attempts
+    )
+    if [ -f "$WALL" ]; then
+        args+=(--image "$WALL" --scaling fill)
+    fi
+    exec swaylock "${args[@]}"
+fi
+
+command -v notify-send >/dev/null 2>&1 && notify-send -u critical "NAVI // LOCK FAILED" "Neither Serpantinum nor swaylock is available."
+exit 1

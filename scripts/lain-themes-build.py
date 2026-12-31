@@ -479,12 +479,20 @@ def main():
         with open(os.path.join(SERP_THEMES, preset + ".json"), "w") as f:
             json.dump({"name": preset, "isColorFocused": True, "colors": pal}, f, indent=2)
 
-        # SDDM: self-contained theme generated from our own template
-        # (background.png + fonts/ are installed next to Main.qml).
+        # SDDM: self-contained Copland OS / NAVI theme generated from template
+        # (background.png + scanlines.png + fonts/ are installed next to Main.qml).
         sddm = (sddm_template
+                .replace("@BG@", pal["crust"])
                 .replace("@INK@", data["sddm"]["ink"])
                 .replace("@ACCENT@", data["sddm"]["accent"])
                 .replace("@SCAN@", data["sddm"]["scan"])
+                .replace("@GREEN@", pal["green"])
+                .replace("@YELLOW@", pal["yellow"])
+                .replace("@NUM@", f"{num:02d}")
+                .replace("@TITLE_JSON@", json.dumps(title, ensure_ascii=False))
+                .replace("@LAYER_JSON@", json.dumps(data["label"], ensure_ascii=False))
+                .replace("@QUOTE_JSON@", json.dumps(quotes[0], ensure_ascii=False))
+                .replace("@QUOTE2_JSON@", json.dumps(quotes[1], ensure_ascii=False))
                 .replace("@LAYER@", data["label"]))
         with open(os.path.join(tdir, "sddm-Main.qml"), "w") as f:
             f.write(sddm)

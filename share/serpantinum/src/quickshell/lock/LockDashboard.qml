@@ -1,269 +1,580 @@
 import QtQuick
-import QtQuick.Window
 import QtQuick.Layouts
 import "../"
-import "../reusables"
 
+// Serial Experiments Lain — Copland OS / NAVI Authentication Terminal.
+// Square 0px geometry, crisp CRT phosphor borders, native TextInput (no
+// double-insert bugs, full Ctrl+U / Ctrl+A / Backspace / Esc / Enter support),
+// glitch shake on failed auth, and live KB layout + CapsLock indicators.
 Item {
     id: dashboard
     required property var screenRoot
     property alias passwordInput: passwordInput
 
     anchors.fill: parent
+    z: 25
 
-    Rectangle {
-        id: mainDashboardShellShadow
-        anchors.fill: mainDashboardShell
-        anchors.topMargin: screenRoot.s(1.5)
-        anchors.bottomMargin: -screenRoot.s(1.5)
-        radius: mainDashboardShell.radius
-        color: Qt.rgba(0, 0, 0, 0.14)
-        opacity: mainDashboardShell.opacity
-        scale: mainDashboardShell.scale
-        visible: mainDashboardShell.visible
-        transform: Scale {
-            origin.x: mainDashboardShell.width / 2
-            origin.y: mainDashboardShell.height / 2
-            xScale: screenRoot.isUnlocking ? screenRoot.foldScaleX : 1.0
-            yScale: screenRoot.isUnlocking ? screenRoot.foldScaleY : 1.0
+    property bool revealPassword: false
+    property real glitchX: 0
+
+    // Authentic CRT horizontal jitter on failed auth
+    SequentialAnimation {
+        id: glitchShake
+        NumberAnimation { target: dashboard; property: "glitchX"; to: -12; duration: 35 }
+        NumberAnimation { target: dashboard; property: "glitchX"; to: 10; duration: 35 }
+        NumberAnimation { target: dashboard; property: "glitchX"; to: -8; duration: 35 }
+        NumberAnimation { target: dashboard; property: "glitchX"; to: 6; duration: 35 }
+        NumberAnimation { target: dashboard; property: "glitchX"; to: -3; duration: 35 }
+        NumberAnimation { target: dashboard; property: "glitchX"; to: 0; duration: 35 }
+    }
+
+    Connections {
+        target: screenRoot.lockUI
+        function onFailedChanged() {
+            if (screenRoot.lockUI.failed) {
+                glitchShake.restart();
+                screenRoot.triggerGlitch();
+                passwordInput.clear();
+                screenRoot.restoreFocus();
+            }
         }
     }
 
+    readonly property color frameAccent: {
+        if (screenRoot.isUnlocking) return screenRoot.greenColor;
+        if (screenRoot.lockUI.failed) return screenRoot.accentColor;
+        if (screenRoot.lockUI.authenticating) return screenRoot.beigeColor;
+        return screenRoot.inkColor;
+    }
+
+    readonly property string stateCode: {
+        if (screenRoot.isUnlocking) return "LINKED";
+        if (screenRoot.lockUI.failed) return "DENIED";
+        if (screenRoot.lockUI.authenticating) return "VERIFY";
+        return "LOCKED";
+    }
+
+    readonly property string statusLine: {
+        if (screenRoot.isUnlocking) return "> LINK ESTABLISHED // WELCOME TO THE WIRED";
+        if (screenRoot.lockUI.authenticating) return "> VERIFYING CREDENTIALS WITH WIRED...";
+        if (screenRoot.lockUI.failed) return "> ACCESS DENIED // SIGNAL REJECTED";
+        return "> AWAITING PASSPHRASE...";
+    }
+
+    // Main terminal window
     Rectangle {
-        id: mainDashboardShell
+        id: terminalBox
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: screenRoot.inputActive ? screenRoot.s(0) : screenRoot.s(90)
-        width: Math.min(parent.width - screenRoot.s(48), screenRoot.s(440) + (screenRoot.wingsReveal * screenRoot.s(780)))
-        height: screenRoot.s(580)
-        radius: ThemeBackend.borderRadius * 1.5
-        color: ThemeBackend.faded(ThemeBackend.surface0)
+        anchors.horizontalCenterOffset: dashboard.glitchX
+        anchors.verticalCenterOffset: screenRoot.s(-8)
+        width: Math.min(parent.width - screenRoot.s(56), screenRoot.s(640))
+        height: contentCol.implicitHeight + screenRoot.s(2)
+        radius: 0
+        color: Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.90)
+        border.width: 1
+        border.color: dashboard.frameAccent
         clip: true
 
-        opacity: screenRoot.centerReveal
-        scale: 0.92 + (screenRoot.centerReveal * 0.08)
+        opacity: screenRoot.inputActive ? 1.0 : 0.0
+        scale: screenRoot.inputActive ? 1.0 : 0.95
         visible: opacity > 0.01
 
-        transform: Scale {
-            origin.x: mainDashboardShell.width / 2
-            origin.y: mainDashboardShell.height / 2
-            xScale: screenRoot.isUnlocking ? screenRoot.foldScaleX : 1.0
-            yScale: screenRoot.isUnlocking ? screenRoot.foldScaleY : 1.0
+        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on border.color { ColorAnimation { duration: 120 } }
+
+        // Subtle CRT drop backing (offset solid square — 1998 OS feel)
+        // Left accent stripe
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 3
+            color: dashboard.frameAccent
+            z: 5
         }
 
-        Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+        // Tiny phosphor corner ticks
+        Rectangle { anchors.top: parent.top; anchors.right: parent.right; width: screenRoot.s(12); height: 2; color: screenRoot.accentColor; z: 5 }
+        Rectangle { anchors.top: parent.top; anchors.right: parent.right; width: 2; height: screenRoot.s(12); color: screenRoot.accentColor; z: 5 }
+        Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: screenRoot.s(12); height: 2; color: screenRoot.inkColor; z: 5 }
+        Rectangle { anchors.bottom: parent.bottom; anchors.right: parent.right; width: 2; height: screenRoot.s(12); color: screenRoot.inkColor; z: 5 }
 
-        WallpaperBlur {
-            z: -1
-            anchors.fill: parent
-            radius: mainDashboardShell.radius
-            screenOverride: screenRoot.surface.screen
-            useSnapshot: true
-        }
+        ColumnLayout {
+            id: contentCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 3
+            spacing: 0
 
-        readonly property real leftWingWidth: screenRoot.wingsReveal * screenRoot.s(390)
-        readonly property real centerWidth: screenRoot.s(440)
-        readonly property real rightWingWidth: screenRoot.wingsReveal * screenRoot.s(390)
+            // ── Titlebar strip ───────────────────────────────────────────────
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: screenRoot.s(30)
+                color: Qt.rgba(dashboard.frameAccent.r, dashboard.frameAccent.g, dashboard.frameAccent.b, 0.14)
 
-        Item {
-            id: leftWingContainer
-            x: 0
-            y: 0
-            width: mainDashboardShell.leftWingWidth
-            height: parent.height
-            clip: true
-            opacity: screenRoot.wingsReveal
-            visible: width > 0.5
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: Qt.rgba(dashboard.frameAccent.r, dashboard.frameAccent.g, dashboard.frameAccent.b, 0.45)
+                }
 
-            Loader {
-                id: leftWingLoader
-                width: screenRoot.s(390)
-                height: leftWingContainer.height
-                active: screenRoot.wingsEverNeeded
-                asynchronous: true
-                sourceComponent: Component { LockLeftWing { screenRoot: dashboard.screenRoot } }
-            }
-        }
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: screenRoot.s(12)
+                    anchors.rightMargin: screenRoot.s(12)
+                    spacing: screenRoot.s(8)
 
-        Item {
-            id: centerUserPanel
-            x: mainDashboardShell.leftWingWidth
-            y: 0
-            width: mainDashboardShell.centerWidth
-            height: parent.height
-
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: screenRoot.s(24)
-                spacing: 0
-
-                Item { Layout.fillHeight: true; Layout.preferredHeight: screenRoot.s(16) }
-
-                ImageBox {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: screenRoot.s(214)
-                    Layout.preferredHeight: screenRoot.s(214)
-                    size: screenRoot.s(214)
-                    cornerRadius: screenRoot.s(107)
-                    imageRadius: screenRoot.s(107)
-                    source: screenRoot.faceIconPath !== "" ? screenRoot.faceIconPath : (SystemInfo.avatarPath !== "" ? (SystemInfo.avatarPath.startsWith("file://") ? SystemInfo.avatarPath : "file://" + SystemInfo.avatarPath) : "")
-                    backgroundColor: (screenRoot.faceIconPath === "" && SystemInfo.avatarPath === "") ? ThemeBackend.surface1 : "transparent"
+                    Rectangle {
+                        width: screenRoot.s(8)
+                        height: screenRoot.s(8)
+                        color: dashboard.frameAccent
+                    }
 
                     Text {
-                        anchors.centerIn: parent
-                        text: ""
-                        font.family: ThemeBackend.iconFont
-                        font.pixelSize: screenRoot.s(107)
-                        color: ThemeBackend.text
-                        visible: screenRoot.faceIconPath === "" && SystemInfo.avatarPath === ""
+                        text: "COPLAND_OS // NAVI_LOGIN"
+                        color: dashboard.frameAccent
+                        font.family: ThemeBackend.fontLabel
+                        font.pixelSize: screenRoot.s(10)
+                        font.letterSpacing: 1.0
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Text {
+                        text: "L//" + screenRoot.layerNumStr + "  //  SEC_LOCK"
+                        color: screenRoot.beigeColor
+                        font.family: ThemeBackend.fontLabel
+                        font.pixelSize: screenRoot.s(9)
+                        font.letterSpacing: 0.8
                     }
                 }
+            }
 
-                Item { Layout.fillHeight: true; Layout.preferredHeight: screenRoot.s(16) }
+            // ── Body ─────────────────────────────────────────────────────────
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: screenRoot.s(22)
+                spacing: screenRoot.s(16)
 
+                // Anime heading with chromatic phosphor echo
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: screenRoot.s(14)
+                    spacing: screenRoot.s(2)
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: screenRoot.s(10)
-
-                        ClickButton {
-                            Layout.preferredHeight: screenRoot.s(38)
-                            cornerRadius: ThemeBackend.borderRadius
-                            horizontalPadding: screenRoot.s(16)
-                            buttonIcon: "󰀉"
-                            iconFontSize: screenRoot.s(15)
-                            buttonText: screenRoot.currentUser
-                            textFontSize: screenRoot.s(13)
-                            accentColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                            textColor: ThemeBackend.text
-                            onClicked: screenRoot.restoreFocus()
-                        }
-
-                        ClickButton {
-                            Layout.preferredHeight: screenRoot.s(38)
-                            cornerRadius: ThemeBackend.borderRadius
-                            horizontalPadding: screenRoot.s(16)
-                            buttonIcon: ""
-                            iconFontSize: screenRoot.s(15)
-                            buttonText: screenRoot.lockUI.statusText
-                            textFontSize: screenRoot.s(13)
-                            accentColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                            textColor: screenRoot.lockUI.failed ? ThemeBackend.red : (screenRoot.lockUI.authenticating ? ThemeBackend.peach : ThemeBackend.text)
-                            onClicked: screenRoot.restoreFocus()
-                        }
-                    }
-
-                    PasswordInput {
-                        id: passwordInput
-                        Layout.alignment: Qt.AlignHCenter
+                    Item {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: screenRoot.s(44)
-                        lockBoxColor: Qt.lighter(ThemeBackend.surface0, 1.55)
-                        baseColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                        hoverColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                        focusColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                        activeColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                        accentColor: ThemeBackend.mauve
-                        textColor: ThemeBackend.text
-                        subTextColor: ThemeBackend.subtext0
-                        errorColor: ThemeBackend.red
-                        busyColor: ThemeBackend.peach
-                        cornerRadius: ThemeBackend.borderRadius
-                        horizontalPadding: screenRoot.s(12)
-                        fontFamily: ThemeBackend.fontFamily
-                        fontPixelSize: screenRoot.s(14)
-                        horizontalAlignment: TextInput.AlignHCenter
-                        placeholderText: I18n.t("lock.status.enter_pin")
-                        enabled: !screenRoot.isPlayingIntro && !screenRoot.isUnlocking
-                        hasError: screenRoot.lockUI.failed
-                        isBusy: screenRoot.lockUI.authenticating
-                        isWidgetVisible: screenRoot.rootLock.locked && screenRoot.inputActive
+                        implicitHeight: headMain.implicitHeight
 
-                        onActiveFocusChanged: {
-                            if (!activeFocus && screenRoot.rootLock.locked && !screenRoot.isUnlocking && screenRoot.inputActive) {
-                                Qt.callLater(screenRoot.restoreFocus);
+                        Text {
+                            x: -2; y: 1
+                            text: "WHO IS THE USER?"
+                            color: screenRoot.accentColor
+                            opacity: 0.35
+                            font.family: ThemeBackend.fontDisplay
+                            font.weight: Font.Bold
+                            font.pixelSize: screenRoot.s(30)
+                            font.letterSpacing: 1.4
+                        }
+                        Text {
+                            x: 2; y: -1
+                            text: "WHO IS THE USER?"
+                            color: screenRoot.inkColor
+                            opacity: 0.30
+                            font.family: ThemeBackend.fontDisplay
+                            font.weight: Font.Bold
+                            font.pixelSize: screenRoot.s(30)
+                            font.letterSpacing: 1.4
+                        }
+                        Text {
+                            id: headMain
+                            text: "WHO IS THE USER?"
+                            color: "#eef8f6"
+                            font.family: ThemeBackend.fontDisplay
+                            font.weight: Font.Bold
+                            font.pixelSize: screenRoot.s(30)
+                            font.letterSpacing: 1.4
+                        }
+                    }
+
+                    Text {
+                        text: "ようこそ、ワイヤードへ  //  " + screenRoot.layerQuote
+                        color: screenRoot.inkColor
+                        opacity: 0.78
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: screenRoot.s(11)
+                        font.letterSpacing: 0.7
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
+
+                // Hairline divider
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.25)
+                }
+
+                // Split: square avatar + auth form
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: screenRoot.s(20)
+
+                    // Left: Square avatar frame with scanline overlay
+                    ColumnLayout {
+                        Layout.alignment: Qt.AlignTop
+                        spacing: screenRoot.s(6)
+
+                        Rectangle {
+                            id: avatarBox
+                            Layout.preferredWidth: screenRoot.s(116)
+                            Layout.preferredHeight: screenRoot.s(116)
+                            radius: 0
+                            color: Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.08)
+                            border.width: 1
+                            border.color: dashboard.frameAccent
+                            clip: true
+
+                            Image {
+                                id: avatarImg
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                source: screenRoot.faceIconPath
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                cache: true
+                                visible: screenRoot.faceIconPath !== "" && status === Image.Ready
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: !avatarImg.visible
+                                text: "LAIN\n07"
+                                horizontalAlignment: Text.AlignHCenter
+                                color: screenRoot.inkColor
+                                font.family: ThemeBackend.fontDisplay
+                                font.weight: Font.Bold
+                                font.pixelSize: screenRoot.s(22)
+                            }
+
+                            // Scanline overlay over avatar
+                            Image {
+                                anchors.fill: parent
+                                source: "file://" + Caching.serpantinumDir + "/assets/lain/scanlines.png"
+                                fillMode: Image.Tile
+                                smooth: false
+                                opacity: 0.45
                             }
                         }
 
-                        onAccepted: (finalText) => {
-                            if (finalText.length > 0 && screenRoot.pam.responseRequired && !screenRoot.lockUI.authenticating) {
-                                screenRoot.lockUI.authenticating = true;
-                                screenRoot.lockUI.statusText = I18n.t("lock.status.authenticating");
-                                screenRoot.lockUI.failed = false;
-                                screenRoot.pam.respond(finalText);
-                            }
-                        }
+                        // Status pill under avatar
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: screenRoot.s(22)
+                            color: Qt.rgba(dashboard.frameAccent.r, dashboard.frameAccent.g, dashboard.frameAccent.b, 0.14)
+                            border.width: 1
+                            border.color: Qt.rgba(dashboard.frameAccent.r, dashboard.frameAccent.g, dashboard.frameAccent.b, 0.65)
 
-                        onTextEdited: (newText) => {
-                            if (screenRoot.lockUI.authenticating || screenRoot.isUnlocking) return;
-                            if (newText.length > 0 && !screenRoot.inputActive) {
-                                screenRoot.inputActive = true;
-                            }
-                            screenRoot.idleTimer.restart();
-                            if (newText.length > 0) {
-                                screenRoot.lockUI.failed = false;
-                                screenRoot.lockUI.statusText = I18n.t("lock.status.enter_pin");
-                            } else {
-                                if (!screenRoot.lockUI.failed) screenRoot.lockUI.statusText = I18n.t("lock.status.locked");
-                            }
-                        }
-
-                        Keys.onPressed: (event) => {
-                            if (event.key === Qt.Key_Escape) {
-                                if (screenRoot.powerMenuOpen) {
-                                    screenRoot.powerMenuOpen = false;
-                                } else {
-                                    screenRoot.inputActive = false;
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: screenRoot.s(6)
+                                Rectangle {
+                                    width: screenRoot.s(6)
+                                    height: screenRoot.s(6)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: dashboard.frameAccent
                                 }
-                                passwordInput.clear();
-                                screenRoot.restoreFocus();
-                                event.accepted = true;
-                            } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-                                event.accepted = true;
-                                screenRoot.restoreFocus();
+                                Text {
+                                    text: dashboard.stateCode
+                                    color: dashboard.frameAccent
+                                    font.family: ThemeBackend.fontLabel
+                                    font.pixelSize: screenRoot.s(9)
+                                    font.letterSpacing: 1.0
+                                }
                             }
                         }
                     }
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
+                    // Right: Credentials form
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
                         spacing: screenRoot.s(10)
 
-                        ClickButton {
-                            id: kbPill
-                            Layout.preferredHeight: screenRoot.s(32)
-                            cornerRadius: ThemeBackend.borderRadius
-                            horizontalPadding: screenRoot.s(12)
-                            buttonIcon: "󰌌"
-                            iconFontSize: screenRoot.s(14)
-                            buttonText: screenRoot.root.kbLayout
-                            textFontSize: screenRoot.s(12)
-                            accentColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                            textColor: ThemeBackend.text
-                            onClicked: screenRoot.root.switchKbLayout()
+                        // USER ID
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: screenRoot.s(4)
+
+                            Text {
+                                text: "USER ID:"
+                                color: screenRoot.inkColor
+                                font.family: ThemeBackend.fontLabel
+                                font.pixelSize: screenRoot.s(9)
+                                font.letterSpacing: 1.0
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: screenRoot.s(36)
+                                radius: 0
+                                color: Qt.rgba(0, 0, 0, 0.55)
+                                border.width: 1
+                                border.color: Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.42)
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.leftMargin: screenRoot.s(12)
+                                    anchors.rightMargin: screenRoot.s(12)
+                                    text: "> " + screenRoot.currentUser
+                                    color: "#eef8f6"
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: screenRoot.s(15)
+                                    elide: Text.ElideRight
+                                }
+                            }
                         }
 
-                        ClickButton {
-                            id: batPill
-                            visible: !screenRoot.root.isDesktop
-                            Layout.preferredHeight: screenRoot.s(32)
-                            cornerRadius: ThemeBackend.borderRadius
-                            horizontalPadding: screenRoot.s(12)
-                            buttonIcon: screenRoot.root.batIcon
-                            iconFontSize: screenRoot.s(14)
-                            buttonText: screenRoot.root.batPercent
-                            textFontSize: screenRoot.s(12)
-                            accentColor: Qt.lighter(ThemeBackend.surface0, 1.28)
-                            textColor: screenRoot.root.batDynamicColor
+                        // PASSWORD
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: screenRoot.s(4)
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Text {
+                                    text: "PASSWORD:"
+                                    color: dashboard.frameAccent
+                                    font.family: ThemeBackend.fontLabel
+                                    font.pixelSize: screenRoot.s(9)
+                                    font.letterSpacing: 1.0
+                                }
+                                Item { Layout.fillWidth: true }
+                                Text {
+                                    visible: screenRoot.root.capsLockOn
+                                    text: "[! CAPS LOCK ]"
+                                    color: screenRoot.beigeColor
+                                    font.family: ThemeBackend.fontLabel
+                                    font.pixelSize: screenRoot.s(9)
+                                    font.letterSpacing: 0.6
+                                }
+                            }
+
+                            Rectangle {
+                                id: pwBox
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: screenRoot.s(38)
+                                radius: 0
+                                color: Qt.rgba(0, 0, 0, 0.72)
+                                border.width: passwordInput.activeFocus ? 2 : 1
+                                border.color: dashboard.frameAccent
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: screenRoot.s(12)
+                                    text: ">"
+                                    color: dashboard.frameAccent
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: screenRoot.s(15)
+                                }
+
+                                TextInput {
+                                    id: passwordInput
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.right: revealBtn.left
+                                    anchors.leftMargin: screenRoot.s(28)
+                                    anchors.rightMargin: screenRoot.s(8)
+                                    color: "#eef8f6"
+                                    selectionColor: screenRoot.accentColor
+                                    selectedTextColor: screenRoot.bgColor
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: screenRoot.s(15)
+                                    echoMode: dashboard.revealPassword ? TextInput.Normal : TextInput.Password
+                                    passwordCharacter: "▪"
+                                    passwordMaskDelay: 0
+                                    clip: true
+                                    enabled: !screenRoot.isUnlocking && !screenRoot.lockUI.authenticating
+                                    inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+
+                                    function clear() {
+                                        text = "";
+                                    }
+                                    function insertText(str) {
+                                        if (!str || !enabled) return;
+                                        insert(cursorPosition, str);
+                                    }
+                                    function forceInputFocus() {
+                                        forceActiveFocus();
+                                    }
+
+                                    onTextEdited: {
+                                        if (screenRoot.lockUI.authenticating || screenRoot.isUnlocking) return;
+                                        screenRoot.idleTimer.restart();
+                                        if (text.length > 0) {
+                                            screenRoot.lockUI.failed = false;
+                                        }
+                                    }
+
+                                    onAccepted: {
+                                        if (text.length > 0 && screenRoot.pam.responseRequired && !screenRoot.lockUI.authenticating) {
+                                            screenRoot.lockUI.authenticating = true;
+                                            screenRoot.lockUI.failed = false;
+                                            screenRoot.lockUI.statusText = "VERIFYING";
+                                            screenRoot.pam.respond(text);
+                                        }
+                                    }
+
+                                    Keys.onPressed: (event) => {
+                                        if (event.key === Qt.Key_Escape) {
+                                            if (text.length > 0) {
+                                                clear();
+                                            } else {
+                                                screenRoot.inputActive = false;
+                                            }
+                                            event.accepted = true;
+                                        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                                            event.accepted = true;
+                                        }
+                                    }
+
+                                    onActiveFocusChanged: {
+                                        if (!activeFocus && screenRoot.rootLock.locked && !screenRoot.isUnlocking && screenRoot.inputActive) {
+                                            Qt.callLater(screenRoot.restoreFocus);
+                                        }
+                                    }
+                                }
+
+                                // Placeholder
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: passwordInput.left
+                                    text: "ENTER PASSPHRASE"
+                                    color: screenRoot.inkColor
+                                    opacity: passwordInput.text.length === 0 ? 0.34 : 0.0
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: screenRoot.s(13)
+                                    font.letterSpacing: 1.0
+                                }
+
+                                // Reveal toggle [SHOW/HIDE]
+                                Rectangle {
+                                    id: revealBtn
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.rightMargin: screenRoot.s(6)
+                                    width: revTxt.implicitWidth + screenRoot.s(10)
+                                    height: screenRoot.s(24)
+                                    color: revMa.containsMouse ? Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.22) : "transparent"
+                                    border.width: 1
+                                    border.color: Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.35)
+
+                                    Text {
+                                        id: revTxt
+                                        anchors.centerIn: parent
+                                        text: dashboard.revealPassword ? "HIDE" : "SHOW"
+                                        color: screenRoot.inkColor
+                                        font.family: ThemeBackend.fontLabel
+                                        font.pixelSize: screenRoot.s(8)
+                                    }
+
+                                    MouseArea {
+                                        id: revMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            dashboard.revealPassword = !dashboard.revealPassword;
+                                            screenRoot.restoreFocus();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Action row: status + KB + SUBMIT
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.topMargin: screenRoot.s(4)
+                            spacing: screenRoot.s(8)
+
+                            // Clickable keyboard layout toggle (important for us,ara!)
+                            Rectangle {
+                                Layout.preferredHeight: screenRoot.s(30)
+                                implicitWidth: kbBtnTxt.implicitWidth + screenRoot.s(16)
+                                color: kbBtnMa.containsMouse
+                                    ? Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.22)
+                                    : Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.08)
+                                border.width: 1
+                                border.color: screenRoot.inkColor
+
+                                Text {
+                                    id: kbBtnTxt
+                                    anchors.centerIn: parent
+                                    text: "KB: " + screenRoot.root.kbLayout
+                                    color: screenRoot.inkColor
+                                    font.family: ThemeBackend.fontLabel
+                                    font.pixelSize: screenRoot.s(9)
+                                }
+                                MouseArea {
+                                    id: kbBtnMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        screenRoot.root.switchKbLayout();
+                                        screenRoot.restoreFocus();
+                                    }
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            // Submit button
+                            Rectangle {
+                                Layout.preferredHeight: screenRoot.s(30)
+                                implicitWidth: subTxt.implicitWidth + screenRoot.s(26)
+                                color: subMa.containsMouse ? Qt.lighter(dashboard.frameAccent, 1.15) : dashboard.frameAccent
+                                opacity: screenRoot.lockUI.authenticating ? 0.55 : 1.0
+
+                                Text {
+                                    id: subTxt
+                                    anchors.centerIn: parent
+                                    text: screenRoot.lockUI.authenticating ? "VERIFY..." : "LOGIN  ↵"
+                                    color: "#050908"
+                                    font.family: ThemeBackend.fontDisplay
+                                    font.weight: Font.Bold
+                                    font.pixelSize: screenRoot.s(15)
+                                    font.letterSpacing: 1.0
+                                }
+                                MouseArea {
+                                    id: subMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (passwordInput.text.length > 0 && screenRoot.pam.responseRequired && !screenRoot.lockUI.authenticating) {
+                                            screenRoot.lockUI.authenticating = true;
+                                            screenRoot.lockUI.failed = false;
+                                            screenRoot.lockUI.statusText = "VERIFYING";
+                                            screenRoot.pam.respond(passwordInput.text);
+                                        }
+                                        screenRoot.restoreFocus();
+                                    }
+                                }
+                            }
                         }
                     }
                 }
 
-                Item { Layout.fillHeight: true; Layout.preferredHeight: screenRoot.s(8) }
-
+                // Fingerprint status (shown only when hardware is present)
                 FingerprintIndicator {
                     Layout.alignment: Qt.AlignHCenter
                     visible: screenRoot.root.fingerprintAvailable
@@ -271,42 +582,31 @@ Item {
                     label: screenRoot.lockUI.fpLabel
                     attempts: screenRoot.lockUI.fpFailures
                     maxAttempts: screenRoot.root.fingerprintMaxAttempts
-                    glyphSize: screenRoot.s(44)
-                    labelPixelSize: screenRoot.s(12)
+                    glyphSize: screenRoot.s(32)
+                    labelPixelSize: screenRoot.s(11)
                 }
 
-                Item { Layout.fillHeight: true; Layout.preferredHeight: screenRoot.s(8) }
-            }
-        }
+                // Terminal feedback footer line
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: screenRoot.s(28)
+                    color: Qt.rgba(0, 0, 0, 0.52)
+                    border.width: 1
+                    border.color: Qt.rgba(dashboard.frameAccent.r, dashboard.frameAccent.g, dashboard.frameAccent.b, 0.35)
 
-        Item {
-            id: rightWingContainer
-            x: mainDashboardShell.leftWingWidth + mainDashboardShell.centerWidth
-            y: 0
-            width: mainDashboardShell.rightWingWidth
-            height: parent.height
-            clip: true
-            opacity: screenRoot.wingsReveal
-            visible: width > 0.5
-
-            Loader {
-                id: rightWingLoader
-                width: screenRoot.s(390)
-                height: rightWingContainer.height
-                active: screenRoot.wingsEverNeeded
-                asynchronous: true
-                sourceComponent: Component { LockRightWing { screenRoot: dashboard.screenRoot } }
-            }
-        }
-    }
-
-    Connections {
-        target: screenRoot.lockUI
-        function onFailedChanged() {
-            if (screenRoot.lockUI.failed) {
-                passwordInput.triggerShake();
-                passwordInput.clear();
-                screenRoot.restoreFocus();
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: screenRoot.s(10)
+                        anchors.rightMargin: screenRoot.s(10)
+                        text: dashboard.statusLine
+                        color: dashboard.frameAccent
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: screenRoot.s(11)
+                        elide: Text.ElideRight
+                    }
+                }
             }
         }
     }

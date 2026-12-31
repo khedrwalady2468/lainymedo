@@ -1,146 +1,131 @@
 import QtQuick
-import QtQuick.Window
 import QtQuick.Layouts
-import Quickshell.Io
 import "../"
-import "../reusables"
 
+// Compact square CRT power controls pinned cleanly bottom-right.
+// Two-step click-to-confirm prevents accidental suspend/reboot/shutdown.
 Item {
     id: controls
     required property var screenRoot
 
     anchors.fill: parent
+    z: 40
 
-    Item {
-        id: bottomInfoTray
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: screenRoot.s(16)
-        anchors.left: parent.left
-        anchors.leftMargin: screenRoot.s(20)
-        anchors.right: parent.right
-        anchors.rightMargin: screenRoot.s(20)
-        height: screenRoot.s(48)
+    property string armedAction: ""
 
-        opacity: screenRoot.inputActive ? 1.0 : 0.0
-        visible: opacity > 0.01
-        Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
-
-        WallpaperBlur {
-            z: -1
-            anchors.fill: powerControlToggle
-            radius: ThemeBackend.borderRadius
-            screenOverride: screenRoot.surface.screen
-            useSnapshot: true
-            standalone: true
-            surfaceEnabled: ThemeBackend.liquidGlass
-        }
-
-        IconButton {
-            id: powerControlToggle
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            size: screenRoot.s(48)
-            cornerRadius: ThemeBackend.borderRadius
-            buttonIcon: screenRoot.powerMenuOpen ? "󰅖" : "󰐥"
-            iconFontSize: screenRoot.s(20)
-            accentColor: screenRoot.powerMenuOpen ? ThemeBackend.surface2 : Qt.lighter(ThemeBackend.surface0, 1.28)
-            textColor: screenRoot.powerMenuOpen ? ThemeBackend.text : ThemeBackend.red
-            onClicked: screenRoot.powerMenuOpen = !screenRoot.powerMenuOpen
-        }
+    Timer {
+        id: disarmTimer
+        interval: 4000
+        repeat: false
+        onTriggered: controls.armedAction = ""
     }
 
-    Rectangle {
-        id: powerContainer
-        z: 100
+    function pressAction(id, proc) {
+        if (controls.armedAction === id) {
+            controls.armedAction = "";
+            disarmTimer.stop();
+            proc.running = true;
+        } else {
+            controls.armedAction = id;
+            disarmTimer.restart();
+        }
+        screenRoot.restoreFocus();
+    }
 
-        Shortcut {
-            sequence: "Escape"
-            enabled: screenRoot.powerMenuOpen
-            onActivated: {
-                screenRoot.powerMenuOpen = false;
-                screenRoot.restoreFocus();
+    Row {
+        id: powerRow
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: screenRoot.s(26)
+        anchors.bottomMargin: screenRoot.s(54)
+        spacing: screenRoot.s(8)
+        opacity: screenRoot.inputActive ? 1.0 : 0.55
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+
+        // SUSPEND
+        Rectangle {
+            readonly property bool armed: controls.armedAction === "suspend"
+            implicitWidth: susTxt.implicitWidth + screenRoot.s(18)
+            implicitHeight: screenRoot.s(26)
+            radius: 0
+            color: armed
+                ? Qt.rgba(screenRoot.beigeColor.r, screenRoot.beigeColor.g, screenRoot.beigeColor.b, 0.24)
+                : (susMa.containsMouse ? Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.16) : Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.80))
+            border.width: 1
+            border.color: armed ? screenRoot.beigeColor : (susMa.containsMouse ? screenRoot.inkColor : Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.38))
+            Text {
+                id: susTxt
+                anchors.centerIn: parent
+                text: parent.armed ? "CONFIRM SUSPEND?" : "SUSPEND"
+                color: parent.armed ? screenRoot.beigeColor : screenRoot.inkColor
+                font.family: ThemeBackend.fontLabel
+                font.pixelSize: screenRoot.s(9)
+                font.letterSpacing: 0.8
+            }
+            MouseArea {
+                id: susMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: controls.pressAction("suspend", screenRoot.suspendProcess)
             }
         }
 
-        anchors.bottom: bottomInfoTray.top
-        anchors.bottomMargin: screenRoot.s(16)
-        anchors.right: bottomInfoTray.right
-
-        width: screenRoot.s(320)
-        height: screenRoot.powerMenuOpen ? (menuLayout.implicitHeight + screenRoot.s(24)) : 0
-        radius: ThemeBackend.borderRadius
-
-        clip: true
-        visible: height > 0 || opacity > 0
-        opacity: screenRoot.powerMenuOpen ? 1.0 : 0.0
-
-        color: Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.45 * ThemeBackend.elementOpacity)
-        border.color: Qt.rgba(ThemeBackend.surface1.r, ThemeBackend.surface1.g, ThemeBackend.surface1.b, 0.4)
-        border.width: 1
-
-        WallpaperBlur {
-            z: -1
-            anchors.fill: parent
-            radius: parent.radius
-            screenOverride: screenRoot.surface.screen
-            useSnapshot: true
-        }
-
-        Behavior on height {
-            NumberAnimation {
-                duration: 340
-                easing.type: Easing.OutBack
-                easing.overshoot: 1.15
+        // REBOOT
+        Rectangle {
+            readonly property bool armed: controls.armedAction === "reboot"
+            implicitWidth: rebTxt.implicitWidth + screenRoot.s(18)
+            implicitHeight: screenRoot.s(26)
+            radius: 0
+            color: armed
+                ? Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.24)
+                : (rebMa.containsMouse ? Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.16) : Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.80))
+            border.width: 1
+            border.color: armed ? screenRoot.inkColor : (rebMa.containsMouse ? screenRoot.inkColor : Qt.rgba(screenRoot.inkColor.r, screenRoot.inkColor.g, screenRoot.inkColor.b, 0.38))
+            Text {
+                id: rebTxt
+                anchors.centerIn: parent
+                text: parent.armed ? "CONFIRM REBOOT?" : "REBOOT"
+                color: screenRoot.inkColor
+                font.family: ThemeBackend.fontLabel
+                font.pixelSize: screenRoot.s(9)
+                font.letterSpacing: 0.8
             }
-        }
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 220
-                easing.type: Easing.OutCubic
+            MouseArea {
+                id: rebMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: controls.pressAction("reboot", screenRoot.reloadProcess)
             }
         }
 
-        ColumnLayout {
-            id: menuLayout
-            anchors.top: parent.top
-            anchors.topMargin: screenRoot.s(12)
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: screenRoot.s(12)
-            anchors.rightMargin: screenRoot.s(12)
-            spacing: screenRoot.s(8)
-
-            FillButton {
-                Layout.fillWidth: true
-                buttonIcon: "󰒲"
-                buttonText: I18n.t("lock.power.suspend")
-                accentColor: ThemeBackend.mauve
-                baseColor: ThemeBackend.surface0
-                hoverColor: ThemeBackend.surface1
-                fillDuration: 1200
-                onTriggered: { screenRoot.powerMenuOpen = false; screenRoot.suspendProcess.running = true; }
+        // SHUTDOWN
+        Rectangle {
+            readonly property bool armed: controls.armedAction === "poweroff"
+            implicitWidth: pwrTxt.implicitWidth + screenRoot.s(18)
+            implicitHeight: screenRoot.s(26)
+            radius: 0
+            color: armed
+                ? Qt.rgba(screenRoot.accentColor.r, screenRoot.accentColor.g, screenRoot.accentColor.b, 0.28)
+                : (pwrMa.containsMouse ? Qt.rgba(screenRoot.accentColor.r, screenRoot.accentColor.g, screenRoot.accentColor.b, 0.16) : Qt.rgba(screenRoot.bgColor.r, screenRoot.bgColor.g, screenRoot.bgColor.b, 0.80))
+            border.width: 1
+            border.color: armed ? screenRoot.accentColor : (pwrMa.containsMouse ? screenRoot.accentColor : Qt.rgba(screenRoot.accentColor.r, screenRoot.accentColor.g, screenRoot.accentColor.b, 0.48))
+            Text {
+                id: pwrTxt
+                anchors.centerIn: parent
+                text: parent.armed ? "CONFIRM POWEROFF?" : "SHUTDOWN"
+                color: screenRoot.accentColor
+                font.family: ThemeBackend.fontLabel
+                font.pixelSize: screenRoot.s(9)
+                font.letterSpacing: 0.8
             }
-
-            FillButton {
-                Layout.fillWidth: true
-                buttonIcon: "󰑓"
-                buttonText: I18n.t("lock.power.reboot")
-                accentColor: ThemeBackend.blue
-                baseColor: ThemeBackend.surface0
-                hoverColor: ThemeBackend.surface1
-                fillDuration: 1200
-                onTriggered: { screenRoot.powerMenuOpen = false; screenRoot.reloadProcess.running = true; }
-            }
-
-            FillButton {
-                Layout.fillWidth: true
-                buttonIcon: "󰐥"
-                buttonText: I18n.t("lock.power.power_off")
-                accentColor: ThemeBackend.red
-                baseColor: ThemeBackend.surface0
-                hoverColor: ThemeBackend.surface1
-                fillDuration: 1200
-                onTriggered: { screenRoot.powerMenuOpen = false; screenRoot.poweroffProcess.running = true; }
+            MouseArea {
+                id: pwrMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: controls.pressAction("poweroff", screenRoot.poweroffProcess)
             }
         }
     }

@@ -27,7 +27,9 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 | `lainymedo` | هوية Niri الخاصة بلاين: `lainymedo status` · `validate` · `version` (تشغيل/تحكم Niri عادي) |
 | `lain-grub-install [--dry-run\|--uninstall]` | تثبيت/إزالة ثيم GRUB المجهّز (`grub/lainymedo`) بأمان (backup) — يحتاج sudo |
 | `lain-sddm-install [--layer layer-NN\|--dry-run\|--uninstall]` | تثبيت ثيم SDDM في مجلد مستقل `/usr/share/sddm/themes/lainymedo/` (مايلمسش `ii-pixel`) — يحتاج sudo |
-| `lain-doctor` أو `lain-theme doctor` | فحص شامل: الحالة، النيري، Serpantinum، الخطوط، الأصوات، الخلفيات، التطبيقات، SDDM، GRUB |
+| `lain-doctor` أو `lain-theme doctor` | فحص شامل: الحالة، النيري، Serpantinum، الخطوط، الأصوات (صحة `present-day.wav` والـ 48 kHz)، الخلفيات، التطبيقات، SDDM، GRUB |
+| `lain-wired [--ambient]` | فتح NAVI-07X Wired Console أو Wired Ambient screensaver |
+| `lain-lock [--static\|--reauth\|--freeze]` | قفل الشاشة عبر Serpantinum مع fallback لـ swaylock |
 | `lain-theme crt on/off/toggle` | تشغيل/إيقاف فلتر CRT العام فوراً |
 | `lain-theme voice on/off/toggle` | كتم/تشغيل أصوات NAVI فوراً |
 | `lain-voice say "text"` | نطق أي جملة بصوت NAVI (piper TTS محلي دائم في `~/.local/share/lain-voice`) |
@@ -42,6 +44,10 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 - `Super+Alt+C` — تشغيل/إيقاف CRT scanline overlay
 - `Super+Alt+V` — نطق اسم اللِير الحالي بصوت NAVI
 - `Super+Alt+Shift+V` — كتم/تشغيل أصوات NAVI
+- `Super+Alt+Shift+T` — Layer عشوائي
+- `Super+Alt+G` / `Super+Alt+Shift+G` — Wired Console / Wired Ambient
+- `Super+Alt+P` — btop (`lain-console`)، و`Super+Shift+N` — `lain-doctor`
+- `Super+L` / `Super+Alt+X` / زر الطاقة — قفل الشاشة (`lain-lock`)
 
 ### اختصارات المنتقي
 
@@ -63,6 +69,8 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 ├── layers.json              # فهرس الـ ١٣ لير (preview, accent, quotes...)
 ├── LayerPicker.qml          # منتقي الـ LAYERS (Quickshell)
 ├── PresentDaySplash.qml     # شاشة البداية (Quickshell)
+├── NaviWired.qml            # NAVI-07X Wired Console (Quickshell)
+├── WiredAmbient.qml         # Wired Ambient screensaver (Quickshell)
 ├── layer-01 … layer-13/
 │   ├── theme.json           # label/palette/niri/sddm/music/quotes...
 │   ├── sddm-Main.qml        # قالب SDDM مستقل للِير (يُثبّت عبر lain-sddm-install)
@@ -132,14 +140,16 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 - **المؤشر**: `Bibata-Modern-Ice` حجم 24 مضبوط في Niri وGTK settings.
 - **الـ LAYERS 02–06 و08**: لا توجد صور حلقات أصلية لها في `anime-stills/`،
   فالـ builder يستخدم صوراً بديلة من نفس المجموعة (يبقى الشكل متناسقاً).
-- **الخلفيات عالية الجودة**: `hq/` فيه ٢٢ خلفية (1920x1080 + 1600x900) من LainOS /
-  Fauux / OmniDisplay، و`lain-wallpaper-rotate` يخلطها مع خلفيات اللِير.
+- **الخلفيات عالية الجودة**: `hq/` فيه ٢٧ خلفية (1920x1080 + 1600x900) من LainOS /
+  Fauux / OmniDisplay، و`lain-wallpaper-rotate` يدوّر حزمة HQ افتراضياً (`--all`
+  يضيف خلفيات اللِير).
 - **GRUB**: لا يوجد sudo تلقائي؛ الثيم مجهّز في `grub/lainymedo` ويُثبّت بـ
   `lain-grub-install`.
 - **اختبار سريع بدون صوت**: `LAIN_THEME_QUIET=1 lain-theme switch layer-NN` يبدّل
   اللِير ويعيد تحميل الواجهة بدون إشعارات/أصوات/إعادة تشغيل الموسيقى.
 - **أصوات القفل**: `lain-voice lock` عند القفل و`unlock` عند فتح القفل مربوطين
-  الآن داخل `Lock.qml` (وتحترم مفتاح `lainTheme.voice`).
+  داخل `Lock.qml` (وتحترم مفتاح `lainTheme.voice`)، وشاشة القفل معاد تصميمها
+  سريعة/ثابتة مع `lain-lock` كغلاف + fallback لـ swaylock.
 - **lainymedo**: لا يزال يشغّل Niri 26.04 نفسه (`.dmrc` يبقى `Session=niri`)،
   والغلاف يضيف هوية `LAIN_DESKTOP=lainymedo` وملف جلسة في
   `~/.local/share/wayland-sessions/lainymedo.desktop`.
@@ -183,7 +193,18 @@ OmniDisplay ومجموعة `hq/` المنسّقة؛ ملفات المصادر `a
 - سكين كامل لـ Serpantinum: TopBar/SideBar/Launcher/Dock/Guide/Notifications/OSD/
   SystemPanel/LockScreen + شريط `L//12` + تبويب Lain + CRT overlay.
 - سكربت `lain-theme-apps.py` يضبط الآن Alacritty وObsidian وVesktop والخطوط كاملة.
-- ٢٢ خلفية HQ في `hq/` + GRUB stage + `lainymedo`.
+- ٢٢ خلفية HQ في `hq/` + GRUB stage + `lainymedo` (وصلت لـ ٢٧ في تحديث 2026-12-31).
+
+### تحديث 2026-12-31 (ما بعد Antigravity)
+- ٥ خلفيات HQ جديدة (`hq-23`..`hq-27`) من Fauux وLainOS + تحديث `hq/index.json` لـ ٢٧ عنصر.
+- إصلاح إعادة إنتاج صوت البداية: `present-day.wav` مقطع حقيقي 4.32 ثانية 48 kHz stereo، `lain-splash` ينتظر PipeWire ثم يشغّل الصوت ويتبعه صوت الـ Layer، ونص `present time` يظهر متزامناً عند 0.63.
+- SFX رئيسية remastered 48 kHz stereo + ربط ١٢ من أصوات Serpantinum بها + نسخ كل Layer، و`layer_sfx` يحدّث النسخ دائماً.
+- NAVI Wired Console (`NaviWired.qml`) وWired Ambient (`WiredAmbient.qml`) + `lain-wired`.
+- شاشة قفل Copland OS جديدة سريعة وثابتة + `lain-lock` wrapper مع fallback لـ swaylock.
+- قالب SDDM Copland OS v1.3.0 (metadata 2.0 / Qt 6) مع `scanlines.png` واختيار HQ لكل Layer.
+- `lain-theme` يضيف marker على ملفات التطبيقات المولدة، `lain-ambient-start` يفضّل OST الكامل، `lain-wallpaper-rotate` يدوّر HQ افتراضياً.
+- دمج تعديلات Niri الحية (recent-windows switcher، قواعد النوافذ/الطبقات، اختصارات جديدة) مع إصلاح `Alt+Tab` المكرر وقاعدة `wallpaper-bg`.
+- `lain-doctor` اتوسّع: صحة صوت `present-day.wav`، 48 kHz، ٢٧ HQ، سكربتات/واجهات جديدة.
 
 ### تحديث الفحص والإضافات (2026-12-30)
 - `lain-doctor`: ٦٦ فحص (كلها OK ما عدا تحذير sudo لـ GRUB).

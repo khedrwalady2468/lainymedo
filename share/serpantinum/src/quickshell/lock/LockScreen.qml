@@ -1,9 +1,12 @@
 import QtQuick
 import QtQuick.Window
-import Quickshell.Io
-import Quickshell.Services.Mpris
+import QtQuick.Layouts
 import "../"
 
+// Serial Experiments Lain — Copland OS / NAVI Lockscreen.
+// Features CRT scanlines, oscilloscope brackets, active Layer (01-13) theme,
+// live telemetry header (KB US/AR + CapsLock + battery), standby CRT clock,
+// authentic anime terminal login card, glitch shake, and CRT tube-collapse unlock.
 FocusScope {
     id: lockScreenRoot
     required property var surface
@@ -16,7 +19,6 @@ FocusScope {
     required property var poweroffProcess
 
     property alias passwordInput: dashboard.passwordInput
-    property alias freezeWallpaperView: backdrop.freezeWallpaperView
     property alias idleTimer: idleTimer
     property alias introStartDelayTimer: introStartDelayTimer
     property alias introSequence: introSequence
@@ -24,17 +26,22 @@ FocusScope {
     anchors.fill: parent
     focus: true
 
-    Rectangle {
-        anchors.fill: parent
-        color: ThemeBackend.crust
-        z: -1
-    }
-
     function s(val) {
         return Scaler.s(val);
     }
 
-    readonly property var glassScreen: surface.screen
+    // Live Lain palette & episode metadata (tracks layer switches immediately)
+    readonly property color inkColor: ThemeBackend.lainBlue
+    readonly property color accentColor: ThemeBackend.lainPink
+    readonly property color beigeColor: ThemeBackend.lainYellow
+    readonly property color greenColor: ThemeBackend.lainGreen
+    readonly property color bgColor: ThemeBackend.lainCrust
+    readonly property string layerNumStr: ("0" + ThemeBackend.lainNum).slice(-2)
+    readonly property string layerTitle: ThemeBackend.lainTitle
+    readonly property string layerTag: "LAYER:" + layerNumStr + "  //  " + layerTitle
+    readonly property string layerQuote: ThemeBackend.lainQuote
+    readonly property string layerQuote2: ThemeBackend.lainQuote2
+
     property string safeScreenName: (surface.screen && surface.screen.name) ? surface.screen.name : (surface.output && surface.output.name ? surface.output.name : "")
     property string wallpaperSource: {
         let cacheDir = Caching.getCacheDir("wallpaper");
@@ -43,190 +50,97 @@ FocusScope {
         }
         return "file://" + cacheDir + "/current_wallpaper.png";
     }
-    property string currentFreezePath: {
-        if (root.freezeTimestamp === "") return "";
-        let scrName = (safeScreenName !== "" && safeScreenName !== "default") ? safeScreenName : "default";
-        return Caching.getRunDir("screenshot") + "/lock_freeze_" + scrName + "_" + root.freezeTimestamp + ".png";
+
+    property string currentUser: SystemInfo.username !== "" ? SystemInfo.username : "lain"
+    property string faceIconPath: SystemInfo.avatarPath !== "" ? (SystemInfo.avatarPath.startsWith("file://") ? SystemInfo.avatarPath : "file://" + SystemInfo.avatarPath) : ""
+
+    property bool inputActive: false
+    property bool isUnlocking: root.isUnlocking
+    property bool isPlayingIntro: false
+    property bool glitchActive: false
+    property bool ledOn: true
+
+    // CRT tube collapse animation values
+    property real crtScaleX: 1.0
+    property real crtScaleY: 1.0
+    property real crtOpacity: 1.0
+    property real crtFlashOpacity: 0.0
+
+    function triggerGlitch() {
+        glitchActive = true;
+        glitchTimer.restart();
     }
 
-    property bool isUnlocking: root.isUnlocking
-    property real foldScaleX: 1.0
-    property real foldScaleY: 1.0
+    Timer {
+        id: glitchTimer
+        interval: 220
+        repeat: false
+        onTriggered: lockScreenRoot.glitchActive = false
+    }
 
-    property bool wingsEverNeeded: false
+    Timer {
+        interval: 750
+        running: rootLock.locked && !lockScreenRoot.isUnlocking
+        repeat: true
+        onTriggered: lockScreenRoot.ledOn = !lockScreenRoot.ledOn
+    }
+
+    Timer {
+        id: introStartDelayTimer
+        interval: 10
+        repeat: false
+    }
+
+    SequentialAnimation {
+        id: introSequence
+        running: false
+    }
 
     onIsUnlockingChanged: {
         if (isUnlocking) {
-            openDashboardAnim.stop();
-            closeDashboardAnim.stop();
             unlockSequence.restart();
         } else {
-            foldScaleX = 1.0;
-            foldScaleY = 1.0;
-            mainOpacity = 1.0;
+            crtScaleX = 1.0;
+            crtScaleY = 1.0;
+            crtOpacity = 1.0;
+            crtFlashOpacity = 0.0;
         }
     }
 
-    property var lainTheme: {
-        try {
-            return (typeof Config !== "undefined") ? (Config.getSetting("lainTheme", {}) || {}) : {};
-        } catch (e) { return {}; }
-    }
+    // Authentic CRT power-off tube collapse (~220ms)
+    SequentialAnimation {
+        id: unlockSequence
+        running: false
 
-    property string currentUser: SystemInfo.username !== "" ? SystemInfo.username : I18n.t("lock.default_user")
-    property string faceIconPath: SystemInfo.avatarPath !== "" ? (SystemInfo.avatarPath.startsWith("file://") ? SystemInfo.avatarPath : "file://" + SystemInfo.avatarPath) : ""
-    property string weatherIcon: Weather.currentIcon
-    property string weatherTemp: Weather.currentTempFormatted
-
-    property bool dndEnabled: {
-        let n = Config.getSetting("notifications", { "dnd": false });
-        return Boolean(n && n.dnd);
-    }
-
-    property var weatherFullData: Weather.data
-    property var hourlyForecastList: []
-
-    function formatHour(timeStr) {
-        if (!timeStr) return "";
-        let str = String(timeStr).trim();
-        if (str.toLowerCase().indexOf("am") !== -1 || str.toLowerCase().indexOf("pm") !== -1) {
-            return str;
+        PauseAnimation { duration: 40 }
+        ParallelAnimation {
+            NumberAnimation { target: lockScreenRoot; property: "crtScaleY"; to: 0.008; duration: 110; easing.type: Easing.InCubic }
+            NumberAnimation { target: lockScreenRoot; property: "crtFlashOpacity"; to: 0.85; duration: 110; easing.type: Easing.OutQuad }
         }
-        let hour = 0;
-        if (str.indexOf(":") !== -1) {
-            hour = parseInt(str.split(":")[0], 10);
-        } else {
-            let num = parseInt(str, 10);
-            if (!isNaN(num)) {
-                hour = num >= 100 ? Math.floor(num / 100) : num;
-            }
+        ParallelAnimation {
+            NumberAnimation { target: lockScreenRoot; property: "crtScaleX"; to: 0.0; duration: 95; easing.type: Easing.InQuad }
+            NumberAnimation { target: lockScreenRoot; property: "crtOpacity"; to: 0.0; duration: 95; easing.type: Easing.InQuad }
         }
-        if (isNaN(hour)) return str;
-
-        if (typeof DateTime !== "undefined" && DateTime.is12Hour) {
-            let period = hour >= 12 ? "PM" : "AM";
-            let h12 = hour % 12;
-            if (h12 === 0) h12 = 12;
-            return h12 + period;
-        }
-
-        return (hour < 10 ? "0" + hour : hour) + ":00";
-    }
-
-    function getFeelsLike() {
-        let wData = Weather.data;
-        if (!wData) return Weather.currentTemp !== "" ? Math.round(parseFloat(Weather.currentTemp)) + "°" : "--°";
-        let fl = wData.current_feels_like ?? wData.feels_like ?? wData.current_feelslike;
-        if (fl !== undefined && fl !== null && fl !== "") {
-            return Math.round(parseFloat(fl)) + "°";
-        }
-        if (wData.forecast && wData.forecast[0]) {
-            let f0 = wData.forecast[0];
-            if (f0.feels_like !== undefined) return Math.round(parseFloat(f0.feels_like)) + "°";
-            if (f0.hourly && f0.hourly[0] && f0.hourly[0].feels_like !== undefined) {
-                return Math.round(parseFloat(f0.hourly[0].feels_like)) + "°";
-            }
-        }
-        if (Weather.currentTemp !== "") {
-            return Math.round(parseFloat(Weather.currentTemp)) + "°";
-        }
-        return "--°";
-    }
-
-    function updateForecastData() {
-        let wData = Weather.data;
-        if (!wData || !wData.forecast || !Array.isArray(wData.forecast) || wData.forecast.length === 0) {
-            lockScreenRoot.hourlyForecastList = [];
-            return;
-        }
-
-        let allHourly = [];
-        for (let d = 0; d < wData.forecast.length; d++) {
-            if (wData.forecast[d] && wData.forecast[d].hourly) {
-                allHourly = allHourly.concat(wData.forecast[d].hourly);
-            }
-        }
-
-        if (allHourly.length === 0) {
-            lockScreenRoot.hourlyForecastList = [];
-            return;
-        }
-
-        let ch = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now.getHours() : new Date().getHours();
-        let bestIdx = 0;
-        let minDiff = 999;
-        for (let i = 0; i < allHourly.length; i++) {
-            let timeStr = allHourly[i].time || "00:00";
-            let h = parseInt(timeStr.split(":")[0], 10);
-            if (isNaN(h)) {
-                let n = parseInt(timeStr, 10);
-                h = n >= 100 ? Math.floor(n / 100) : n;
-            }
-            let diff = h - ch;
-            if (diff >= 0 && diff < minDiff) {
-                minDiff = diff;
-                bestIdx = i;
-            }
-        }
-
-        if (minDiff === 999) {
-            for (let i = 0; i < allHourly.length; i++) {
-                let timeStr = allHourly[i].time || "00:00";
-                let h = parseInt(timeStr.split(":")[0], 10);
-                if (isNaN(h)) {
-                    let n = parseInt(timeStr, 10);
-                    h = n >= 100 ? Math.floor(n / 100) : n;
-                }
-                let diff = Math.abs(h - ch);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    bestIdx = i;
-                }
-            }
-        }
-
-        lockScreenRoot.hourlyForecastList = allHourly.slice(bestIdx, bestIdx + 4);
-    }
-
-    onWeatherFullDataChanged: updateForecastData()
-
-    Connections {
-        target: typeof DateTime !== "undefined" ? DateTime : null
-        function onHourChanged() {
-            lockScreenRoot.updateForecastData();
+        ScriptAction {
+            script: root.completeUnlock()
         }
     }
-
-    property var player: MprisController.activePlayer
-    property bool isMediaActive: player !== null && player.playbackState !== MprisPlaybackState.Stopped && player.trackTitle !== ""
-
-    function formatMusicTime(sec) {
-        sec = Math.floor(sec || 0);
-        let m = Math.floor(sec / 60), s = sec % 60;
-        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-    }
-
-    property bool powerMenuOpen: false
-    property bool inputActive: false
-    property bool isPlayingIntro: !root.staticLock
-
-    property real centerReveal: 0.0
-    property real wingsReveal: 0.0
 
     function restoreFocus() {
         if (!rootLock.locked || lockScreenRoot.isUnlocking) return;
         if (lockScreenRoot.inputActive) {
-            if (!passwordInput.activeFocus) {
-                lockScreenRoot.focus = true;
-                lockScreenRoot.forceActiveFocus();
-                passwordInput.focus = true;
-                passwordInput.forceInputFocus();
-            }
+            lockScreenRoot.focus = true;
+            passwordInput.focus = true;
+            passwordInput.forceInputFocus();
         } else {
-            if (!lockScreenRoot.activeFocus) {
-                lockScreenRoot.focus = true;
-                lockScreenRoot.forceActiveFocus();
-            }
+            lockScreenRoot.focus = true;
+            lockScreenRoot.forceActiveFocus();
+        }
+    }
+
+    onInputActiveChanged: {
+        if (!lockScreenRoot.isUnlocking) {
+            Qt.callLater(lockScreenRoot.restoreFocus);
         }
     }
 
@@ -236,281 +150,42 @@ FocusScope {
         }
     }
 
+    // Forward ONLY the first keystroke that wakes the auth terminal;
+    // once inputActive is true, passwordInput owns all keystrokes natively!
     Keys.onPressed: (event) => {
-        if (!lockScreenRoot.isPlayingIntro && !lockScreenRoot.isUnlocking) {
-            if (!lockScreenRoot.inputActive) {
-                if (event.key !== Qt.Key_Escape) {
-                    lockScreenRoot.inputActive = true;
-                    lockScreenRoot.restoreFocus();
-                    if (event.text.length > 0 && event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backspace) {
-                        passwordInput.insertText(event.text);
-                    }
-                    event.accepted = true;
-                }
-            } else {
-                lockScreenRoot.restoreFocus();
-                if (event.key === Qt.Key_Escape) {
-                    if (lockScreenRoot.powerMenuOpen) {
-                        lockScreenRoot.powerMenuOpen = false;
-                    } else {
-                        lockScreenRoot.inputActive = false;
-                    }
-                    passwordInput.clear();
-                    event.accepted = true;
-                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (passwordInput.text.length > 0 && pam.responseRequired && !lockUI.authenticating) {
-                        lockUI.authenticating = true;
-                        lockUI.statusText = I18n.t("lock.status.authenticating");
-                        lockUI.failed = false;
-                        pam.respond(passwordInput.text);
-                    }
-                    event.accepted = true;
-                } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-                    event.accepted = true;
-                } else if (event.text.length > 0 && event.key !== Qt.Key_Backspace) {
-                    passwordInput.insertText(event.text);
-                    event.accepted = true;
-                }
-            }
+        if (lockScreenRoot.isUnlocking || lockScreenRoot.inputActive) return;
+        if (event.key === Qt.Key_Escape) return;
+        lockScreenRoot.inputActive = true;
+        if (event.text.length > 0 &&
+            event.key !== Qt.Key_Return &&
+            event.key !== Qt.Key_Enter &&
+            event.key !== Qt.Key_Tab &&
+            event.key !== Qt.Key_Backtab &&
+            event.key !== Qt.Key_Backspace &&
+            !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            let ch = event.text;
+            Qt.callLater(function() { passwordInput.insertText(ch); });
         }
+        event.accepted = true;
     }
-
-    SequentialAnimation {
-        id: openDashboardAnim
-        running: false
-        NumberAnimation {
-            target: lockScreenRoot
-            property: "centerReveal"
-            to: 1.0
-            duration: 180
-            easing.type: Easing.OutBack
-            easing.overshoot: 1.2
-        }
-        NumberAnimation {
-            target: lockScreenRoot
-            property: "wingsReveal"
-            to: 1.0
-            duration: 220
-            easing.type: Easing.OutBack
-            easing.overshoot: 1.12
-        }
-    }
-
-    ParallelAnimation {
-        id: closeDashboardAnim
-        running: false
-        NumberAnimation {
-            target: lockScreenRoot
-            property: "wingsReveal"
-            to: 0.0
-            duration: 110
-            easing.type: Easing.InQuad
-        }
-        NumberAnimation {
-            target: lockScreenRoot
-            property: "centerReveal"
-            to: 0.0
-            duration: 100
-            easing.type: Easing.InQuad
-        }
-    }
-
-    SequentialAnimation {
-        id: unlockSequence
-        running: false
-
-        ScriptAction {
-            script: {
-                lockScreenRoot.powerMenuOpen = false;
-            }
-        }
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "wingsReveal"
-                to: 0.0
-                duration: 130
-                easing.type: Easing.InQuad
-            }
-        }
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "foldScaleX"
-                to: 0.0
-                duration: 220
-                easing.type: Easing.InBack
-                easing.overshoot: 1.3
-            }
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "foldScaleY"
-                to: 0.0
-                duration: 220
-                easing.type: Easing.InBack
-                easing.overshoot: 1.3
-            }
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "centerReveal"
-                to: 0.0
-                duration: 200
-                easing.type: Easing.InQuad
-            }
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "contentReveal"
-                to: 0.0
-                duration: 220
-                easing.type: Easing.InQuad
-            }
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "panelReveal"
-                to: 0.0
-                duration: 250
-                easing.type: Easing.InOutCubic
-            }
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "mainOpacity"
-                to: 0.0
-                duration: 250
-                easing.type: Easing.InQuad
-            }
-        }
-
-        ScriptAction {
-            script: {
-                root.completeUnlock();
-            }
-        }
-    }
-
-    onInputActiveChanged: {
-        if (lockScreenRoot.isUnlocking) return;
-        if (inputActive) {
-            closeDashboardAnim.stop();
-            openDashboardAnim.restart();
-            lockScreenRoot.restoreFocus();
-        } else {
-            openDashboardAnim.stop();
-            closeDashboardAnim.restart();
-            powerMenuOpen = false;
-            lockScreenRoot.restoreFocus();
-        }
-    }
-
-    property real panelReveal: root.staticLock ? 1.0 : 0.0
-    property real contentReveal: root.staticLock ? 1.0 : 0.0
-    property real mainOpacity: 1.0
-
-    property bool isSysSubscribed: false
-    property bool isCavaSubscribed: false
-    function updateSysSubscription() {
-        if (lockScreenRoot.wingsReveal > 0.98 && !isSysSubscribed) {
-            SysData.subscribe();
-            isSysSubscribed = true;
-        } else if (lockScreenRoot.wingsReveal <= 0.98 && isSysSubscribed) {
-            SysData.unsubscribe();
-            isSysSubscribed = false;
-        }
-    }
-
-    function updateCavaConsumer() {
-        let shouldSubscribe = lockScreenRoot.wingsReveal > 0.98;
-        if (shouldSubscribe && !lockScreenRoot.isCavaSubscribed) {
-            Cava.registerConsumer();
-            lockScreenRoot.isCavaSubscribed = true;
-        } else if (!shouldSubscribe && lockScreenRoot.isCavaSubscribed) {
-            Cava.unregisterConsumer();
-            lockScreenRoot.isCavaSubscribed = false;
-        }
-    }
-
-    onWingsRevealChanged: {
-        if (wingsReveal > 0 && !wingsEverNeeded) wingsEverNeeded = true;
-        updateSysSubscription();
-        updateCavaConsumer();
-    }
-
-
-    property real rawCpu: isNaN(SysData.cpu) ? 0.0 : SysData.cpu / 100.0
-    property real cpuUsage: rawCpu
-    Behavior on cpuUsage { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
-
-    property real rawTemp: isNaN(SysData.temp) ? 0.0 : SysData.temp
-    property real tempC: rawTemp
-    Behavior on tempC { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
-
-    property real rawRam: isNaN(SysData.ramPercent) ? 0.0 : SysData.ramPercent / 100.0
-    property real ramUsage: rawRam
-    Behavior on ramUsage { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
-
-    property real rawRamGb: isNaN(SysData.ramGb) ? 0.0 : SysData.ramGb
-    property real ramUsedGb: rawRamGb
-    Behavior on ramUsedGb { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
-
-    property real netRx: isNaN(SysData.netRx) ? 0 : SysData.netRx
-    Behavior on netRx { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 1200; easing.type: Easing.OutCubic } }
-    property real netTx: isNaN(SysData.netTx) ? 0 : SysData.netTx
-    Behavior on netTx { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 1200; easing.type: Easing.OutCubic } }
-    function formatBytes(bytes) {
-        if (!(bytes >= 1)) return "0 B/s";
-        let k = 1024, sizes = ["B/s", "KB/s", "MB/s", "GB/s"];
-        let i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
-    }
-    property string rxSpeedStr: formatBytes(netRx)
-    property string txSpeedStr: formatBytes(netTx)
-
-    property real rawDisk: isNaN(SysData.diskPercent) ? 0.0 : SysData.diskPercent / 100.0
-    property real diskUsagePercent: rawDisk
-    Behavior on diskUsagePercent { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
-
-    property string diskUsedText: SysData.diskGb > 0 ? (SysData.diskGb.toFixed(1) + "G") : "..."
-    property string diskTotalText: SysData.diskTotalGb > 0 ? (SysData.diskTotalGb.toFixed(1) + "G") : ""
 
     Timer {
-        id: introStartDelayTimer
-        interval: 100
+        id: idleTimer
+        interval: 25000
+        running: lockScreenRoot.inputActive && passwordInput.text.length === 0
         repeat: false
         onTriggered: {
-            if (lockScreenRoot.isPlayingIntro && !introSequence.running) {
-                introSequence.start();
-            }
+            lockScreenRoot.inputActive = false;
+            lockScreenRoot.restoreFocus();
         }
     }
 
-    Component.onCompleted: {
-        lockScreenRoot.updateForecastData();
-        lockScreenRoot.restoreFocus();
-        if (freezeWallpaperView.status === Image.Ready) {
-            introSequence.start();
-        } else {
-            introStartDelayTimer.start();
-        }
-    }
-
-    Component.onDestruction: {
-        if (lockScreenRoot.isCavaSubscribed) {
-            Cava.unregisterConsumer();
-            lockScreenRoot.isCavaSubscribed = false;
-        }
-        if (isSysSubscribed) {
-            SysData.unsubscribe();
-            isSysSubscribed = false;
-        }
-    }
+    Component.onCompleted: lockScreenRoot.restoreFocus()
 
     Connections {
         target: rootLock
         function onLockedChanged() {
-            if (rootLock.locked) {
-                lockScreenRoot.restoreFocus();
-            }
+            if (rootLock.locked) lockScreenRoot.restoreFocus();
         }
     }
 
@@ -523,144 +198,36 @@ FocusScope {
         }
     }
 
-    Connections {
-        target: root
-        function onResumeRevisionChanged() {
-            if (rootLock.locked && !lockScreenRoot.isUnlocking) {
-                lockScreenRoot.restoreFocus();
-                if (typeof clockModule !== "undefined") {
-                    clockModule.currentTime = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now : new Date();
-                }
-            }
-        }
-    }
-
-    Timer {
-        id: idleTimer
-        interval: 15000
-        running: lockScreenRoot.inputActive && passwordInput.text.length === 0
-        repeat: false
-        onTriggered: {
-            lockScreenRoot.inputActive = false;
-            lockScreenRoot.restoreFocus();
-        }
-    }
-
-    LockBackdrop {
-        id: backdrop
-        screenRoot: lockScreenRoot
-    }
-
-    // Complete Lain theme lockscreen styling: CRT chrome + NAVI identity.
-    Item {
+    // Outer solid black behind collapsing CRT tube
+    Rectangle {
         anchors.fill: parent
-        visible: !lockScreenRoot.isUnlocking
-
-        // Lain rails / corner ticks
-        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.topMargin: lockScreenRoot.s(34); height: 1; color: lockScreenRoot.lainTheme.lockInk || "#8bc8d6"; opacity: 0.35 }
-        Rectangle { anchors.left: parent.left; anchors.leftMargin: lockScreenRoot.s(28); anchors.top: parent.top; anchors.topMargin: lockScreenRoot.s(22); width: lockScreenRoot.s(3); height: lockScreenRoot.s(26); color: lockScreenRoot.lainTheme.lockAccent || "#c88a96"; opacity: 0.9 }
-        Rectangle { anchors.right: parent.right; anchors.rightMargin: lockScreenRoot.s(28); anchors.top: parent.top; anchors.topMargin: lockScreenRoot.s(22); width: lockScreenRoot.s(3); height: lockScreenRoot.s(26); color: lockScreenRoot.lainTheme.lockInk || "#8bc8d6"; opacity: 0.9 }
-
-        // top-left layer label
-        Text {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.topMargin: lockScreenRoot.s(26)
-            anchors.leftMargin: lockScreenRoot.s(42)
-            text: (lockScreenRoot.lainTheme.lockSub || "LAYER:07  //  SOCIETY  //  PRESENT DAY, PRESENT TIME")
-            color: lockScreenRoot.lainTheme.lockInk || "#8bc8d6"
-            font.family: ThemeBackend.fontLabel
-            font.pixelSize: lockScreenRoot.s(11)
-            font.letterSpacing: 1.2
-            opacity: 0.9
-        }
-
-        Text {
-            anchors.top: parent.top
-            anchors.topMargin: lockScreenRoot.s(52)
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: lockScreenRoot.lainTheme.lockQuote || ThemeBackend.lainQuote || "NO MATTER WHERE YOU GO, EVERYONE'S CONNECTED."
-            color: lockScreenRoot.lainTheme.lockAccent || "#c88a96"
-            font.family: ThemeBackend.fontDisplay
-            font.weight: Font.Bold
-            font.pixelSize: lockScreenRoot.s(36)
-            font.letterSpacing: 1
-            style: Text.Outline
-            styleColor: "#55000000"
-        }
-        Text {
-            anchors.top: parent.top
-            anchors.topMargin: lockScreenRoot.s(100)
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "HELLO NAVI  //  WHO IS THE USER?"
-            color: lockScreenRoot.lainTheme.lockInk || "#8bc8d6"
-            font.family: ThemeBackend.fontLabel
-            font.pixelSize: lockScreenRoot.s(11)
-            font.letterSpacing: 1.2
-            opacity: 0.85
-        }
-        Text {
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: lockScreenRoot.s(28)
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "close the world  .  open the nExt"
-            color: lockScreenRoot.lainTheme.lockBeige || "#c9b48a"
-            font.family: ThemeBackend.fontDisplay
-            font.weight: Font.Bold
-            font.pixelSize: lockScreenRoot.s(22)
-            opacity: 0.85
-        }
+        color: "#000000"
+        z: -2
     }
 
-    SequentialAnimation {
-        id: introSequence
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "panelReveal"
-                from: 0.0
-                to: 1.0
-                duration: 750
-                easing.type: Easing.OutCubic
-            }
-
-            SequentialAnimation {
-                PauseAnimation { duration: 200 }
-                NumberAnimation {
-                    target: lockScreenRoot
-                    property: "contentReveal"
-                    from: 0.0
-                    to: 1.0
-                    duration: 200
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
-
-        PropertyAction { target: lockScreenRoot; property: "isPlayingIntro"; value: false }
-        ScriptAction {
-            script: {
-                lockScreenRoot.restoreFocus();
-            }
-        }
-    }
-
+    // CRT glass container that collapses cleanly on unlock
     Item {
-        id: rootContent
+        id: crtStage
         anchors.fill: parent
-        z: 20
-        opacity: lockScreenRoot.mainOpacity
+        opacity: lockScreenRoot.crtOpacity
+        transform: Scale {
+            origin.x: crtStage.width / 2
+            origin.y: crtStage.height / 2
+            xScale: lockScreenRoot.crtScaleX
+            yScale: lockScreenRoot.crtScaleY
+        }
 
+        LockBackdrop {
+            id: backdrop
+            screenRoot: lockScreenRoot
+        }
+
+        // Click anywhere on standby backdrop to wake the auth terminal
         MouseArea {
             anchors.fill: parent
-            preventStealing: true
-            enabled: !lockScreenRoot.isPlayingIntro && !lockScreenRoot.isUnlocking
-            onPressed: {
-                lockScreenRoot.restoreFocus();
-            }
+            z: 5
+            enabled: !lockScreenRoot.isUnlocking
             onClicked: {
-                if (lockScreenRoot.powerMenuOpen) lockScreenRoot.powerMenuOpen = false;
                 if (!lockScreenRoot.inputActive) {
                     lockScreenRoot.inputActive = true;
                 }
@@ -668,44 +235,246 @@ FocusScope {
             }
         }
 
+        // ── Top NAVI Telemetry Header ────────────────────────────────────────
         Item {
+            id: topBar
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: lockScreenRoot.s(22)
+            anchors.leftMargin: lockScreenRoot.s(28)
+            anchors.rightMargin: lockScreenRoot.s(28)
+            height: lockScreenRoot.s(28)
+            z: 35
+
+            // Left: NAVI status + active layer
+            Row {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: lockScreenRoot.s(8)
+
+                Rectangle {
+                    width: lockScreenRoot.s(7)
+                    height: lockScreenRoot.s(7)
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: lockScreenRoot.greenColor
+                    opacity: lockScreenRoot.ledOn ? 1.0 : 0.25
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "NAVI OS // COPLAND v1.3.0"
+                    color: lockScreenRoot.inkColor
+                    font.family: ThemeBackend.fontLabel
+                    font.pixelSize: lockScreenRoot.s(10)
+                    font.letterSpacing: 1.0
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "|"
+                    color: lockScreenRoot.inkColor
+                    opacity: 0.35
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: lockScreenRoot.s(11)
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "L//" + lockScreenRoot.layerNumStr + " " + lockScreenRoot.layerTitle
+                    color: lockScreenRoot.accentColor
+                    font.family: ThemeBackend.fontLabel
+                    font.pixelSize: lockScreenRoot.s(10)
+                    font.letterSpacing: 0.8
+                }
+            }
+
+            // Center: Japanese Wired emblem (hidden on very narrow widths)
+            Text {
+                anchors.centerIn: parent
+                visible: topBar.width > lockScreenRoot.s(980)
+                text: "ワイヤード  //  WIRED"
+                color: lockScreenRoot.beigeColor
+                opacity: 0.72
+                font.family: ThemeBackend.fontFamily
+                font.pixelSize: lockScreenRoot.s(10)
+                font.letterSpacing: 1.6
+            }
+
+            // Right: CapsLock + clickable KB layout + Battery
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: lockScreenRoot.s(8)
+
+                // Live CapsLock warning badge
+                Rectangle {
+                    visible: lockScreenRoot.root.capsLockOn
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: capsTxt.implicitWidth + lockScreenRoot.s(12)
+                    height: lockScreenRoot.s(22)
+                    color: Qt.rgba(lockScreenRoot.beigeColor.r, lockScreenRoot.beigeColor.g, lockScreenRoot.beigeColor.b, 0.22)
+                    border.width: 1
+                    border.color: lockScreenRoot.beigeColor
+
+                    Text {
+                        id: capsTxt
+                        anchors.centerIn: parent
+                        text: "! CAPS"
+                        color: lockScreenRoot.beigeColor
+                        font.family: ThemeBackend.fontLabel
+                        font.pixelSize: lockScreenRoot.s(9)
+                    }
+                }
+
+                // Clickable KB layout switcher (us,ara)
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: kbTopTxt.implicitWidth + lockScreenRoot.s(14)
+                    height: lockScreenRoot.s(22)
+                    color: kbTopMa.containsMouse
+                        ? Qt.rgba(lockScreenRoot.inkColor.r, lockScreenRoot.inkColor.g, lockScreenRoot.inkColor.b, 0.24)
+                        : Qt.rgba(lockScreenRoot.bgColor.r, lockScreenRoot.bgColor.g, lockScreenRoot.bgColor.b, 0.72)
+                    border.width: 1
+                    border.color: Qt.rgba(lockScreenRoot.inkColor.r, lockScreenRoot.inkColor.g, lockScreenRoot.inkColor.b, 0.65)
+
+                    Text {
+                        id: kbTopTxt
+                        anchors.centerIn: parent
+                        text: "KB:" + lockScreenRoot.root.kbLayout
+                        color: lockScreenRoot.inkColor
+                        font.family: ThemeBackend.fontLabel
+                        font.pixelSize: lockScreenRoot.s(9)
+                    }
+                    MouseArea {
+                        id: kbTopMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            lockScreenRoot.root.switchKbLayout();
+                            lockScreenRoot.restoreFocus();
+                        }
+                    }
+                }
+
+                // Battery indicator (laptop only)
+                Rectangle {
+                    visible: !lockScreenRoot.root.isDesktop
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: batTopTxt.implicitWidth + lockScreenRoot.s(14)
+                    height: lockScreenRoot.s(22)
+                    color: Qt.rgba(lockScreenRoot.bgColor.r, lockScreenRoot.bgColor.g, lockScreenRoot.bgColor.b, 0.72)
+                    border.width: 1
+                    border.color: Qt.rgba(lockScreenRoot.greenColor.r, lockScreenRoot.greenColor.g, lockScreenRoot.greenColor.b, 0.55)
+
+                    Text {
+                        id: batTopTxt
+                        anchors.centerIn: parent
+                        text: (lockScreenRoot.root.isCharging ? "AC " : "BAT ") + lockScreenRoot.root.batPercent
+                        color: lockScreenRoot.root.isCharging ? lockScreenRoot.greenColor : lockScreenRoot.inkColor
+                        font.family: ThemeBackend.fontLabel
+                        font.pixelSize: lockScreenRoot.s(9)
+                    }
+                }
+            }
+        }
+
+        // Top hairline separator
+        Rectangle {
+            anchors.top: topBar.bottom
+            anchors.topMargin: lockScreenRoot.s(6)
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: lockScreenRoot.s(28)
+            anchors.rightMargin: lockScreenRoot.s(28)
+            height: 1
+            color: lockScreenRoot.inkColor
+            opacity: 0.25
+            z: 35
+        }
+
+        // ── Main Content (Standby Clock <-> Auth Terminal) ───────────────────
+        LockClock {
+            id: clockModule
+            screenRoot: lockScreenRoot
+            z: 20
+        }
+
+        LockDashboard {
+            id: dashboard
+            screenRoot: lockScreenRoot
+            z: 25
+        }
+
+        LockPowerControls {
+            screenRoot: lockScreenRoot
+            z: 40
+        }
+
+        // ── Bottom Status Bar ────────────────────────────────────────────────
+        Rectangle {
+            anchors.bottom: bottomBar.top
+            anchors.bottomMargin: lockScreenRoot.s(6)
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: lockScreenRoot.s(28)
+            anchors.rightMargin: lockScreenRoot.s(28)
+            height: 1
+            color: lockScreenRoot.inkColor
+            opacity: 0.22
+            z: 35
+        }
+
+        Item {
+            id: bottomBar
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottomMargin: lockScreenRoot.s(20)
+            anchors.leftMargin: lockScreenRoot.s(28)
+            anchors.rightMargin: lockScreenRoot.s(28)
+            height: lockScreenRoot.s(22)
+            z: 35
+
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: "close the world . open the nExt"
+                color: lockScreenRoot.beigeColor
+                font.family: ThemeBackend.fontDisplay
+                font.weight: Font.Bold
+                font.pixelSize: lockScreenRoot.s(14)
+                opacity: 0.85
+            }
+
+            Text {
+                anchors.centerIn: parent
+                visible: bottomBar.width > lockScreenRoot.s(1020)
+                text: lockScreenRoot.layerQuote2
+                color: lockScreenRoot.inkColor
+                opacity: 0.55
+                font.family: ThemeBackend.fontLabel
+                font.pixelSize: lockScreenRoot.s(9)
+                font.letterSpacing: 1.0
+            }
+
+            Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: lockScreenRoot.inputActive ? "ESC: CLEAR  //  ENTER: AUTH" : "CLICK OR TYPE TO LOGIN"
+                color: lockScreenRoot.inkColor
+                opacity: 0.65
+                font.family: ThemeBackend.fontLabel
+                font.pixelSize: lockScreenRoot.s(9)
+                font.letterSpacing: 0.8
+            }
+        }
+
+        // Phosphor line flash during CRT tube collapse unlock
+        Rectangle {
             anchors.fill: parent
-            opacity: lockScreenRoot.contentReveal
-            transform: Translate { y: lockScreenRoot.s(20) * (1.0 - lockScreenRoot.contentReveal) }
-
-
-            LockClock {
-                id: clockModule
-                screenRoot: lockScreenRoot
-            }
-
-            FingerprintIndicator {
-                id: clockFingerprint
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: lockScreenRoot.s(36)
-                anchors.horizontalCenter: parent.horizontalCenter
-                status: lockUI.fpState
-                label: lockUI.fpLabel
-                attempts: lockUI.fpFailures
-                maxAttempts: root.fingerprintMaxAttempts
-                glyphSize: lockScreenRoot.s(40)
-                labelPixelSize: lockScreenRoot.s(12)
-                opacity: (lockScreenRoot.inputActive || lockScreenRoot.centerReveal > 0.02) ? 0.0 : 1.0
-                scale: (lockScreenRoot.inputActive || lockScreenRoot.centerReveal > 0.02) ? 0.92 : 1.0
-                visible: root.fingerprintAvailable && opacity > 0.01
-
-                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            }
-
-            LockDashboard {
-                id: dashboard
-                screenRoot: lockScreenRoot
-            }
-
-            LockPowerControls {
-                screenRoot: lockScreenRoot
-            }
-    }
+            color: lockScreenRoot.inkColor
+            opacity: lockScreenRoot.crtFlashOpacity
+            visible: opacity > 0.01
+            z: 99
+        }
     }
 }

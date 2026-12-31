@@ -8,9 +8,10 @@
   matugen templates, sounds, base themes). It can be copied into a fresh
   `~/.local/share/serpantinum` or applied over an existing install.
 - Core tools: `python3`, `jq`, `ffmpeg` (hard preflight).
-- Recommended: `quickshell`, `niri`, `fc-cache`, `pw-play`, `matugen`, `mpv`,
-  `playerctl`, `wl-clipboard`, `cliphist`, `imagemagick`, `socat`, `rofi`,
-  `notify-send`, `grim`, `wtype`, `kitty`, `firefox`, `nautilus`, `curl`.
+- Recommended: `quickshell`, `niri`, `fc-cache`, `pw-play`, `wpctl` (PipeWire),
+  `matugen`, `mpv`, `playerctl`, `wl-clipboard`, `cliphist`, `imagemagick`,
+  `socat`, `rofi`, `notify-send`, `grim`, `wtype`, `kitty`, `firefox`,
+  `nautilus`, `curl`; optional `swaylock` for the `lain-lock` fallback.
 - Optional apps with themed configs: kitty, foot, alacritty, rofi, mako, dunst,
   btop, starship, yazi, lazygit, zathura, fastfetch, mpv, Brave, Obsidian,
   Vesktop, BitChord Desktop.
@@ -79,7 +80,8 @@ lain-sddm-install --uninstall
 ```
 
 Installs a self-contained theme into `/usr/share/sddm/themes/lainymedo/`
-(`Main.qml`, `background.png`, bundled fonts, `metadata.desktop`,
+(`Main.qml` from the Copland OS v1.3.0 template, `background.png`,
+`scanlines.png`, bundled fonts, `metadata.desktop` v2.0/Qt6,
 `theme.conf`) and writes `/etc/sddm.conf.d/zz-lainymedo.conf` with
 `[Theme] Current=lainymedo`. It never touches another SDDM theme such as
 `ii-pixel`. Existing lainymedo theme/config are backed up under
@@ -113,9 +115,13 @@ backup (or strip `GRUB_THEME` lines) on `--uninstall`.
   `lain-bitchord-override.jar` with the Lain palette/pixel fonts; `lain-theme
   switch` calls it in the background when the override jar exists.
 - **Ambient music**: put your own OST files in `~/.local/share/music/lain/`
-  (see `docs/music-tracks.txt`) then enable with
+  (see `docs/music-tracks.txt`; full `mp3`/`flac`/`ogg`/`m4a`/`opus` tracks are
+  preferred and `wav` loops are only a fallback) then enable with
   `./install.sh --with-ambient` or
   `systemctl --user enable --now lain-ambient.service`.
+- **Lock screen**: `Super+L` / `Super+Alt+X` / power key call `lain-lock`, which
+  uses Serpantinum IPC and falls back to a layer-colored `swaylock` if the shell
+  is not running; `--reauth` and `--freeze` map to the other lock actions.
 - **Piper TTS**: `lain-voice-tts-install` creates a venv at
   `~/.local/share/lain-voice/venv`, installs pinned `piper-tts==1.9.3`, and
   downloads `en_US-amy-medium`.

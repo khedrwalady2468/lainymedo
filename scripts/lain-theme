@@ -86,20 +86,15 @@ def current():
 
 
 def layer_sfx(tid, num):
+    # Preserve authentic anime/NAVI pitch & quality (no destructive asetrate warping).
+    # Always refresh the per-layer copies so upgraded 48kHz masters replace old warped ones.
     out = f"{SERP_ASSETS}/{tid}"
     os.makedirs(out, exist_ok=True)
-    factor = 0.86 + (num - 1) * 0.032
-    for src, dst in (("click.wav", "click.wav"), ("notify.wav", "notify.wav")):
-        source = f"{SERP_ASSETS}/{src}"
-        target = f"{out}/{dst}"
-        if not os.path.exists(source):
-            continue
-        if not os.path.exists(target):
-            if shutil.which("ffmpeg"):
-                run(["ffmpeg", "-y", "-loglevel", "error", "-i", source,
-                     "-af", f"asetrate=44100*{factor:.3f},aresample=44100", target])
-            if not os.path.exists(target):
-                shutil.copy(source, target)
+    for name in ("click.wav", "notify.wav"):
+        source = f"{SERP_ASSETS}/{name}"
+        target = f"{out}/{name}"
+        if os.path.exists(source):
+            shutil.copy2(source, target)
     return out
 
 
@@ -110,7 +105,7 @@ def patch_niri(data):
     s = open(NIRI_CFG).read()
     blocks = {
         "BG": f'    background-color "{n["background"]}"',
-        "FOCUS": ('    focus-ring {\n        width 3\n'
+        "FOCUS": ('    focus-ring {\n        width 2\n'
                   f'        active-gradient from="{n["focus_from"]}" to="{n["focus_to"]}" angle=45\n'
                   f'        inactive-color "{n["focus_inactive"]}"\n'
                   f'        urgent-color "{n["urgent"]}"\n    }}'),
@@ -120,11 +115,17 @@ def patch_niri(data):
                 f'        urgent-color "{n["urgent"]}"\n'
                 '        hide-when-single-tab\n    }'),
         "OVERVIEW": f'    backdrop-color "{n["overview"]}"',
+        "HINT": ('    insert-hint {\n'
+                 f'        color "{n["focus_from"]}80"\n    }}'),
+        "RECENT": ('    highlight {\n'
+                   f'        active-color "{n["focus_from"]}ff"\n'
+                   f'        urgent-color "{n["urgent"]}ff"\n'
+                   '        padding 10\n        corner-radius 0\n    }'),
     }
     for tag, body in blocks.items():
         pattern = rf"(// LAIN:{tag}-BEGIN\n).*?(\n\s*// LAIN:{tag}-END)"
         s, cnt = re.subn(pattern, lambda m: m.group(1) + body + m.group(2), s, count=1, flags=re.S)
-        if cnt != 1:
+        if cnt != 1 and tag not in ("HINT", "RECENT"):
             print(f"Warning: Niri marker LAIN:{tag} missing", file=sys.stderr)
     tmp = NIRI_CFG + ".lain-tmp"
     atomic_write(tmp, s)
@@ -188,23 +189,30 @@ def switch(tid, with_obsidian=False):
     }
     cfg["wallpaperDir"] = f"{ROOT}/{tid}/wallpapers"
 
-    # --- Map UI sounds to this layer's variants ------------------------------
+    # --- Map UI sounds to clean authentic anime/NAVI clips -------------------
     mapping = {
         "system/quick_click.wav": "click.wav",
         "reusables/iconbutton/click.wav": "click.wav",
         "reusables/clickbutton/click.wav": "click.wav",
+        "reusables/dropdown/click.wav": "click.wav",
+        "reusables/switch/sfx.wav": "click.wav",
+        "reusables/toggle/sfx.wav": "click.wav",
         "start/exit.wav": "click.wav",
-        "start/start.wav": "notify.wav",
+        "start/start.wav": "startup.wav",
         "notifications/Sine.wav": "notify.wav",
+        "notifications/Progress.wav": "notify.wav",
         "network/connect.wav": "notify.wav",
+        "network/disconnect.wav": "denied.wav",
     }
     for dst, src in mapping.items():
         target = f"{os.path.dirname(SERP_ASSETS)}/{dst}"
-        source = f"{sfx_dir}/{src}"
+        source = f"{SERP_ASSETS}/{src}"
+        if not os.path.exists(source):
+            source = f"{sfx_dir}/{src}"
         if not os.path.exists(source):
             continue
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        shutil.copy(source, target)
+        shutil.copy2(source, target)
 
     # --- Niri decorations + window/workspace colors --------------------------
     patch_niri(data)

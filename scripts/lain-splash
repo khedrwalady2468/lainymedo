@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Present Day, Present Time splash (Lain boot)
 # Plays the real "present day... present time" voice clip in sync with the splash text.
+# Waits briefly for the PipeWire default sink (up to 2s) so the clip is not lost
+# to the login startup race, then chains the active LAYER cue right after it.
 if ! command -v quickshell >/dev/null 2>&1; then
   exit 0
 fi
+
 VOICE="$HOME/.local/share/serpantinum/src/assets/sounds/lain/present-day.wav"
+SPLASH_QML="$HOME/.local/share/lain-themes/PresentDaySplash.qml"
 SETTINGS="$HOME/.config/serpantinum/settings.json"
+
 voice_on=1
 if [ -f "$SETTINGS" ] && command -v python3 >/dev/null 2>&1; then
   voice_on=$(python3 -c 'import json,sys
@@ -14,12 +19,34 @@ try:
 except Exception:
   print(1)' "$SETTINGS" 2>/dev/null || echo 1)
 fi
-(
-  if [ "$voice_on" = "1" ] && [ -f "$VOICE" ] && command -v pw-play >/dev/null 2>&1; then
-    (sleep 0.12; pw-play --volume=0.85 "$VOICE") >/dev/null 2>&1 &
-    # After "Present time." fades, the active LAYER announces itself.
-    (sleep 4.55; lain-voice layer 0.78) >/dev/null 2>&1 &
+
+play_audio=0
+if [ "$voice_on" = "1" ] && [ -f "$VOICE" ] && command -v pw-play >/dev/null 2>&1; then
+  sink_ready=1
+  if command -v wpctl >/dev/null 2>&1; then
+    sink_ready=0
+    for _ in {1..20}; do
+      if wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1; then
+        sink_ready=1
+        break
+      fi
+      sleep 0.1
+    done
   fi
-  exec quickshell -p "$HOME/.local/share/lain-themes/PresentDaySplash.qml"
+  [ "$sink_ready" = "1" ] && play_audio=1
+fi
+
+(
+  if [ "$play_audio" = "1" ]; then
+    # Give the QML splash ~0.30s to map its window, then play the authentic
+    # clip and announce the layer right after it finishes (~4.32s).
+    (
+      sleep 0.30
+      pw-play --volume=0.85 "$VOICE" >/dev/null 2>&1 && \
+        command -v lain-voice >/dev/null 2>&1 && \
+        lain-voice layer 0.78 >/dev/null 2>&1
+    ) &
+  fi
+  exec quickshell -p "$SPLASH_QML"
 ) >/dev/null 2>&1 &
 disown

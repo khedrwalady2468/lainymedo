@@ -130,5 +130,35 @@
     "name": "Lain in Wires",
     "artist": "Fauux",
     "source": "Fauux/Fauux-Dropbox/1385046673.jpg"
+  },
+  {
+    "id": "hq-23",
+    "name": "Sepia Storyboard",
+    "artist": "Fauux",
+    "source": "ref/Fauux_Fauux-Dropbox_1386616657.jpg"
+  },
+  {
+    "id": "hq-24",
+    "name": "Red Staircase",
+    "artist": "Fauux",
+    "source": "ref/Fauux_Fauux-Dropbox_1386103393.jpg"
+  },
+  {
+    "id": "hq-25",
+    "name": "Phosphor Wires",
+    "artist": "Fauux",
+    "source": "ref/Fauux_Fauux-Dropbox_1385982625.jpg"
+  },
+  {
+    "id": "hq-26",
+    "name": "Binary Silhouette",
+    "artist": "Fauux",
+    "source": "ref/Fauux_Fauux-Dropbox_1386994057.jpg"
+  },
+  {
+    "id": "hq-27",
+    "name": "Wired Collage",
+    "artist": "LainOS",
+    "source": "ref/lainos-grub-bg.jpg"
   }
 ]

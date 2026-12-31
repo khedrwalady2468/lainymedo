@@ -209,7 +209,7 @@ Variants {
                     font.family: "Pixelify Sans"
                     font.weight: Font.Bold
                     font.pixelSize: Math.round(splash.height * 0.115)
-                    opacity: fadeIn(0.10)
+                    opacity: fadeIn(0.63)
                 }
                 Text {
                     anchors.centerIn: parent
@@ -219,7 +219,7 @@ Variants {
                     font.family: "Pixelify Sans"
                     font.weight: Font.Bold
                     font.pixelSize: timeText.font.pixelSize
-                    opacity: fadeIn(0.10) * splash.glitch * 0.55
+                    opacity: fadeIn(0.63) * splash.glitch * 0.55
                 }
             }
             Rectangle {

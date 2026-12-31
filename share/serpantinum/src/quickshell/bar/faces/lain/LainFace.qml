@@ -106,7 +106,16 @@ Item {
         id: faceMouse
         anchors.fill: parent
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: Quickshell.execDetached(["bash", "-c", Caching.serpantinumDir + "/scripts/qs_manager.sh open guide lain"])
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.RightButton) {
+                Quickshell.execDetached(["lain-wired"]);
+            } else if (mouse.button === Qt.MiddleButton) {
+                Quickshell.execDetached(["lain-wired", "--ambient"]);
+            } else {
+                Quickshell.execDetached(["bash", "-c", Caching.serpantinumDir + "/scripts/qs_manager.sh open guide lain"]);
+            }
+        }
     }
 }

@@ -19,6 +19,7 @@ Scope {
     property bool isSway: false
     readonly property bool isMango: MangoState.isMango
     property string kbLayout: "US"
+    property bool capsLockOn: false
     property int connectedScreenCount: 1
     property bool fingerprintAvailable: false
     property bool fpUnsupported: false
@@ -116,6 +117,27 @@ Scope {
                 kbWaiter.running = false;
                 if (rootLock.locked) kbWaiter.running = true;
             }
+        }
+    }
+
+    Process {
+        id: capsPoller
+        command: ["bash", "-c", "for f in /sys/class/leds/*capslock*/brightness; do [ -r \"$f\" ] && read -r v < \"$f\" && [ \"${v:-0}\" -gt 0 ] && { echo 1; exit 0; }; done; echo 0"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.capsLockOn = this.text.trim() === "1";
+            }
+        }
+    }
+
+    Timer {
+        id: capsPollTimer
+        interval: 600
+        repeat: true
+        running: rootLock.locked && !root.isUnlocking
+        triggeredOnStart: true
+        onTriggered: {
+            if (!capsPoller.running) capsPoller.running = true;
         }
     }
 
@@ -330,22 +352,14 @@ Scope {
     }
 
     function lock() {
+        // Instant Copland OS / NAVI lock — skip slow dual-monitor grim freeze
+        // capture so locking takes <10ms and never exposes window previews.
         if (rootLock.locked) return;
-        root.staticLock = false;
-        let ts = Date.now().toString();
-        let mons = [];
-        if (Quickshell.screens) {
-            for (let i = 0; i < Quickshell.screens.length; i++) {
-                if (Quickshell.screens[i] && Quickshell.screens[i].name) {
-                    mons.push(Quickshell.screens[i].name);
-                }
-            }
-        }
-        grimLockSnapProcess.screenNames = mons;
-        grimLockSnapProcess.timeStamp = ts;
         grimLockSnapProcess.running = false;
-        grimLockSnapProcess.running = true;
-        grimTimeoutTimer.restart();
+        grimTimeoutTimer.stop();
+        root.staticLock = true;
+        root.freezeTimestamp = "";
+        root.doLock();
     }
 
     function doLock() {
@@ -380,6 +394,7 @@ Scope {
         if (!rootLock.locked) return;
         rootLock.locked = false;
         root.isUnlocking = false;
+        root.capsLockOn = false;
         root.stopAuth();
         kbWaiter.running = false;
         kbPoller.running = false;

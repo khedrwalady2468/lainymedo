@@ -1,43 +1,73 @@
 // lainymedo  //  Serial Experiments Lain × Niri (config of the Wired)
-// Niri configuration — migrated from Hyprland.
-//
-// Hyprland's keybind semantics are preserved (Super = Mod) wherever Niri
-// allows it; Niri-native features live on free keys. Features that have no
-// Niri equivalent are listed at the bottom of the binds block.
+// Copland OS / NAVI configuration — tuned for speed, reliability & CRT style.
 //
 // Validate: niri validate -c ~/.config/niri/config.kdl
-// Reload:   niri msg action load-config-file
+// Reload:   niri msg action load-config-file   (or Super+Ctrl+Alt+C)
 // Hotkeys:  Super+Shift+Slash
+// Lock:     Super+L  (Super+Alt+X for instant static lock; falls back to swaylock)
 
-// lainymedo identity — read by the shell, terminal greeting and lainfetch.
+// lainymedo identity & Wayland environment
 environment {
     LAIN_DESKTOP "lainymedo"
     LAIN_SHELL "serpantinum"
     LAIN_THEME_DIR "/home/devilman/.local/share/lain-themes"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    GDK_BACKEND "wayland,x11,*"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_AUTO_SCREEN_SCALE_FACTOR "1"
+    SDL_VIDEODRIVER "wayland"
+    XDG_CURRENT_DESKTOP "niri"
+    XDG_SESSION_TYPE "wayland"
+}
+
+// Strip redundant client-side titlebars so GTK/Wayland apps stay sharp & square.
+prefer-no-csd
+
+// Compatibility & focus reliability
+debug {
+    // Allow apps (terminals, Discord, Vesktop) to pass focus when opening links.
+    honor-xdg-activation-with-invalid-serial
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Input (from Hyprland config/settings.lua)
+// Outputs (explicit geometry prevents monitor jumps on hotplug/resume)
+// ─────────────────────────────────────────────────────────────────────────────
+output "eDP-1" {
+    mode "1920x1080@60.020"
+    scale 1
+    transform "normal"
+    position x=0 y=0
+    focus-at-startup
+}
+
+output "DP-3" {
+    mode "1600x900@60.000"
+    scale 1
+    transform "normal"
+    position x=1920 y=0
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Input
 // ─────────────────────────────────────────────────────────────────────────────
 input {
     keyboard {
         xkb {
-            layout "us"
-            // Hyprland switched layout on a single Left Alt press. Niri 26.04
-            // has no release-only modifier bind (that arrived in 26.12), so
-            // use XKB's "both Alt keys together" toggle instead. Alt keeps
-            // working as a modifier for apps and Alt+Tab. Super+Alt+Space
-            // (below) also switches layout with one press.
+            layout "us,ara"
+            // Both Alt keys together switch US/ARA. Alt keeps working normally
+            // for apps and Alt+Tab. Super+Alt+Space also switches with one combo.
             options "grp:alts_toggle"
         }
+        repeat-delay 250
+        repeat-rate 35
         numlock
     }
 
     touchpad {
         tap
-        // dwt intentionally left off: Hyprland had disable_while_typing = false
         natural-scroll
         accel-profile "flat"
+        scroll-method "two-finger"
     }
 
     mouse {
@@ -45,33 +75,32 @@ input {
     }
 
     // Focus follows the pointer across windows AND monitors immediately.
-    // No max-scroll-amount limit, so hovering an off-screen window focuses
-    // and scrolls it into view.
     focus-follows-mouse
 }
 
-// Hide the cursor while typing and after 3 s of inactivity; it comes back on
-// any mouse movement. Keeps video/reading/typing clean without losing the pointer.
 cursor {
-    // Optional cursor theme (install Bibata-Modern-Ice if you want it):
-    // xcursor-theme "Bibata-Modern-Ice"
+    xcursor-theme "Bibata-Modern-Ice"
     xcursor-size 24
     hide-when-typing
     hide-after-inactive-ms 3000
 }
 
+// Laptop lid safety: lock immediately when closing the lid.
+switch-events {
+    lid-close { spawn "lain-lock"; }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Layout (from Hyprland: gaps_in 6 / gaps_out 8, rounding 16, no border/shadow)
+// Layout — Square "Wired OS" geometry, minimal overhead
 // ─────────────────────────────────────────────────────────────────────────────
 layout {
-    // Hyprland gaps_in 6 / gaps_out 8 -> single Niri gap of 8
     gaps 8
     center-focused-column "never"
     // LAIN:BG-BEGIN
-    background-color "#060909"
+    background-color "#05080b"
     // LAIN:BG-END
 
-    // Super+Shift+R cycles these; Super+Ctrl+R cycles backwards.
+    // Super+Shift+R cycles forward; Super+Ctrl+R cycles backwards.
     preset-column-widths {
         proportion 0.33333
         proportion 0.5
@@ -83,138 +112,207 @@ layout {
         proportion 0.66667
     }
 
-    // Niri's native scrolling half-width default fits two monitors nicely.
     default-column-width { proportion 0.5; }
 
     // LAIN:FOCUS-BEGIN
     focus-ring {
-        width 3
-        active-gradient from="#8bc8d6" to="#98bea0" angle=45
-        inactive-color "#243434"
-        urgent-color "#c8a2a4"
+        width 2
+        active-gradient from="#8cc4e0" to="#8ebca8" angle=45
+        inactive-color "#203040"
+        urgent-color "#be96aa"
     }
     // LAIN:FOCUS-END
 
-    // Hyprland had border_size = 0 and shadow disabled.
     border { off; }
     shadow { off; }
 
     // LAIN:TAB-BEGIN
     tab-indicator {
-        active-color "#8bc8d6"
-        inactive-color "#243434"
-        urgent-color "#c8a2a4"
+        active-color "#8cc4e0"
+        inactive-color "#203040"
+        urgent-color "#be96aa"
         hide-when-single-tab
     }
     // LAIN:TAB-END
+
+    // LAIN:HINT-BEGIN
+    insert-hint {
+        color "#8cc4e080"
+    }
+    // LAIN:HINT-END
 }
 
-// Overview polish: dark titanium backdrop with soft workspace shadows.
+// Overview: crisp dark CRT backdrop without heavy wide shadows
 overview {
     zoom 0.5
     // LAIN:OVERVIEW-BEGIN
-    backdrop-color "#0a1010"
+    backdrop-color "#080e14"
     // LAIN:OVERVIEW-END
     workspace-shadow {
         on
-        softness 40
-        spread 8
-        offset x=0 y=10
-        color "#000000a0"
+        softness 24
+        spread 4
+        offset x=0 y=6
+        color "#00000090"
     }
 }
 
-// Hyprland had blur enabled (size 6, passes 1). Niri 26.04 enables blur via
-// background-effect rules; use 1 pass to keep it light like Hyprland.
+// Recent windows switcher (Alt+Tab live preview, Lain square styling)
+recent-windows {
+    debounce-ms 600
+    open-delay-ms 120
+    // LAIN:RECENT-BEGIN
+    highlight {
+        active-color "#8cc4e0ff"
+        urgent-color "#be96aaff"
+        padding 10
+        corner-radius 0
+    }
+    // LAIN:RECENT-END
+    previews {
+        max-height 420
+        max-scale 0.45
+    }
+    binds {
+        Alt+Tab         { next-window; }
+        Alt+Shift+Tab   { previous-window; }
+        Alt+grave       { next-window filter="app-id"; }
+        Alt+Shift+grave { previous-window filter="app-id"; }
+    }
+}
+
+// Keep blur minimal/off on Intel HD 530 dual-screen for maximum responsiveness.
+// Only enable blur via explicit window-rule/layer-rule if ever desired.
 blur {
-    passes 1
+    off
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Autostart (from Hyprland config/autostart.lua)
+// Autostart
 // ─────────────────────────────────────────────────────────────────────────────
-// Clipboard history watchers (text + images) are managed by the systemd user
-// unit cliphist-watcher.service so they restart automatically if one dies.
+// Clipboard history watchers are managed by cliphist-watcher.service (systemd).
 
-// Desktop shell (Serpantinum / Quickshell) — replaces Niri's default waybar.
 spawn-at-startup "lain-splash"
 spawn-at-startup "serpantinumd" "start"
 
-// BitChord in the background (tray + MPRIS + bar pill), guarded against dupes.
-spawn-sh-at-startup "if [ -x \"$HOME/.local/bin/bitchord-desktop-revived\" ] && ! pgrep -f '[b]itchord-desktop-revived/bin/BitChord' >/dev/null 2>&1; then $HOME/.local/bin/bitchord-desktop-revived --background; fi"
-
-// hyprsunset is Hyprland-only and is not started. Night light on Niri is
-// handled by hypr-night-light through wl-gammarelay-rs (on demand).
+// BitChord in background (guarded against missing binary & duplicate launch).
+spawn-sh-at-startup "if [ -x \"$HOME/.local/bin/bitchord-desktop-revived\" ] && ! pgrep -f '[b]itchord-desktop-revived/bin/BitChord' >/dev/null 2>&1; then \"$HOME/.local/bin/bitchord-desktop-revived\" --background; fi"
 
 hotkey-overlay {
-    // Don't pop the "Important Hotkeys" dialog at every login.
     skip-at-startup
-    // Only list keys that are actually bound in this config.
     hide-not-bound
 }
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Animations — Hyprland's myBezier curve, sped up to 150 ms for snappier
-// window open/close and screenshot UI feedback.
+// Animations — Crisp CRT-fast, zero bouncy overshoot
 // ─────────────────────────────────────────────────────────────────────────────
 animations {
+    // Uncomment to go completely instant (0ms):
+    // off
+    slowdown 1.0
+
     window-open {
-        duration-ms 150
-        curve "cubic-bezier" 0.05 0.9 0.1 1.05
+        duration-ms 105
+        curve "cubic-bezier" 0.16 1 0.3 1
     }
     window-close {
-        duration-ms 150
-        curve "cubic-bezier" 0.05 0.9 0.1 1.05
+        duration-ms 95
+        curve "cubic-bezier" 0.7 0 0.84 0
     }
     screenshot-ui-open {
-        duration-ms 150
-        curve "cubic-bezier" 0.05 0.9 0.1 1.05
+        duration-ms 100
+        curve "cubic-bezier" 0.16 1 0.3 1
+    }
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=1350 epsilon=0.001
+    }
+    window-movement {
+        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
     }
     workspace-switch {
-        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=1400 epsilon=0.001
     }
     overview-open-close {
-        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=1200 epsilon=0.001
+    }
+    config-notification-open-close {
+        duration-ms 120
+        curve "ease-out-cubic"
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Window rules (from Hyprland config/windowrules.lua)
+// Layer rules (Serpantinum / overview / CRT film)
 // ─────────────────────────────────────────────────────────────────────────────
-// Square "Wired OS" windows + clipping + light blur.
+layer-rule {
+    match namespace="^wallpaper-bg$"
+    place-within-backdrop true
+}
+
+// Keep CRT scanline overlay cleanly ignored by shadows/screencast glitches.
+layer-rule {
+    match namespace="^lain-crt$"
+    block-out-from "screencast"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Window rules — Square Wired OS geometry + speed + privacy
+// ─────────────────────────────────────────────────────────────────────────────
 window-rule {
     geometry-corner-radius 0
     clip-to-geometry true
-    background-effect {
-        blur true
-    }
+    draw-border-with-background false
 }
 
-// Subtle contrast between focused and background windows.
+// Subtle dim on inactive terminals/editors only (keeps browsers, media & PDFs
+// at crisp 1.0 opacity with zero unnecessary GPU alpha compositing).
 window-rule {
-    match is-active=false
-    opacity 0.95
+    match app-id=r#"^(kitty|kitty-floating|foot|Alacritty)$"# is-active=false
+    opacity 0.94
 }
 
-// Soft shadow under floating windows only (tiled windows stay flat).
+// Privacy: hide password managers from screen-capture / screen-share.
+window-rule {
+    match app-id=r#"(?i)^(org\.keepassxc\.KeePassXC|Bitwarden|com\.bitwarden\.desktop|1password)$"#
+    block-out-from "screen-capture"
+}
+
+// Soft shadow on floating windows only (tiled windows stay razor-flat).
 window-rule {
     match is-floating=true
     shadow {
         on
-        softness 30
-        spread 4
-        offset x=0 y=6
-        color "#00000080"
+        softness 22
+        spread 3
+        offset x=0 y=5
+        color "#00000088"
     }
 }
 
-// Floating terminal: Super+Shift+Return (1000x600)
+// Browsers / docs open at comfortable 2/3 width by default.
+window-rule {
+    match app-id=r#"^(firefox|firefox-developer-edition|brave-browser|obsidian)$"#
+    default-column-width { proportion 0.66667; }
+}
+
+// Floating terminal: Super+Shift+Return / Super+Alt+P (1040x640)
 window-rule {
     match app-id=r#"^kitty-floating$"#
     open-floating true
-    default-column-width { fixed 1000; }
+    default-column-width { fixed 1040; }
+    default-window-height { fixed 640; }
+}
+
+// NAVI / Lain floating diagnostics & welcome console
+window-rule {
+    match app-id=r#"^lain-console$"#
+    open-floating true
+    default-column-width { fixed 960; }
     default-window-height { fixed 600; }
 }
 
@@ -234,31 +332,30 @@ window-rule {
     default-window-height { fixed 270; }
 }
 
-// PulseAudio volume control (920x450)
+// Audio / Bluetooth / Network utilities
 window-rule {
-    match app-id=r#"^(org\.pulseaudio\.pavucontrol|pavucontrol)$"#
+    match app-id=r#"^(org\.pulseaudio\.pavucontrol|pavucontrol|com\.saivert\.pwvucontrol)$"#
     open-floating true
     default-column-width { fixed 920; }
-    default-window-height { fixed 450; }
+    default-window-height { fixed 480; }
 }
 
-// Bluetooth manager (700x600)
 window-rule {
-    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^(blueman-manager|nm-connection-editor)$"#
     open-floating true
-    default-column-width { fixed 700; }
-    default-window-height { fixed 600; }
+    default-column-width { fixed 720; }
+    default-window-height { fixed 580; }
 }
 
-// GNOME Loupe image viewer (1200x800)
+// Image viewers
 window-rule {
-    match app-id=r#"(?i)^org\.gnome\.loupe$"#
+    match app-id=r#"(?i)^(org\.gnome\.loupe|imv|swayimg)$"#
     open-floating true
     default-column-width { fixed 1200; }
     default-window-height { fixed 800; }
 }
 
-// xdg-desktop-portal-gtk file chooser (900x600)
+// File choosers & dialogs
 window-rule {
     match app-id=r#"^xdg-desktop-portal-gtk$"#
     open-floating true
@@ -266,7 +363,6 @@ window-rule {
     default-window-height { fixed 600; }
 }
 
-// File dialogs and "wants to open/save" prompts (900x600)
 window-rule {
     match title=r#"^Open File|Save As|Save File|.*wants to open.*|.*wants to save.*$"#
     open-floating true
@@ -274,7 +370,12 @@ window-rule {
     default-window-height { fixed 600; }
 }
 
-// Steam sub-windows (global rule already gives rounding 16)
+window-rule {
+    match title=r#"^Select a File|Choose wallpaper|Open Folder|Library|File Upload$"#
+    open-floating true
+}
+
+// Steam sub-windows
 window-rule {
     match app-id=r#"(?i)^steam$"# title=r#"^Friends List.*$|^Lista de amigos.*$"#
     open-floating true
@@ -299,13 +400,7 @@ window-rule {
     open-floating true
 }
 
-// Other file pickers
-window-rule {
-    match title=r#"^Select a File|Choose wallpaper|Open Folder|Library|File Upload$"#
-    open-floating true
-}
-
-// terminal-kit-ui (1140x780)
+// terminal-kit-ui
 window-rule {
     match app-id=r#"^terminal-kit-ui$"#
     open-floating true
@@ -313,13 +408,12 @@ window-rule {
     default-window-height { fixed 780; }
 }
 
-// Firefox (and Developer Edition) Picture-in-Picture floats by default.
+// Picture-in-Picture windows float automatically
 window-rule {
     match app-id=r#"firefox(-developer-edition)?$"# title="^Picture-in-Picture$"
     open-floating true
 }
 
-// Brave Picture-in-Picture also floats cleanly.
 window-rule {
     match app-id=r#"^brave-browser$"# title="^Picture-in-Picture$"
     open-floating true
@@ -336,8 +430,10 @@ binds {
     Ctrl+Alt+Delete { quit; }
     Mod+Shift+P { power-off-monitors; }
 
-    // Overview: Niri's signature feature. Hyprland uses Mod+O for OCR, so the
-    // overview lives on Mod+grave (the top-left hot corner also works).
+    // Reload Niri config & verify cleanly
+    Mod+Ctrl+Alt+C hotkey-overlay-title="NAVI: Reload Niri config" { spawn-sh "niri msg action load-config-file && command -v notify-send >/dev/null && notify-send -t 1800 'NAVI // NIRI' 'Config reloaded.'"; }
+
+    // Overview (top-left hot corner also works)
     Mod+grave repeat=false { toggle-overview; }
 
     // ── Focus ────────────────────────────────────────────────────────────────
@@ -353,20 +449,14 @@ binds {
     Mod+Ctrl+Home { move-column-to-first; }
     Mod+Ctrl+End  { move-column-to-last; }
 
-    // Hyprland Alt+Tab window cycling -> Niri previous-window toggle
-    Alt+Tab { focus-window-previous; }
-
-    // Hyprland group-next -> cycle windows in the current (tabbed) column
     Mod+Tab { focus-window-down-or-top; }
     Mod+Ctrl+Tab { focus-window-up-or-bottom; }
 
-    // One-key switch between the two monitors, and send the focused window
-    // to the other monitor (Niri cycles monitors with *-next).
+    // One-key switch between monitors / send window to other monitor
     Mod+Shift+Tab { focus-monitor-next; }
     Mod+Ctrl+Shift+Tab { move-window-to-monitor-next; }
 
     // ── Monitor focus / moving columns between monitors ──────────────────────
-    // Hyprland kept Mod+Shift+arrows for resizing, so use Niri's HJKL aliases.
     Mod+Shift+H { focus-monitor-left; }
     Mod+Shift+J { focus-monitor-down; }
     Mod+Shift+K { focus-monitor-up; }
@@ -387,68 +477,51 @@ binds {
     Mod+Ctrl+Up    { move-window-up; }
     Mod+Ctrl+Down  { move-window-down; }
 
-    // Hyprland swap window (Mod+Alt+Shift+arrows). Niri has no swap up/down,
-    // so up/down fall back to moving the window within its column.
     Mod+Alt+Shift+Left  { swap-window-left; }
     Mod+Alt+Shift+Right { swap-window-right; }
     Mod+Alt+Shift+Up    { move-window-up; }
     Mod+Alt+Shift+Down  { move-window-down; }
 
     // ── Resize focused window/column ─────────────────────────────────────────
-    // Hyprland resized 50 px per press; Niri resizes proportionally.
     Mod+Shift+Left  { set-column-width "-5%"; }
     Mod+Shift+Right { set-column-width "+5%"; }
     Mod+Shift+Up    { set-window-height "-5%"; }
     Mod+Shift+Down  { set-window-height "+5%"; }
 
-    // Niri finer size adjustments
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
     Mod+Shift+Minus { set-window-height "-5%"; }
     Mod+Shift+Equal { set-window-height "+5%"; }
 
     // ── Columns / stacking / tabs ────────────────────────────────────────────
-    // Hyprland group toggle -> Niri tabbed column display
     Mod+G { toggle-column-tabbed-display; }
-
-    // Hyprland pseudo (Mod+P) -> Niri expand column to available width.
-    // (Hyprland Mod+J togglesplit has no Niri equivalent and stays unbound.)
     Mod+P { expand-column-to-available-width; }
 
-    // Niri consume/expel column controls
     Mod+BracketLeft  { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
     Mod+Comma  { consume-window-into-column; }
     Mod+Period { expel-window-from-column; }
 
-    // Preset widths (Hyprland Mod+R reloads the shell, so use Shift+R).
     Mod+Shift+R { switch-preset-column-width; }
     Mod+Ctrl+R  { switch-preset-column-width-back; }
     Mod+Ctrl+Shift+R { switch-preset-window-height; }
     Mod+Shift+BackSpace { reset-window-height; }
 
     // ── Window state ─────────────────────────────────────────────────────────
-    // Hyprland Alt+F maximized toggle
     Mod+Alt+F { maximize-column; }
-    // Hyprland Shift+F floating toggle
     Mod+Shift+F { toggle-window-floating; }
-    // Hyprland Ctrl+F fullscreen toggle
     Mod+Ctrl+F { fullscreen-window; }
-    // Hyprland X center
     Mod+X { center-column; }
     Mod+Shift+X { center-window; }
-    // Niri maximize to edges / switch focus between floating and tiling
     Mod+Shift+M { maximize-window-to-edges; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // ── Workspaces ───────────────────────────────────────────────────────────
-    // Hyprland workspace navigation (Mod+Alt+Left/Right, plus Up/Down aliases)
     Mod+Alt+Left  { focus-workspace-up; }
     Mod+Alt+Right { focus-workspace-down; }
     Mod+Alt+Up    { focus-workspace-up; }
     Mod+Alt+Down  { focus-workspace-down; }
 
-    // Niri defaults for vertical workspaces
     Mod+U { focus-workspace-down; }
     Mod+I { focus-workspace-up; }
     Mod+Page_Down { focus-workspace-down; }
@@ -464,13 +537,13 @@ binds {
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
 
-    // Wheel workspace switching (Niri defaults)
+    // Wheel workspace switching
     Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
     Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
     Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
     Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
 
-    // Niri horizontal scrolling and wheel column movement
+    // Horizontal scrolling and wheel column movement
     Mod+WheelScrollRight { focus-column-right; }
     Mod+WheelScrollLeft  { focus-column-left; }
     Mod+Ctrl+WheelScrollRight { move-column-right; }
@@ -480,7 +553,7 @@ binds {
     Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
     Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
 
-    // Hyprland workspaces 1..10 (key 0 = workspace 10)
+    // Workspaces 1..10
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
     Mod+3 { focus-workspace 3; }
@@ -503,7 +576,6 @@ binds {
     Mod+Shift+9 { move-window-to-workspace 9; }
     Mod+Shift+0 { move-window-to-workspace 10; }
 
-    // Niri native: move the whole column to workspace 1..10
     Mod+Ctrl+1 { move-column-to-workspace 1; }
     Mod+Ctrl+2 { move-column-to-workspace 2; }
     Mod+Ctrl+3 { move-column-to-workspace 3; }
@@ -516,8 +588,6 @@ binds {
     Mod+Ctrl+0 { move-column-to-workspace 10; }
 
     // ── Layout switch ────────────────────────────────────────────────────────
-    // XKB grp:alts_toggle (both Alt keys) also toggles; this gives a one-combo
-    // switch that works from the keyboard and shows in the hotkey overlay.
     Mod+Alt+Space { switch-layout "next"; }
 
     // ── Applications ─────────────────────────────────────────────────────────
@@ -526,8 +596,9 @@ binds {
     Mod+Return { spawn "kitty"; }
     Mod+Shift+Return { spawn "kitty" "--class" "kitty-floating"; }
 
-    // ── Serpantinum shell controls (Hyprland muscle memory) ──────────────────
+    // ── Serpantinum shell controls ───────────────────────────────────────────
     Mod+R { spawn "serpantinum" "reload"; }
+    Mod+Alt+Escape hotkey-overlay-title="NAVI: Restart Serpantinum shell" { spawn "serpantinum" "restart"; }
     Mod+C { spawn "serpantinum" "msg" "toggle" "clipboard"; }
     Mod+D { spawn "serpantinum" "msg" "toggle" "launcher"; }
     Mod+M { spawn "serpantinum" "msg" "toggle" "music"; }
@@ -538,50 +609,50 @@ binds {
     Mod+V { spawn "serpantinum" "msg" "toggle" "volume"; }
     Mod+H { spawn "serpantinum" "msg" "toggle" "guide"; }
     Mod+A { spawn "serpantinum" "msg" "toggle" "autohide"; }
-    // Optional: BitChord Desktop (skinned by lain-bitchord-theme once installed)
     Mod+Alt+B allow-when-locked=true { spawn-sh "command -v bitchord-desktop-revived >/dev/null && bitchord-desktop-revived toggle"; }
 
-    // ── Lain controls (shipped scripts) ──────────────────────────────────────
-    Mod+Alt+M { spawn "lain-music" "toggle"; }
-    Mod+Alt+N { spawn "lain-sfx" "notify"; }
-    Mod+Alt+T { spawn "lain-layers"; }
-    Mod+Alt+W { spawn "lain-wallpaper-rotate" "next"; }
-    Mod+Alt+Shift+W { spawn "lain-wallpaper-rotate" "prev"; }
-    // Lain NAVI quick controls: CRT film, speak current layer, mute/unmute voice cues
-    Mod+Alt+C { spawn "lain-theme" "crt" "toggle"; }
-    Mod+Alt+V { spawn "lain-voice" "layer"; }
-    Mod+Alt+Shift+V { spawn "lain-theme" "voice" "toggle"; }
+    // ── OCR / translate / DND / study / night light / recording ──────────────
+    // Optional personal helpers (not shipped by lainymedo; no-op if not installed).
+    Mod+O allow-when-locked=true { spawn "hypr-ocr"; }
+    Mod+Shift+O allow-when-locked=true { spawn "hypr-ocr" "--full"; }
+    Mod+T allow-when-locked=true { spawn "hypr-translate"; }
+    Mod+Alt+D allow-when-locked=true { spawn "hypr-dnd-toggle"; }
+    Mod+Alt+S allow-when-locked=true { spawn "study-mode"; }
+    Mod+Alt+L allow-when-locked=true { spawn "hypr-night-light" "toggle"; }
+    Mod+Alt+R allow-when-locked=true { spawn "hypr-screen-record"; }
+    Mod+Alt+Shift+R allow-when-locked=true { spawn "hypr-screen-record" "--region"; }
 
-    // ── Optional personal tools (not shipped; uncomment after installing) ────
-    //   hypr-ocr (AUR), hypr-translate, hypr-dnd-toggle, study-mode,
-    //   hypr-night-light + wl-gammarelay-rs, hypr-screen-record (wf-recorder)
-    // Mod+O allow-when-locked=true { spawn "hypr-ocr"; }
-    // Mod+Shift+O allow-when-locked=true { spawn "hypr-ocr" "--full"; }
-    // Mod+T allow-when-locked=true { spawn "hypr-translate"; }
-    // Mod+Alt+D allow-when-locked=true { spawn "hypr-dnd-toggle"; }
-    // Mod+Alt+S allow-when-locked=true { spawn "study-mode"; }
-    // Mod+Alt+L allow-when-locked=true { spawn "hypr-night-light" "toggle"; }
-    // Mod+Alt+R allow-when-locked=true { spawn "hypr-screen-record"; }
-    // Mod+Alt+Shift+R allow-when-locked=true { spawn "hypr-screen-record" "--region"; }
+    // ── Lain / NAVI controls ─────────────────────────────────────────────────
+    Mod+Alt+M hotkey-overlay-title="LAIN: Toggle ambient music" { spawn "lain-music" "toggle"; }
+    Mod+Alt+N hotkey-overlay-title="LAIN: Play notify SFX" { spawn "lain-sfx" "notify"; }
+    Mod+Alt+T hotkey-overlay-title="LAIN: Open Layer picker" { spawn "lain-layers"; }
+    Mod+Alt+Shift+T hotkey-overlay-title="LAIN: Random Layer" { spawn "lain-theme" "random"; }
+    Mod+Alt+W hotkey-overlay-title="LAIN: Next wallpaper" { spawn "lain-wallpaper-rotate" "next"; }
+    Mod+Alt+Shift+W hotkey-overlay-title="LAIN: Previous wallpaper" { spawn "lain-wallpaper-rotate" "prev"; }
+    Mod+Alt+C hotkey-overlay-title="LAIN: Toggle CRT scanlines" { spawn "lain-theme" "crt" "toggle"; }
+    Mod+Alt+V hotkey-overlay-title="LAIN: Speak current layer" { spawn "lain-voice" "layer"; }
+    Mod+Alt+Shift+V hotkey-overlay-title="LAIN: Toggle NAVI voice" { spawn "lain-theme" "voice" "toggle"; }
+    Mod+Alt+G hotkey-overlay-title="NAVI: Open Wired Console" { spawn "lain-wired"; }
+    Mod+Alt+Shift+G hotkey-overlay-title="NAVI: Wired Ambient screensaver" { spawn "lain-wired" "--ambient"; }
+    Mod+Alt+P hotkey-overlay-title="NAVI: System monitor (btop)" { spawn "kitty" "--class" "lain-console" "-e" "btop"; }
+    Mod+Shift+N hotkey-overlay-title="NAVI: Run lain-doctor" { spawn "kitty" "--class" "lain-console" "-e" "bash" "-c" "lain-doctor; echo; read -n 1 -s -p 'PRESS ANY KEY TO CLOSE...'"; }
 
     // ── Screenshots ──────────────────────────────────────────────────────────
-    // Hyprland/Serpantinum screenshot UI (region / edit / full)
     Print allow-when-locked=true { spawn "serpantinum" "screenshot"; }
     Shift+Print allow-when-locked=true { spawn "serpantinum" "screenshot" "--edit"; }
     Mod+Print allow-when-locked=true { spawn "serpantinum" "screenshot" "--full"; }
     Mod+Shift+Print allow-when-locked=true { spawn "serpantinum" "screenshot" "--full" "--edit"; }
 
-    // Niri-native screenshot UI (Super+Alt+Print), focused window (Alt+Print),
-    // focused screen (Ctrl+Print). save-to-disk/clipboard handled by Niri.
     Mod+Alt+Print { screenshot; }
     Alt+Print { screenshot-window; }
     Ctrl+Print { screenshot-screen; }
 
-    // ── Lock / power key ─────────────────────────────────────────────────────
-    Mod+L repeat=false allow-when-locked=true { spawn "serpantinum" "lock"; }
-    XF86PowerOff allow-when-locked=true { spawn "serpantinum" "lock"; }
+    // ── Lock / power key (reliable wrapper w/ swaylock fallback) ─────────────
+    Mod+L repeat=false allow-when-locked=true hotkey-overlay-title="NAVI: Lock screen" { spawn "lain-lock"; }
+    Mod+Alt+X repeat=false allow-when-locked=true hotkey-overlay-title="NAVI: Instant lock" { spawn "lain-lock" "--static"; }
+    XF86PowerOff allow-when-locked=true { spawn "lain-lock"; }
 
-    // ── Media / brightness (Serpantinum OSD, Hyprland binds preserved) ───────
+    // ── Media / brightness ───────────────────────────────────────────────────
     Mod+Space allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
@@ -594,16 +665,4 @@ binds {
 
     XF86MonBrightnessDown allow-when-locked=true { spawn "serpantinum" "brightness" "lower"; }
     XF86MonBrightnessUp allow-when-locked=true { spawn "serpantinum" "brightness" "raise"; }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Hyprland binds with no direct Niri equivalent (intentionally omitted):
-    //   Mod+Shift+P pin             -> repurposed for Niri power-off-monitors
-    //   Mod+Shift+G group lock      -> no group locking; use Mod+G tabbed columns
-    //   Mod+Alt+N / Mod+Shift+N     -> special:minimized workspace has no Niri
-    //                                  equivalent (Niri has dynamic workspaces)
-    //   Mod+J togglesplit           -> no split-tree layout; unbound
-    //   Mod+Alt+Shift+Up/Down swap  -> approximated with move-window-up/down
-    //   Mod+mouse drag/resize       -> built into Niri (Mod+left/right drag)
-    //   3-finger horizontal gesture -> built into Niri touchpad gestures
-    // ─────────────────────────────────────────────────────────────────────────
 }

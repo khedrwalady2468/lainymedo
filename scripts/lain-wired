@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# lain-wired — Launch the fictional NAVI-07X // WIRED CONSOLE GUI
+# or the fullscreen Protocol-7 CRT ambient screensaver.
+#
+# Usage:
+#   lain-wired            Open NAVI-07X // WIRED CONSOLE
+#   lain-wired --ambient  Open fullscreen WIRED AMBIENT screensaver
+set -euo pipefail
+
+if ! command -v quickshell >/dev/null 2>&1; then
+    echo "lain-wired: quickshell not found in PATH" >&2
+    exit 1
+fi
+
+case "${1:-console}" in
+    --ambient|ambient|screen)
+        exec quickshell -p "$HOME/.local/share/lain-themes/WiredAmbient.qml"
+        ;;
+    console|"")
+        exec quickshell -p "$HOME/.local/share/lain-themes/NaviWired.qml"
+        ;;
+    *)
+        echo "usage: lain-wired [--ambient]" >&2
+        exit 1
+        ;;
+esac
